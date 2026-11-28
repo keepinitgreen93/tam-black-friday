@@ -25,6 +25,7 @@ import {
 
 const SELECTION_KEY = "vibe.checkout.selection.v1";
 const IMG = "/static/wfk";
+const STACK = "/static/wfk/stack";
 const tx = (name: string) => ({ ["--tx" as string]: `url(${IMG}/${name}.webp)` }) as CSSProperties;
 
 /* ---------- shared ---------- */
@@ -160,31 +161,31 @@ type El = { name: string; value: number; h: string; d: string; img: string; alt:
 
 /** The seven named pieces, in the order they are built. Values are proposed and pending Chris's confirmation. */
 const ELEMENTS: El[] = [
-  { name: "On Demand Setup Workshop", value: 297, img: "wfk-workshop-player", alt: "The On Demand Setup Workshop open on a laptop, with the six build chapters listed beside the video",
+  { name: "On Demand Setup Workshop", value: 297, img: "stack_01_on_demand_setup_workshop", alt: "The On Demand Setup Workshop open on a laptop, with the six build chapters listed beside the video",
     h: "Afraid you will get stuck? Watch me do it first, then follow along.",
     d: "I set the whole thing up start to finish on video, so you see it done right before you do it yourself. Press play, pause when you need to, and build alongside me.",
     cap: "Watch me set it up start to finish, then do it right alongside me." },
-  { name: "EmDash + Cloudflare Setup", value: 497, img: "wfk-own-it", alt: "A local business website on a laptop and a phone, with your code, your host and your domain listed underneath",
+  { name: "EmDash + Cloudflare Setup", value: 497, img: "stack_02_emdash_cloudflare_setup", alt: "A local business website on a laptop and a phone, with your code, your host and your domain listed underneath",
     h: "Tired of renting a site you do not own? Now it is yours, with nothing to update.",
     d: "EmDash is the engine and Cloudflare is the fast home it lives in. You get a quick site you own, with no plugins to update and no page builder bill. Your agent connects each account with you.",
     cap: "A site you own: your code, your host, your domain." },
-  { name: "Website Builder", value: 1997, img: "wfk-site", alt: "A local roofing company website on a laptop and a phone",
+  { name: "Website Builder", value: 1997, img: "stack_03_website_builder", alt: "A local roofing company website on a laptop and a phone",
     h: "Does your website make you look smaller than you are? Now it looks as good as you do.",
     d: "This is the website builder skill we build client sites with. It asks about your business, then builds pages written for you and designed so people see a business they want to call.",
     cap: "A professional site for a local business, built by your agent." },
-  { name: "Workshop Funnel", value: 997, img: "wfk-workshop", alt: "A workshop registration funnel on a laptop and a phone",
+  { name: "Workshop Funnel", value: 997, img: "stack_04_workshop_funnel", alt: "A workshop registration funnel on a laptop and a phone",
     h: "Hosting a workshop to a half empty room? Give it a page that fills the seats.",
     d: "A registration page, a thank you page that says what happens next, reminders, and a replay page with your offer. People sign up, show up, and know what to do after.",
     cap: "Registration, thank you and replay pages that fill your event." },
-  { name: "Quiz Funnel", value: 997, img: "wfk-quiz", alt: "A quiz funnel on a phone and a laptop",
+  { name: "Quiz Funnel", value: 997, img: "stack_05_quiz_funnel", alt: "A quiz funnel on a phone and a laptop",
     h: "Visitors leaving without a word? Now they tell you what they need.",
     d: "A short quiz asks the right questions, then sends each person to the result and next step that fits them. You learn what they want, and every one is pointed to the right offer.",
     cap: "A quiz that sorts your best buyers and points each one to the right offer." },
-  { name: "Product Funnel", value: 997, img: "wfk-product", alt: "A product sales funnel for a wellness brand on a laptop and a phone",
+  { name: "Product Funnel", value: 997, img: "stack_06_product_funnel", alt: "A product sales funnel for a wellness brand on a laptop and a phone",
     h: "Great product, no clean way to sell it? Now every sale has a path.",
     d: "A sales page, checkout, order bump, one click upsell and thank you page, laid out the way low ticket products sell best. Every price sits above the button, so nobody is surprised.",
     cap: "A product page, checkout, order bump and thank you page, built to sell." },
-  { name: "CRM Connect", value: 497, img: "wfk-bundle", alt: "A workshop funnel, a website, a product funnel and a quiz funnel on layered screens and a phone, all feeding one CRM",
+  { name: "CRM Connect", value: 497, img: "stack_07_crm_connect", alt: "A workshop funnel, a website, a product funnel and a quiz funnel on layered screens and a phone, all feeding one CRM",
     h: "Leads slipping through the cracks? Now every one lands where you can follow up.",
     d: "Every form and funnel feeds the CRM you already use, HighLevel or Product Champ. Contacts are created, tags added and follow up started, so no lead gets lost.",
     cap: "Every form and every funnel feeds the CRM you already use." },
@@ -593,7 +594,7 @@ export function SalesPage() {
                     <p className="wfk-el__h">{o.h}</p>
                     <p className="wfk-el__d"><b>What it does for you.</b> {o.d}</p>
                     <figure className="wfk-el__static">
-                      <img src={`${IMG}/${o.img}.webp`} alt={o.alt} width={1536} height={1024} loading="lazy" />
+                      <img src={`${STACK}/${o.img}.webp`} alt={o.alt} width={1536} height={1024} loading="lazy" />
                       <figcaption>{o.cap}</figcaption>
                     </figure>
                   </article>
@@ -603,8 +604,8 @@ export function SalesPage() {
                 {ELEMENTS.map((o, i) => (
                   <figure key={o.img} className={`wfk-shot${i === 0 ? " is-on" : ""}`} data-shot>
                     <span className="wfk-shot__num">{i + 1}</span>
-                    <div className="wfk-shot__in wfk-lit">
-                      <img className="wfk-fade" src={`${IMG}/${o.img}.webp`} alt="" width={1536} height={1024} loading={i < 2 ? "eager" : "lazy"} />
+                    <div className="wfk-shot__in">
+                      <img className="wfk-stackimg" src={`${STACK}/${o.img}.webp`} alt="" width={1536} height={1024} loading={i < 2 ? "eager" : "lazy"} />
                     </div>
                     <figcaption>{o.cap}</figcaption>
                   </figure>
@@ -711,7 +712,7 @@ export function SalesPage() {
               <span className="b">Everything in your order</span>
             </h2>
             <ol className="wfk-incl wfk-incl--val" aria-label="Everything in your order and its value">
-              {ELEMENTS.map((e) => <li key={e.name}><span>{e.name}</span><b>{money(e.value)}</b></li>)}
+              {ELEMENTS.map((e) => <li key={e.name}><img className="wfk-incl__th" src={`${STACK}/${e.img}_t.webp`} alt="" width={480} height={320} loading="lazy" /><span>{e.name}</span><b>{money(e.value)}</b></li>)}
             </ol>
             <p className="wfk-incl__total"><span>Total value</span><b>{money(TOTAL_VALUE)}</b></p>
             <p className="fine" style={{ marginTop: 14, color: "var(--white)" }}>All of it lives in your own private client area. Instant delivery the moment you pay. Add Local Pages for $17 at checkout.</p>
