@@ -1,0 +1,6 @@
+// Cloudflare Pages config for the Website Funnel Kit static preview (project tam-wfk-preview).
+{
+  "name": "tam-wfk-preview",
+  "pages_build_output_dir": "./site",
+  "compatibility_date": "2026-07-31"
+}

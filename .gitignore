@@ -33,3 +33,6 @@ pages-preview/.wrangler/
 *.njsproj
 *.sln
 *.sw?
+
+pages-preview-wfk/site/
+pages-preview-wfk/.wrangler/

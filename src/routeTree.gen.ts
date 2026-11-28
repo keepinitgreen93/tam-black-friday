@@ -15,6 +15,10 @@ import { Route as FoundationRouteImport } from './routes/foundation'
 import { Route as GrowthAcceleratorRouteImport } from './routes/growth-accelerator'
 import { Route as InstallRouteImport } from './routes/install'
 import { Route as ThankYouRouteImport } from './routes/thank-you'
+import { Route as WebsiteFunnelKitIndexRouteImport } from './routes/website-funnel-kit/index'
+import { Route as WebsiteFunnelKitCheckoutRouteImport } from './routes/website-funnel-kit/checkout'
+import { Route as WebsiteFunnelKitThankYouRouteImport } from './routes/website-funnel-kit/thank-you'
+import { Route as WebsiteFunnelKitUpsellRouteImport } from './routes/website-funnel-kit/upsell'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +50,28 @@ const ThankYouRoute = ThankYouRouteImport.update({
   path: '/thank-you',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WebsiteFunnelKitIndexRoute = WebsiteFunnelKitIndexRouteImport.update({
+  id: '/website-funnel-kit/',
+  path: '/website-funnel-kit/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WebsiteFunnelKitCheckoutRoute =
+  WebsiteFunnelKitCheckoutRouteImport.update({
+    id: '/website-funnel-kit/checkout',
+    path: '/website-funnel-kit/checkout',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const WebsiteFunnelKitThankYouRoute =
+  WebsiteFunnelKitThankYouRouteImport.update({
+    id: '/website-funnel-kit/thank-you',
+    path: '/website-funnel-kit/thank-you',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const WebsiteFunnelKitUpsellRoute = WebsiteFunnelKitUpsellRouteImport.update({
+  id: '/website-funnel-kit/upsell',
+  path: '/website-funnel-kit/upsell',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +80,10 @@ export interface FileRoutesByFullPath {
   '/growth-accelerator': typeof GrowthAcceleratorRoute
   '/install': typeof InstallRoute
   '/thank-you': typeof ThankYouRoute
+  '/website-funnel-kit/checkout': typeof WebsiteFunnelKitCheckoutRoute
+  '/website-funnel-kit/thank-you': typeof WebsiteFunnelKitThankYouRoute
+  '/website-funnel-kit/upsell': typeof WebsiteFunnelKitUpsellRoute
+  '/website-funnel-kit/': typeof WebsiteFunnelKitIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +92,10 @@ export interface FileRoutesByTo {
   '/growth-accelerator': typeof GrowthAcceleratorRoute
   '/install': typeof InstallRoute
   '/thank-you': typeof ThankYouRoute
+  '/website-funnel-kit/checkout': typeof WebsiteFunnelKitCheckoutRoute
+  '/website-funnel-kit/thank-you': typeof WebsiteFunnelKitThankYouRoute
+  '/website-funnel-kit/upsell': typeof WebsiteFunnelKitUpsellRoute
+  '/website-funnel-kit': typeof WebsiteFunnelKitIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,6 +105,10 @@ export interface FileRoutesById {
   '/growth-accelerator': typeof GrowthAcceleratorRoute
   '/install': typeof InstallRoute
   '/thank-you': typeof ThankYouRoute
+  '/website-funnel-kit/checkout': typeof WebsiteFunnelKitCheckoutRoute
+  '/website-funnel-kit/thank-you': typeof WebsiteFunnelKitThankYouRoute
+  '/website-funnel-kit/upsell': typeof WebsiteFunnelKitUpsellRoute
+  '/website-funnel-kit/': typeof WebsiteFunnelKitIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -81,6 +119,10 @@ export interface FileRouteTypes {
     | '/growth-accelerator'
     | '/install'
     | '/thank-you'
+    | '/website-funnel-kit/checkout'
+    | '/website-funnel-kit/thank-you'
+    | '/website-funnel-kit/upsell'
+    | '/website-funnel-kit/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -89,6 +131,10 @@ export interface FileRouteTypes {
     | '/growth-accelerator'
     | '/install'
     | '/thank-you'
+    | '/website-funnel-kit/checkout'
+    | '/website-funnel-kit/thank-you'
+    | '/website-funnel-kit/upsell'
+    | '/website-funnel-kit'
   id:
     | '__root__'
     | '/'
@@ -97,6 +143,10 @@ export interface FileRouteTypes {
     | '/growth-accelerator'
     | '/install'
     | '/thank-you'
+    | '/website-funnel-kit/checkout'
+    | '/website-funnel-kit/thank-you'
+    | '/website-funnel-kit/upsell'
+    | '/website-funnel-kit/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -106,6 +156,10 @@ export interface RootRouteChildren {
   GrowthAcceleratorRoute: typeof GrowthAcceleratorRoute
   InstallRoute: typeof InstallRoute
   ThankYouRoute: typeof ThankYouRoute
+  WebsiteFunnelKitCheckoutRoute: typeof WebsiteFunnelKitCheckoutRoute
+  WebsiteFunnelKitThankYouRoute: typeof WebsiteFunnelKitThankYouRoute
+  WebsiteFunnelKitUpsellRoute: typeof WebsiteFunnelKitUpsellRoute
+  WebsiteFunnelKitIndexRoute: typeof WebsiteFunnelKitIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -152,6 +206,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ThankYouRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/website-funnel-kit/': {
+      id: '/website-funnel-kit/'
+      path: '/website-funnel-kit'
+      fullPath: '/website-funnel-kit/'
+      preLoaderRoute: typeof WebsiteFunnelKitIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/website-funnel-kit/checkout': {
+      id: '/website-funnel-kit/checkout'
+      path: '/website-funnel-kit/checkout'
+      fullPath: '/website-funnel-kit/checkout'
+      preLoaderRoute: typeof WebsiteFunnelKitCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/website-funnel-kit/thank-you': {
+      id: '/website-funnel-kit/thank-you'
+      path: '/website-funnel-kit/thank-you'
+      fullPath: '/website-funnel-kit/thank-you'
+      preLoaderRoute: typeof WebsiteFunnelKitThankYouRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/website-funnel-kit/upsell': {
+      id: '/website-funnel-kit/upsell'
+      path: '/website-funnel-kit/upsell'
+      fullPath: '/website-funnel-kit/upsell'
+      preLoaderRoute: typeof WebsiteFunnelKitUpsellRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -162,6 +244,10 @@ const rootRouteChildren: RootRouteChildren = {
   GrowthAcceleratorRoute: GrowthAcceleratorRoute,
   InstallRoute: InstallRoute,
   ThankYouRoute: ThankYouRoute,
+  WebsiteFunnelKitCheckoutRoute: WebsiteFunnelKitCheckoutRoute,
+  WebsiteFunnelKitThankYouRoute: WebsiteFunnelKitThankYouRoute,
+  WebsiteFunnelKitUpsellRoute: WebsiteFunnelKitUpsellRoute,
+  WebsiteFunnelKitIndexRoute: WebsiteFunnelKitIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
