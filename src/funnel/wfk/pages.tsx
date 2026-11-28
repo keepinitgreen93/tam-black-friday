@@ -263,14 +263,16 @@ export function SalesPage() {
       <header className="wfk-hero band--d1 wfk-tx" style={tx("tex-roof")}>
         <div className="wrap">
           <Brand />
+          <div className="wfk-hero__head">
+            <span className="wfk-flag">Instant Authority Website and Funnel Kit</span>
+            <h1 className="display">
+              <span className="a">Get a website and funnel</span>{" "}
+              <span className="b">for <em>${kitPrice(phase)}</em></span>{" "}
+              <span className="c">without drag and drop builders, developer bills, or page builder subscriptions.</span>
+            </h1>
+          </div>
           <div className="wfk-hero__grid">
             <div className="wfk-hero__copy">
-              <span className="wfk-flag">Instant Authority Website and Funnel Kit</span>
-              <h1 className="display">
-                <span className="a">Get a website and funnel</span>
-                <span className="b">for <em>${kitPrice(phase)}</em></span>
-                <span className="c">without drag and drop builders, developer bills, or page builder subscriptions.</span>
-              </h1>
               <div className="cta-row">
                 <Cta phase={phase} />
                 <p className="wfk-under">
