@@ -508,7 +508,12 @@ export function ThankYouPage() {
               <strong>Your download link is being finalized.</strong> It appears on this page and goes to your email the moment the pack is uploaded.
             </p>
           )}
-          {hasBump ? <p className="wfk-under">Local Pages is included in your download.</p> : null}
+          {hasBump ? (
+            <>
+              <p className="wfk-under">Local Pages is included in your download.</p>
+              <a className="wfk-btn wfk-btn--ghost" href={WFK.LOCAL_PAGES_DOWNLOAD_URL} data-wfk-bonus-download>Download Local Pages bonus</a>
+            </>
+          ) : null}
         </div>
       </header>
       <section className="wfk-sec">

@@ -36,8 +36,10 @@ export const WFK = {
   UPSELL_REGULAR_PRODUCT_ID: "6b0b1b3c5a049c4a03c7dda0",
   UPSELL_REGULAR_PRICE_ID: "6b0b1b455a049c4a03c7e05f",
 
-  // Replace with the real link once the pack zip is uploaded (thank-you page button).
-  WFK_DOWNLOAD_URL: "WFK_DOWNLOAD_URL",
+  // Main pack zip (Google Drive, anyone with the link can view). Thank-you page button for every buyer.
+  WFK_DOWNLOAD_URL: "https://drive.google.com/uc?export=download&id=1yhzJ7B4lxHMjHDbR0A1CH08cVr25RzVf",
+  // Local Pages bonus zip (Google Drive). Thank-you page shows it only to $17 bump buyers.
+  LOCAL_PAGES_DOWNLOAD_URL: "https://drive.google.com/uc?export=download&id=1faOtiL9jZOWD7ZoVrC4DYgErw4H6vPQD",
 
   // Product Champ trial: Growth Challenger Pass, 30 days free, then $297 a month.
   PRODUCT_CHAMP_TRIAL_URL: "https://buy.stripe.com/6oUdR95Pp4wl4Jd2oi7g40a",
