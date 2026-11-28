@@ -83,10 +83,50 @@ function useStagecraft() {
   }, []);
 }
 
-function Shell({ children, sticky }: { children: ReactNode; sticky?: ReactNode }) {
+/** Countdown to the end of the $27 price. Hidden once the date logic moves to the regular phase. */
+function useCountdown(active: boolean): number | null {
+  const [left, setLeft] = useState<number | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    const tick = () => setLeft(Math.max(0, Date.parse(WFK.EARLY_ENDS_AT) - Date.now()));
+    tick();
+    const t = window.setInterval(tick, 1000);
+    return () => window.clearInterval(t);
+  }, [active]);
+  return left;
+}
+
+const two = (n: number) => String(n).padStart(2, "0");
+
+function PriceTimer({ phase }: { phase: WfkPhase }) {
+  const early = phase === "early";
+  const left = useCountdown(early);
+  if (!early) return null;
+  const sec = left === null ? null : Math.floor(left / 1000);
+  const parts: [string, string][] = [
+    [sec === null ? "--" : two(Math.floor(sec / 86400)), "days"],
+    [sec === null ? "--" : two(Math.floor((sec % 86400) / 3600)), "hrs"],
+    [sec === null ? "--" : two(Math.floor((sec % 3600) / 60)), "min"],
+    [sec === null ? "--" : two(sec % 60), "sec"],
+  ];
+  return (
+    <div className="wfk-timer" role="timer" aria-label="Time left at the $27 price">
+      <span className="wfk-timer__lbl">The $27 price ends in</span>
+      <span className="wfk-timer__clock">
+        {parts.map(([v, u]) => (
+          <span key={u}><b>{v}</b><i>{u}</i></span>
+        ))}
+      </span>
+      <span className="wfk-timer__when">Sunday, Dec 6 at 11:59 PM ET</span>
+    </div>
+  );
+}
+
+function Shell({ children, sticky, phase }: { children: ReactNode; sticky?: ReactNode; phase?: WfkPhase }) {
   useStagecraft();
   return (
     <div className="wfk" id="main">
+      {phase ? <PriceTimer phase={phase} /> : null}
       {children}
       <footer className={`site-foot${sticky ? " wfk-foot-pad" : ""}`}>
         <div className="wrap">
@@ -120,20 +160,20 @@ type Outcome = { t: string; d: string; img: number; cap: string; alt: string };
 
 const STAGE = [
   { src: "wfk-guide", alt: "The Start Here guide page open on a tablet" },
-  { src: "wfk-site", alt: "A roofing website built by TAM on a laptop and a phone" },
-  { src: "wfk-workshop", alt: "TAM's workshop registration funnel on a laptop and a phone" },
-  { src: "wfk-quiz", alt: "TAM's quiz funnel on a phone and a laptop" },
-  { src: "wfk-product", alt: "TAM's product sales funnel on a laptop and a phone" },
+  { src: "wfk-site", alt: "A local roofing company website on a laptop and a phone" },
+  { src: "wfk-workshop", alt: "A workshop registration funnel on a laptop and a phone" },
+  { src: "wfk-quiz", alt: "A quiz funnel on a phone and a laptop" },
+  { src: "wfk-product", alt: "A product sales funnel for a wellness brand on a laptop and a phone" },
   { src: "wfk-web-funnel", alt: "A website and a funnel working together on a laptop and a phone" },
 ] as const;
 
 const OUTCOMES: Outcome[] = [
   { t: "Start Here: one prompt installs everything", d: "Paste one prompt into your AI agent. It installs the whole pack, tells you which accounts you still need, and starts your first build.", img: 0, cap: "The Start Here guide. One prompt, then your agent takes it from there.", alt: STAGE[0].alt },
   { t: "EmDash + Cloudflare Setup", d: "Your agent guides you to connect GitHub, Cloudflare and your domain, one account at a time. You own all three. Preview first, public only when you say.", img: 1, cap: "A site you own: code in your GitHub, hosted on Cloudflare, on your domain.", alt: STAGE[1].alt },
-  { t: "Website Builder", d: "TAM's own website builder skill, the one we build client sites with. Your agent interviews you, then builds pages written for your business and designed to look like a professional made them.", img: 1, cap: "Built with the same skill: mjlroofingct.com, a TAM client site.", alt: STAGE[1].alt },
-  { t: "Workshop Funnel", d: "A registration page, a thank you page that says what happens next, reminders and a replay page with your offer. Modeled on TAM's own event funnels.", img: 2, cap: "Modeled on TAM's own event funnel: events.trulyauthenticmarketing.com", alt: STAGE[2].alt },
-  { t: "Quiz Funnel", d: "Questions, scoring, a results page for each outcome and the next step for each one, so every person is pointed to the right offer.", img: 3, cap: "Modeled on TAM's own quiz: quiz.trulyauthenticmarketing.com", alt: STAGE[3].alt },
-  { t: "Product Funnel", d: "A sales page, checkout, order bump, one click upsell and thank you page, laid out the way TAM sells its own low ticket products. Every price sits above the button.", img: 4, cap: "Laid out like TAM's own product funnel: bfcm.trulyauthenticmarketing.com", alt: STAGE[4].alt },
+  { t: "Website Builder", d: "TAM's own website builder skill, the one we build client sites with. Your agent interviews you, then builds pages written for your business and designed to look like a professional made them.", img: 1, cap: "A professional site for a local business, built by your agent.", alt: STAGE[1].alt },
+  { t: "Workshop Funnel", d: "A registration page, a thank you page that says what happens next, reminders and a replay page with your offer. Built to fill your event.", img: 2, cap: "A registration page, thank you page and replay page that fill your event.", alt: STAGE[2].alt },
+  { t: "Quiz Funnel", d: "Questions, scoring, a results page for each outcome and the next step for each one, so every person is pointed to the right offer.", img: 3, cap: "A quiz that sorts your best buyers and points each one to the right offer.", alt: STAGE[3].alt },
+  { t: "Product Funnel", d: "A sales page, checkout, order bump, one click upsell and thank you page, laid out the way low ticket products sell best. Every price sits above the button.", img: 4, cap: "A product page, checkout, order bump and thank you page, built to sell.", alt: STAGE[4].alt },
   { t: "CRM Connect", d: "Wires your forms and funnels to HighLevel or Product Champ: contacts created, tags added, follow up started. It works with any CRM that accepts a form post or a webhook.", img: 5, cap: "Every form and every funnel feeds the CRM you already use.", alt: STAGE[5].alt },
 ];
 
@@ -142,9 +182,9 @@ const PACK = ["Start Here", "EmDash + Cloudflare Setup", "Website Builder", "Wor
 const FAQ = (phase: WfkPhase): [string, string][] => [
   ["What platforms do I need?", "Two are required: Cloudflare, which hosts your site, and GitHub, which stores your code. Both are accounts you own, and a free GitHub account works. HighLevel or Product Champ is optional. I recommend it if you want to sell products instantly. You also need your AI agent. Start Here walks you through each account."],
   ["How much does it cost?", phase === "early"
-    ? "The kit is $27 this week, then $50 after Sunday, Dec 6 at 11:59 PM ET. It is one time either way. Building and designing is free, with no hosting bill while you work. When you are ready to launch, hosting on Cloudflare is about $5 a month, and you point your domain at it. You bring your own domain and your own AI agent subscription. Product Champ is optional."
+    ? "The kit is $27 until Sunday, Dec 6 at 11:59 PM ET, and it is one time. Building and designing is free, with no hosting bill while you work. When you are ready to launch, hosting on Cloudflare is about $5 a month, and you point your domain at it. You bring your own domain and your own AI agent subscription. Product Champ is optional."
     : "The kit is $50, one time. Building and designing is free, with no hosting bill while you work. When you are ready to launch, hosting on Cloudflare is about $5 a month, and you point your domain at it. You bring your own domain and your own AI agent subscription. Product Champ is optional."],
-  ...(phase === "early" ? [["Is $27 the regular price?", "$27 is my early Cyber Monday price. It is $27 this week, then $50. The price changes Sunday, Dec 6 at 11:59 PM ET, so grab it now."] as [string, string]] : []),
+  ...(phase === "early" ? [["Is $27 the regular price?", "$27 is my early Cyber Monday price. It ends Sunday, Dec 6 at 11:59 PM ET, so grab it now."] as [string, string]] : []),
   ["Can I sync with GitHub and Google AI Studio?", "Yes. Google AI Studio can build the first version of your pages and funnels. You connect it to your GitHub with its Git sync, so the code lives in your own repository. Your AI agent then edits the same code in GitHub, and Cloudflare publishes what is in GitHub. One home for your code, three tools working on it. The pack walks you through each connection."],
   ["Does it work with my CRM?", "Yes. The skills work with any CRM that accepts a form post or a webhook. CRM Connect is written for HighLevel and Product Champ first, so that is where setup is smoothest right now."],
   ["What if I want my money back?", "All sales are final. You get every skill and the Start Here guide the moment you pay, so there are no refunds. I say it plainly so you know before you buy."],
@@ -152,7 +192,7 @@ const FAQ = (phase: WfkPhase): [string, string][] => [
   ["Do I need to be technical?", "No. Your AI agent does the building. You answer questions in plain words and approve each step. The pack walks you through it."],
   ["Do I have to replace my current website?", "No. Build and design first, with your current site still live. When you love the new one, launch it and point your domain. You choose the day."],
   ["Which AI agent do I need?", "The pack is written for Hermes running on your own Claude subscription. Start Here shows you how to install it."],
-  ["Can I try Product Champ?", "Yes. Your Product Champ trial is free for 30 days, then $297 a month. Cancel any time before day 30 and you pay nothing."],
+  ["Do I get Product Champ?", "Product Champ access is included inside your client area. The kit works without it, and I recommend it if you want to sell products instantly."],
 ];
 
 /* ---------- SALES ---------- */
@@ -176,10 +216,7 @@ function ProductChamp() {
         <p>
           Product Champ is TAM&apos;s white label HighLevel. It runs your checkout, your follow up and your CRM in one place, so a sale can happen the moment someone is ready. The kit works without it. If you want to sell products instantly, I recommend it.
         </p>
-        <p>
-          <a className="btn-2" href={WFK.PRODUCT_CHAMP_TRIAL_URL} target="_blank" rel="noopener">Start My Product Champ Trial</a>
-        </p>
-        <p className="fine">Your Product Champ trial is free for 30 days, then $297 a month. Cancel any time before day 30 and you pay nothing.</p>
+        <p className="fine">Product Champ access is included inside your client area.</p>
       </div>
     </div>
   );
@@ -215,9 +252,10 @@ export function SalesPage() {
   useStage();
   return (
     <Shell
+      phase={phase}
       sticky={
         <div className="wfk-sticky" role="complementary">
-          <span>{early ? "$27 this week, then $50" : "$50 one time"}</span>
+          <span>{early ? "$27 one time" : "$50 one time"}</span>
           <a href={WFK.PATHS.CHECKOUT}>Get My Website and Funnel</a>
         </div>
       }
@@ -230,20 +268,21 @@ export function SalesPage() {
               <span className="wfk-flag">Instant Authority Website and Funnel Kit</span>
               <h1 className="display">
                 <span className="a">Get a website and funnel</span>
-                <span className="b">for <em>${kitPrice(phase)}.</em></span>
+                <span className="b">for <em>${kitPrice(phase)}</em></span>
+                <span className="c">without drag and drop builders, developer bills, or page builder subscriptions.</span>
               </h1>
-              <p className="hero__sub">Your AI agent builds a professional website and three funnels on accounts you own. Set up within a day.</p>
               <div className="cta-row">
                 <Cta phase={phase} />
                 <p className="wfk-under">
                   {early
-                    ? "Early Cyber Monday deal: $27 this week, then $50. Instant delivery. All sales final."
+                    ? "Early Cyber Monday price. Instant delivery. All sales final."
                     : "$50 one time. Instant delivery. All sales final."}
                 </p>
               </div>
+              <p className="wfk-hero__body">Your AI agent builds a professional website and three funnels on accounts you own. Set up within a day.</p>
             </div>
-            <div className="wfk-hero__art">
-              <img className="wfk-fade" src={`${IMG}/wfk-hero.webp`} alt="A roofing company website on a laptop and its mobile version on a phone, both built by TAM" width={1536} height={1024} fetchPriority="high" />
+            <div className="wfk-hero__art wfk-lit">
+              <img className="wfk-fade" src={`${IMG}/wfk-hero.webp`} alt="A roofing company website on a laptop and its mobile version on a phone" width={1536} height={1024} fetchPriority="high" />
             </div>
           </div>
         </div>
@@ -262,7 +301,7 @@ export function SalesPage() {
       {early ? (
         <div className="wfk-strip">
           <div className="wrap">
-            <p><strong>Grab it now.</strong> The $27 price ends Sunday, Dec 6 at 11:59 PM ET, the same night the $97 Black Friday price on your next step ends. After that the kit is $50.</p>
+            <p><strong>Grab it now.</strong> The $27 price ends Sunday, Dec 6 at 11:59 PM ET, the same night the $97 Black Friday price on your next step ends.</p>
           </div>
         </div>
       ) : null}
@@ -283,12 +322,12 @@ export function SalesPage() {
             <div className="reasons">
               <div className="reason rv">
                 <span className="tag">The first gap</span>
-                <h3 className="display">Getting found and recommended</h3>
+                <h3 className="wfk-h3">Getting found and recommended</h3>
                 <p>And if your name does come up, they land on a website that looks like it was built years ago, or a page that says nothing, or a form that goes nowhere. They leave. You never even know they were there.</p>
               </div>
               <div className="reason rv">
                 <span className="tag">The second gap</span>
-                <h3 className="display">No clean way to sell</h3>
+                <h3 className="wfk-h3">No clean way to sell</h3>
                 <p>You have services and products people would buy. A workshop that needs a registration page. A quiz that needs results and follow up. A product that needs a sales page, a checkout and a thank you page. Five tools, three logins, and nothing connected to anything else.</p>
               </div>
             </div>
@@ -316,7 +355,7 @@ export function SalesPage() {
                 <figcaption>The website and the funnels behind it</figcaption>
               </figure>
               <figure className="snap snap--phone wfk-rise" aria-hidden="true">
-                <img src={`${IMG}/proof-mjl-m.webp`} alt="" width={585} height={1266} loading="lazy" />
+                <img src={`${IMG}/proof-roof-m.webp`} alt="" width={585} height={1266} loading="lazy" />
               </figure>
             </div>
           </div>
@@ -388,11 +427,11 @@ export function SalesPage() {
           </div>
           <div className="wfk-shots">
             <figure className="snap snap--r wfk-rise">
-              <img src={`${IMG}/proof-mjl-d.webp`} alt="The MJL Roofing website, built by TAM on EmDash and hosted on Cloudflare" width={1440} height={900} loading="lazy" />
-              <figcaption>mjlroofingct.com, built by TAM</figcaption>
+              <img src={`${IMG}/proof-roof-d.webp`} alt="A Connecticut roofing company website, built on EmDash and hosted on Cloudflare" width={1440} height={900} loading="lazy" />
+              <figcaption>A Connecticut roofing company site, built on EmDash</figcaption>
             </figure>
             <figure className="snap snap--phone wfk-rise" aria-hidden="true">
-              <img src={`${IMG}/proof-mjl-m.webp`} alt="" width={585} height={1266} loading="lazy" />
+              <img src={`${IMG}/proof-roof-m.webp`} alt="" width={585} height={1266} loading="lazy" />
             </figure>
           </div>
         </div>
@@ -415,7 +454,7 @@ export function SalesPage() {
             <p className="fine" style={{ marginTop: 14, color: "var(--white)" }}>Instant delivery the moment you pay. Add Local Pages for $17 at checkout.</p>
           </div>
           <div className="wfk-buy rv">
-            <p className="wfk-price">${kitPrice(phase)}<small>{early ? "this week, then $50" : "one time"}</small></p>
+            <p className="wfk-price">${kitPrice(phase)}<small>one time</small></p>
             {early ? <p className="dates">Early Cyber Monday deal. The $27 price ends Sunday, Dec 6 at 11:59 PM ET.</p> : null}
             <div className="cta-row"><Cta phase={phase} /></div>
             <p className="fine">All sales final. You get every skill and the Start Here guide the moment you pay, so there are no refunds. Buy it because you are ready to build.</p>
@@ -443,14 +482,14 @@ export function SalesPage() {
             </h2>
             <p>
               Get found. Get recommended. Get paid. Your AI agent builds it, you approve it, and you launch when you love it.{" "}
-              {early ? "Grab it now. The $27 price ends Sunday, Dec 6 at 11:59 PM ET, then it is $50." : "One time, $50."}
+              {early ? "Grab it now. The $27 price ends Sunday, Dec 6 at 11:59 PM ET." : "One time, $50."}
             </p>
             <div className="cta-row">
               <Cta phase={phase} />
-              <p className="wfk-under">{early ? "$27 this week, then $50. Instant delivery. All sales final." : "Instant delivery. All sales final."}</p>
+              <p className="wfk-under">{early ? "$27 one time. Instant delivery. All sales final." : "Instant delivery. All sales final."}</p>
             </div>
           </div>
-          <div className="wfk-final__art wfk-rise">
+          <div className="wfk-final__art wfk-rise wfk-lit">
             <img className="wfk-fade" src={`${IMG}/wfk-bundle.webp`} alt="The Instant Authority Kit: a workshop funnel, a roofing website, a product funnel and a quiz funnel on layered screens and a phone" width={1536} height={1024} loading="lazy" />
           </div>
           <p className="wfk-final__cap rv"><b>Instant Authority Website and Funnel Kit</b>{PACK.join(", ")}.</p>
@@ -486,7 +525,7 @@ function useCatalog(): CatalogState {
 function BumpBox({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
     <label className={`wfk-bump${checked ? " is-on" : ""}`}>
-      <span className="wfk-bump__head">Add this to your order</span>
+      <span className="wfk-bump__head">Optional add on</span>
       <span className="wfk-bump__row">
         <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
         <span className="wfk-bump__txt">
@@ -499,9 +538,7 @@ function BumpBox({ checked, onChange }: { checked: boolean; onChange: (v: boolea
           </span>
           <em>One time. Instant delivery. All sales final.</em>
         </span>
-        <figure className="snap">
-          <img src={`${IMG}/wfk-bump.webp`} alt="A local town page on a laptop and a phone" width={1536} height={1024} loading="lazy" />
-        </figure>
+        <img className="wfk-bump__img" src={`${IMG}/wfk-bump.webp`} alt="A local town page on a laptop and a phone" width={1536} height={1024} loading="lazy" />
       </span>
     </label>
   );
@@ -513,8 +550,31 @@ function StepHero({ children, flag, title, long }: { children?: ReactNode; flag:
       <div className="wrap">
         <Brand />
         <span className="wfk-flag">{flag}</span>
-        <h1 className="display" style={long ? { fontSize: "clamp(1.8rem, 1.1rem + 2.6vw, 2.9rem)", maxWidth: "24em", marginInline: "auto" } : undefined}>{title}</h1>
+        <h1 className={`display${long ? " wfk-h1--kick" : ""}`}>{title}</h1>
         {children}
+      </div>
+    </header>
+  );
+}
+
+/** Split hero: copy on the left, a large lit product mockup on the right. */
+function SplitHero({ flag, title, children, art, alt }: { flag: string; title: ReactNode; children?: ReactNode; art: string; alt: string }) {
+  return (
+    <header className="wfk-sh band--d1 wfk-tx" style={tx("tex-aurora")}>
+      <div className="wrap">
+        <Brand />
+        <div className="wfk-sh__grid">
+          <div className="wfk-sh__copy">
+            <span className="wfk-flag">{flag}</span>
+            <h1 className="display">{title}</h1>
+            {children}
+          </div>
+          <div className="wfk-sh__art">
+            <div className="wfk-lit">
+              <img className="wfk-fade" src={`${IMG}/${art}.webp`} alt={alt} width={1536} height={1024} fetchPriority="high" />
+            </div>
+          </div>
+        </div>
       </div>
     </header>
   );
@@ -543,55 +603,60 @@ export function CheckoutPage() {
   const missing = !IS_PREVIEW && catalog?.ok && !catalog.prices.has(kitId);
 
   return (
-    <Shell>
-      <StepHero
+    <Shell phase={phase}>
+      <SplitHero
         flag="Instant Authority Website and Funnel Kit"
         title={<><span className="a">Checkout</span><span className="b">${kitPrice(phase)} one time</span></>}
+        art="wfk-bundle"
+        alt="The Instant Authority Kit: a workshop funnel, a roofing website, a product funnel and a quiz funnel on layered screens and a phone"
       >
         <p className="hero__sub">Instant delivery. All sales final.</p>
-      </StepHero>
-      <section className="band band--light">
-        <div className="wrap wfk-co">
-          <aside className="wfk-co__sum">
-            <figure className="snap snap--r">
-              <img src={`${IMG}/wfk-bundle.webp`} alt="The Instant Authority Kit bundle" width={1536} height={1024} />
-              <figcaption>The Instant Authority Website and Funnel Kit</figcaption>
-            </figure>
-            <ol className="week">
-              {PACK.map((p, i) => (
-                <li key={p}><b>{i + 1}</b><span>{p}</span></li>
-              ))}
-            </ol>
-            <p className="wfk-price wfk-price--sm wfk-price--ink">${kitPrice(phase)}<small>{phase === "early" ? "this week, then $50" : "one time"}</small></p>
-            {phase === "early" ? <p className="fine">The $27 price ends Sunday, Dec 6 at 11:59 PM ET.</p> : null}
-          </aside>
-          <div className="wfk-co__form">
-            {!IS_PREVIEW && catalog === null ? <p className="fine">Loading your order...</p> : null}
-            {bumpInCatalog || IS_PREVIEW ? <BumpBox checked={bump} onChange={setBump} /> : null}
-            {IS_PREVIEW ? (
-              <div>
-                <p className="wfk-total">Total today: ${total}</p>
+        {phase === "early" ? <p className="wfk-deadline">The $27 price ends Sunday, Dec 6 at 11:59 PM ET.</p> : null}
+      </SplitHero>
+      <section className="band band--d3 wfk-tx wfk-cobody" style={tx("tex-studio")}>
+        <div className="wrap">
+          <div className="wfk-co">
+            <section className="wfk-co__order" aria-label="Your order">
+              <h2 className="wfk-co__h">Your order</h2>
+              <div className="wfk-co__line">
+                <div>
+                  <strong>Instant Authority Website and Funnel Kit</strong>
+                  <span>Seven skills in one pack. Instant delivery.</span>
+                </div>
+                <p className="wfk-price wfk-price--sm wfk-price--ink">${kitPrice(phase)}<small>one time</small></p>
+              </div>
+              <ol className="wfk-co__list">
+                {PACK.map((p, i) => (
+                  <li key={p}><b>{i + 1}</b><span>{p}</span></li>
+                ))}
+              </ol>
+            </section>
+            <div className="wfk-co__form">
+              {!IS_PREVIEW && catalog === null ? <p className="fine">Loading your order...</p> : null}
+              {bumpInCatalog || IS_PREVIEW ? <BumpBox checked={bump} onChange={setBump} /> : null}
+              <p className="wfk-total"><span>Total today</span><b>${total}</b></p>
+              {IS_PREVIEW ? (
                 <p className="wfk-note"><strong>Preview build.</strong> The order form is not connected on this preview page, so no payment can be taken here.</p>
-              </div>
-            ) : missing ? (
-              <p className="wfk-note" data-setup-needed="kit">
-                <strong>Setup needed.</strong> Add the kit products to this project in More, then Payments (IDs are in <code>src/funnel/wfk/config.ts</code>).
-              </p>
-            ) : catalog ? (
-              <div className="tam-checkout tam-checkout--form" style={paymentTheme}>
-                <PaymentStyles />
-                <PaymentCheckoutBlock
-                  key={`${kitId}:${useBump}`}
-                  layout="two-step"
-                  fields={{ phone: "required", address: "hidden" }}
-                  upsellPath={WFK.PATHS.UPSELL}
-                  onSuccess={() => {
-                    window.setTimeout(() => window.location.assign(WFK.PATHS.THANK_YOU), 1500);
-                  }}
-                />
-              </div>
-            ) : null}
-            <p className="fine wfk-center" style={{ marginTop: 16 }}>All sales final. You get every skill and the Start Here guide the moment you pay.</p>
+              ) : missing ? (
+                <p className="wfk-note" data-setup-needed="kit">
+                  <strong>Setup needed.</strong> Add the kit products to this project in More, then Payments (IDs are in <code>src/funnel/wfk/config.ts</code>).
+                </p>
+              ) : catalog ? (
+                <div className="tam-checkout tam-checkout--form" style={paymentTheme}>
+                  <PaymentStyles />
+                  <PaymentCheckoutBlock
+                    key={`${kitId}:${useBump}`}
+                    layout="two-step"
+                    fields={{ phone: "required", address: "hidden" }}
+                    upsellPath={WFK.PATHS.UPSELL}
+                    onSuccess={() => {
+                      window.setTimeout(() => window.location.assign(WFK.PATHS.THANK_YOU), 1500);
+                    }}
+                  />
+                </div>
+              ) : null}
+              <p className="wfk-fineprint">All sales final. You get every skill and the Start Here guide the moment you pay.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -622,19 +687,25 @@ export function UpsellPage() {
             : "Since you are already building the pages that bring people in, here is the next step. Every lead that fills in your form needs someone to follow up. If you want to get started now and still work with TAM, this is how. You hire an AI agent that works inside your business, reads your business, and drafts the replies while you stay in charge. Start the moment you check out."}
         </p>
       </StepHero>
-      <section className="band band--light">
-        <div className="wrap">
-          <div className="card wfk-up">
-            <div className="wfk-up__main">
+      <section className="band band--d3 wfk-tx wfk-upband" style={tx("tex-roof")}>
+        <div className="wrap wfk-up">
+          <div className="wfk-up__main">
             <h2 className="display">
               <span className="a">{early ? "Hire Your AI Agent in 3 Days, Live" : "Hire Your AI Agent in 3 Days"}</span>
             </h2>
             {early ? (
-              <p className="lede" style={{ marginTop: 14 }}>Live on Zoom Tuesday, Dec 8, Wednesday, Dec 9 and Thursday, Dec 10, 12:00 to 1:30 PM ET each day. Replays included. You and one teammate attend.</p>
+              <p className="lede">Live on Zoom Tuesday, Dec 8, Wednesday, Dec 9 and Thursday, Dec 10, 12:00 to 1:30 PM ET each day. Replays included. You and one teammate attend.</p>
             ) : (
-              <p className="lede" style={{ marginTop: 14 }}>You get instant access to the recorded replays of the Hire Your AI Agent in 3 Days workshop. Watch them on demand, at your own pace, on your schedule.</p>
+              <p className="lede">You get instant access to the recorded replays of the Hire Your AI Agent in 3 Days workshop. Watch them on demand, at your own pace, on your schedule.</p>
             )}
-            <h3 className="h-ui" style={{ marginTop: 26 }}>What you get</h3>
+            <div className="wfk-up__vis">
+              {early ? (
+                <img src="/static/img/stack/hero_bundle_stack_1920x1088.webp" alt="Everything in your order: the live workshop ticket, the Company Brain Kit, the starter skills and the guarantee" width={1920} height={1088} loading="lazy" />
+              ) : (
+                <img src="/static/img/chris-zoom-room-owners-1400.webp" alt="Chris teaching a room of business owners on a live call" width={1400} height={788} loading="lazy" />
+              )}
+            </div>
+            <h3 className="wfk-up__sub">What you get</h3>
             <ul className="ticks">
               {early ? null : <li>Instant access to the Hire Your AI Agent in 3 Days workshop replays, on demand</li>}
               <li>The Company Brain Kit, so your agent knows your business</li>
@@ -645,11 +716,11 @@ export function UpsellPage() {
               <li>Starter Skills and the Texting Ready Kit</li>
               <li>{early ? "90 days of Product Champ" : "30 days of Product Champ"}</li>
             </ul>
-            {early ? <p>At day 90 you choose: Growth Systems at $297 a month, or Keep My Agent at $50 a month. Nothing renews without your yes.</p> : null}
-            </div>
-            <aside className="wfk-up__buy">
+            {early ? <p className="wfk-up__day90">At day 90 you choose: Growth Systems at $297 a month, or Keep My Agent at $50 a month. Nothing renews without your yes.</p> : null}
+          </div>
+          <aside className="wfk-up__buy">
             <p className="wfk-price">${ref.amount}<small>one time</small></p>
-            <p className="fine">
+            <p className="wfk-up__deadline">
               {early ? "The $97 price ends Sunday, Dec 6 at 11:59 PM ET. Your next step runs live the following week." : "Get started today and keep working with TAM."}
             </p>
             <div className="tam-checkout tam-checkout--offer tam-checkout--hero wfk-offerblock" style={paymentTheme}>
@@ -660,19 +731,18 @@ export function UpsellPage() {
                     Yes, Add Hire Your AI Agent in 3 Days for ${ref.amount}
                   </button>
                   <a className="wfk-no" href={WFK.PATHS.THANK_YOU}>No thanks, take me to my Instant Authority Kit</a>
-                  {asked ? <p className="wfk-note"><strong>Preview build.</strong> Payment is not connected on this preview page, so nothing was added or charged.</p> : null}
+                  {asked ? <p className="wfk-note wfk-note--dark"><strong>Preview build.</strong> Payment is not connected on this preview page, so nothing was added or charged.</p> : null}
                 </>
               ) : present ? (
                 <PaymentUpsellBlock productId={ref.productId} priceId={ref.priceId} nextPath={WFK.PATHS.THANK_YOU} />
               ) : (
-                <p className="wfk-note" data-setup-needed="upsell">
+                <p className="wfk-note wfk-note--dark" data-setup-needed="upsell">
                   <strong>Setup needed.</strong> Add the upsell product to Payments. <a href={WFK.PATHS.THANK_YOU}>Continue</a>
                 </p>
               )}
             </div>
-            <p className="fine" style={{ marginTop: 14 }}>This charges the same card with one click. All sales final.</p>
-            </aside>
-          </div>
+            <p className="wfk-fineprint wfk-fineprint--dark">This charges the same card with one click. All sales final.</p>
+          </aside>
         </div>
       </section>
     </Shell>
@@ -695,9 +765,11 @@ export function ThankYouPage() {
   const ready = isDownloadReady();
   return (
     <Shell>
-      <StepHero
+      <SplitHero
         flag="Order confirmed"
         title={<><span className="a">Your Instant Authority Kit</span><span className="b">is ready.</span></>}
+        art="wfk-bundle"
+        alt="The Instant Authority Kit: a workshop funnel, a roofing website, a product funnel and a quiz funnel on layered screens and a phone"
       >
         <p className="hero__sub">Download the pack, then follow the three steps below. Your receipt is in your email.</p>
         <div className="cta-row">
@@ -710,18 +782,21 @@ export function ThankYouPage() {
           )}
           {hasBump ? (
             <>
-              <p className="wfk-under" style={{ textAlign: "center" }}>Local Pages is included in your download.</p>
+              <p className="wfk-under">Local Pages is included in your download.</p>
               <a className="btn-2" href={WFK.LOCAL_PAGES_DOWNLOAD_URL} data-wfk-bonus-download>Download Local Pages bonus</a>
             </>
           ) : null}
         </div>
-      </StepHero>
-      <section className="band band--light">
-        <div className="wrap wfk-how">
+      </SplitHero>
+      <section className="band band--light wfk-ty">
+        <div className="wrap wfk-how wfk-how--ty">
           <div className="wfk-how__head">
             <h2 className="display"><span className="a">Your first hour</span><span className="b">Three steps</span></h2>
             <p className="wfk-how__note">Set up within a day, often within an hour.</p>
             <p className="fine">You need two accounts you own: Cloudflare and GitHub. A free GitHub account works. Start Here walks you through each one.</p>
+            <div className="wfk-ty__vis wfk-lit">
+              <img src={`${IMG}/wfk-guide.webp`} alt="The Start Here guide open on a tablet" width={1536} height={1024} loading="lazy" />
+            </div>
           </div>
           <ol className="wfk-steps">
             <li><h3>Unzip the pack</h3><p>Download the zip and unzip it into a new folder on your computer. Open Start Here first.</p></li>
@@ -729,9 +804,6 @@ export function ThankYouPage() {
             <li><h3>Answer and approve</h3><p>Your agent interviews you one question at a time. Answer in plain words, approve each step, and look at the preview on your phone.</p></li>
           </ol>
         </div>
-      </section>
-      <section className="band band--d3 wfk-tx" style={tx("tex-roof")}>
-        <div className="wrap"><ProductChamp /></div>
       </section>
     </Shell>
   );
