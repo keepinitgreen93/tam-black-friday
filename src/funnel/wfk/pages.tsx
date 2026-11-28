@@ -156,42 +156,73 @@ function Brand() {
 
 /* ---------- copy ---------- */
 
-type Outcome = { t: string; d: string; img: number; cap: string; alt: string };
+type El = { name: string; value: number; h: string; d: string; img: string; alt: string; cap: string };
 
-const STAGE = [
-  { src: "wfk-guide", alt: "The Start Here guide page open on a tablet" },
-  { src: "wfk-site", alt: "A local roofing company website on a laptop and a phone" },
-  { src: "wfk-workshop", alt: "A workshop registration funnel on a laptop and a phone" },
-  { src: "wfk-quiz", alt: "A quiz funnel on a phone and a laptop" },
-  { src: "wfk-product", alt: "A product sales funnel for a wellness brand on a laptop and a phone" },
-  { src: "wfk-web-funnel", alt: "A website and a funnel working together on a laptop and a phone" },
-] as const;
-
-const OUTCOMES: Outcome[] = [
-  { t: "Start Here: one prompt installs everything", d: "Paste one prompt into your AI agent. It installs the whole pack, tells you which accounts you still need, and starts your first build.", img: 0, cap: "The Start Here guide. One prompt, then your agent takes it from there.", alt: STAGE[0].alt },
-  { t: "EmDash + Cloudflare Setup", d: "Your agent guides you to connect GitHub, Cloudflare and your domain, one account at a time. You own all three. Preview first, public only when you say.", img: 1, cap: "A site you own: code in your GitHub, hosted on Cloudflare, on your domain.", alt: STAGE[1].alt },
-  { t: "Website Builder", d: "TAM's own website builder skill, the one we build client sites with. Your agent interviews you, then builds pages written for your business and designed to look like a professional made them.", img: 1, cap: "A professional site for a local business, built by your agent.", alt: STAGE[1].alt },
-  { t: "Workshop Funnel", d: "A registration page, a thank you page that says what happens next, reminders and a replay page with your offer. Built to fill your event.", img: 2, cap: "A registration page, thank you page and replay page that fill your event.", alt: STAGE[2].alt },
-  { t: "Quiz Funnel", d: "Questions, scoring, a results page for each outcome and the next step for each one, so every person is pointed to the right offer.", img: 3, cap: "A quiz that sorts your best buyers and points each one to the right offer.", alt: STAGE[3].alt },
-  { t: "Product Funnel", d: "A sales page, checkout, order bump, one click upsell and thank you page, laid out the way low ticket products sell best. Every price sits above the button.", img: 4, cap: "A product page, checkout, order bump and thank you page, built to sell.", alt: STAGE[4].alt },
-  { t: "CRM Connect", d: "Wires your forms and funnels to HighLevel or Product Champ: contacts created, tags added, follow up started. It works with any CRM that accepts a form post or a webhook.", img: 5, cap: "Every form and every funnel feeds the CRM you already use.", alt: STAGE[5].alt },
+/** The seven named pieces, in the order they are built. Values are proposed and pending Chris's confirmation. */
+const ELEMENTS: El[] = [
+  { name: "On Demand Setup Workshop", value: 297, img: "wfk-workshop-player", alt: "The On Demand Setup Workshop open on a laptop, with the six build chapters listed beside the video",
+    h: "Afraid you will get stuck? Watch me do it first, then follow along.",
+    d: "I set the whole thing up start to finish on video, so you see it done right before you do it yourself. Press play, pause when you need to, and build alongside me.",
+    cap: "Watch me set it up start to finish, then do it right alongside me." },
+  { name: "EmDash + Cloudflare Setup", value: 497, img: "wfk-own-it", alt: "A local business website on a laptop and a phone, with your code, your host and your domain listed underneath",
+    h: "Tired of renting a site you do not own? Now it is yours, with nothing to update.",
+    d: "EmDash is the engine and Cloudflare is the fast home it lives in. You get a quick site you own, with no plugins to update and no page builder bill. Your agent connects each account with you.",
+    cap: "A site you own: your code, your host, your domain." },
+  { name: "Website Builder", value: 1997, img: "wfk-site", alt: "A local roofing company website on a laptop and a phone",
+    h: "Does your website make you look smaller than you are? Now it looks as good as you do.",
+    d: "This is the website builder skill we build client sites with. It asks about your business, then builds pages written for you and designed so people see a business they want to call.",
+    cap: "A professional site for a local business, built by your agent." },
+  { name: "Workshop Funnel", value: 997, img: "wfk-workshop", alt: "A workshop registration funnel on a laptop and a phone",
+    h: "Hosting a workshop to a half empty room? Give it a page that fills the seats.",
+    d: "A registration page, a thank you page that says what happens next, reminders, and a replay page with your offer. People sign up, show up, and know what to do after.",
+    cap: "Registration, thank you and replay pages that fill your event." },
+  { name: "Quiz Funnel", value: 997, img: "wfk-quiz", alt: "A quiz funnel on a phone and a laptop",
+    h: "Visitors leaving without a word? Now they tell you what they need.",
+    d: "A short quiz asks the right questions, then sends each person to the result and next step that fits them. You learn what they want, and every one is pointed to the right offer.",
+    cap: "A quiz that sorts your best buyers and points each one to the right offer." },
+  { name: "Product Funnel", value: 997, img: "wfk-product", alt: "A product sales funnel for a wellness brand on a laptop and a phone",
+    h: "Great product, no clean way to sell it? Now every sale has a path.",
+    d: "A sales page, checkout, order bump, one click upsell and thank you page, laid out the way low ticket products sell best. Every price sits above the button, so nobody is surprised.",
+    cap: "A product page, checkout, order bump and thank you page, built to sell." },
+  { name: "CRM Connect", value: 497, img: "wfk-bundle", alt: "A workshop funnel, a website, a product funnel and a quiz funnel on layered screens and a phone, all feeding one CRM",
+    h: "Leads slipping through the cracks? Now every one lands where you can follow up.",
+    d: "Every form and funnel feeds the CRM you already use, HighLevel or Product Champ. Contacts are created, tags added and follow up started, so no lead gets lost.",
+    cap: "Every form and every funnel feeds the CRM you already use." },
 ];
 
-const PACK = ["Start Here", "EmDash + Cloudflare Setup", "Website Builder", "Workshop Funnel", "Quiz Funnel", "Product Funnel", "CRM Connect"];
+const PACK = ELEMENTS.map((e) => e.name);
+const TOTAL_VALUE = ELEMENTS.reduce((n, e) => n + e.value, 0);
+const money = (n: number) => `$${n.toLocaleString("en-US")}`;
+
+type Beat = { t: string; d: string; shot: "guide" | "ask" | "built" | "say" | "help" };
+const BEATS: Beat[] = [
+  { t: "Install it.", d: "Paste one prompt into your agent. That is the whole install.", shot: "guide" },
+  { t: "Answer a few questions.", d: "It asks about your business, one question at a time. You answer the way you would talk to a friend.", shot: "ask" },
+  { t: "It sets everything up for you.", d: "Your site, your funnels, the accounts. You watch your preview take shape while it does the work.", shot: "built" },
+  { t: "Then it works with you.", d: "Pick up your phone and say what you want. Your website gets edited. Change a headline, add a page, done.", shot: "say" },
+  { t: "Got a question? Just ask.", d: "It answers in plain words and gets you unstuck, so you never sit there wondering what comes next.", shot: "help" },
+];
+
+const VS: { k: string; o: [string, string]; n: [string, string] }[] = [
+  { k: "Efficiency", o: ["More steps for every change", "Log in, find the block, check it on a phone, repeat."], n: ["Say it and it is done", "Tell your agent what you want and your page gets edited."] },
+  { k: "Flexibility", o: ["Stuck inside the template", "You work within what the builder allows, then pay for add ons."], n: ["Built your way", "Any page, any funnel, with no template walls."] },
+  { k: "Upkeep", o: ["Plugins and updates to keep patched", "One more thing to maintain, every month."], n: ["Fewer moving parts", "No plugin stack to babysit, so there is less to patch."] },
+  { k: "Cost", o: ["A bill that never ends", "Monthly builder fees, plus add ons for forms and funnels."], n: ["A few dollars a month", "You own it. Hosting on Cloudflare is about $5 a month."] },
+];
 
 const FAQ = (phase: WfkPhase): [string, string][] => [
-  ["What platforms do I need?", "Two are required: Cloudflare, which hosts your site, and GitHub, which stores your code. Both are accounts you own, and a free GitHub account works. HighLevel or Product Champ is optional. I recommend it if you want to sell products instantly. You also need your AI agent. Start Here walks you through each account."],
+  ["What platforms do I need?", "Two are required: Cloudflare, which hosts your site, and GitHub, which stores your code. Both are accounts you own, and a free GitHub account works. HighLevel or Product Champ is optional. I recommend it if you want to sell products instantly. You also need your AI agent. The On Demand Setup Workshop walks you through each account."],
   ["How much does it cost?", phase === "early"
     ? "The kit is $27 until Sunday, Dec 6 at 11:59 PM ET, and it is one time. Building and designing is free, with no hosting bill while you work. When you are ready to launch, hosting on Cloudflare is about $5 a month, and you point your domain at it. You bring your own domain and your own AI agent subscription. Product Champ is optional."
     : "The kit is $50, one time. Building and designing is free, with no hosting bill while you work. When you are ready to launch, hosting on Cloudflare is about $5 a month, and you point your domain at it. You bring your own domain and your own AI agent subscription. Product Champ is optional."],
   ...(phase === "early" ? [["Is $27 the regular price?", "$27 is my early Cyber Monday price. It ends Sunday, Dec 6 at 11:59 PM ET, so grab it now."] as [string, string]] : []),
-  ["Can I sync with GitHub and Google AI Studio?", "Yes. Google AI Studio can build the first version of your pages and funnels. You connect it to your GitHub with its Git sync, so the code lives in your own repository. Your AI agent then edits the same code in GitHub, and Cloudflare publishes what is in GitHub. One home for your code, three tools working on it. The pack walks you through each connection."],
+  ["Can I sync with GitHub and Google AI Studio?", "Yes. Google AI Studio can build the first version of your pages and funnels. You connect it to your GitHub with its Git sync, so the code lives in your own repository. Your AI agent then edits the same code in GitHub, and Cloudflare publishes what is in GitHub. One home for your code, three tools working on it. The workshop walks you through each connection."],
   ["Does it work with my CRM?", "Yes. The skills work with any CRM that accepts a form post or a webhook. CRM Connect is written for HighLevel and Product Champ first, so that is where setup is smoothest right now."],
-  ["What if I want my money back?", "All sales are final. You get every skill and the Start Here guide the moment you pay, so there are no refunds. I say it plainly so you know before you buy."],
+  ["What if I want my money back?", "All sales are final. You get everything in your private client area the moment you pay, so there are no refunds. I say it plainly so you know before you buy."],
   ["How fast can I be live?", "Set up within a day, often within an hour. Within 24 to 48 hours you are ready to keep editing and to add your integrations."],
-  ["Do I need to be technical?", "No. Your AI agent does the building. You answer questions in plain words and approve each step. The pack walks you through it."],
+  ["Do I need to be technical?", "No. Your AI agent does the building. You answer questions in plain words and approve each step. The workshop and the pack walk you through it."],
   ["Do I have to replace my current website?", "No. Build and design first, with your current site still live. When you love the new one, launch it and point your domain. You choose the day."],
-  ["Which AI agent do I need?", "The pack is written for Hermes running on your own Claude subscription. Start Here shows you how to install it."],
+  ["Which AI agent do I need?", "The pack is written for Hermes running on your own Claude subscription. The On Demand Setup Workshop shows you how to install it."],
   ["Do I get Product Champ?", "Product Champ access is included inside your client area. The kit works without it, and I recommend it if you want to sell products instantly."],
 ];
 
@@ -222,34 +253,207 @@ function ProductChamp() {
   );
 }
 
-function useStage() {
+/** Pinned scenes (old way vs new way, the seven pieces, how it works). A scene is a tall section with a sticky stage.
+    While the section is on screen one passive scroll listener turns scroll position into progress (0 to 1), and the
+    scene reacts with transform and opacity only. Off screen there is no listener. Reduced motion and no JS keep the
+    plain stacked layout. */
+function usePinned() {
   useEffect(() => {
-    const items = Array.from(document.querySelectorAll<HTMLElement>(".wfk-item"));
-    const imgs = Array.from(document.querySelectorAll<HTMLElement>(".wfk-stage__frame img"));
-    const cap = document.querySelector<HTMLElement>(".wfk-stage .frame__cap");
-    if (!items.length || !("IntersectionObserver" in window)) return;
-    const set = (i: number) => {
-      const o = OUTCOMES[i];
-      if (!o) return;
-      items.forEach((el, k) => el.classList.toggle("is-on", k === i));
-      imgs.forEach((el, k) => el.classList.toggle("is-on", k === o.img));
-      if (cap) cap.textContent = o.cap;
+    if (typeof window.matchMedia !== "function" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = document.documentElement;
+    root.classList.add("wfk-pin");
+    const clamp = (v: number) => Math.min(1, Math.max(0, v));
+    const ease = (v: number) => v * v * (3 - 2 * v);
+    const qa = (el: Element, sel: string) => Array.from(el.querySelectorAll<HTMLElement>(sel));
+    const vertical = window.matchMedia("(max-width: 859px)");
+    const offTop = () => {
+      const t = document.querySelector<HTMLElement>(".wfk-timer");
+      root.style.setProperty("--wfk-top", `${t ? t.offsetHeight : 0}px`);
     };
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const en of entries) if (en.isIntersecting) set(items.indexOf(en.target as HTMLElement));
-      },
-      { rootMargin: "-46% 0px -46% 0px", threshold: 0 },
-    );
-    items.forEach((el) => io.observe(el));
-    return () => io.disconnect();
+    offTop();
+    const stops: Array<() => void> = [];
+
+    document.querySelectorAll<HTMLElement>("[data-pin]").forEach((sec) => {
+      const kind = sec.dataset["pin"];
+      const stage = sec.querySelector<HTMLElement>(".wfk-pinstage");
+      if (!stage) return;
+
+      let handler: (p: number) => void = () => {};
+      if (kind === "steps") {
+        const txt = qa(sec, "[data-beat]");
+        const vis = qa(sec, "[data-shot]");
+        const marks = qa(sec, ".wfk-rail__m");
+        const fill = sec.querySelector<HTMLElement>(".wfk-rail__fill");
+        let cur = -1;
+        handler = (p) => {
+          const n = txt.length;
+          const idx = Math.min(n - 1, Math.floor(p * n));
+          const lp = clamp(p * n - idx);
+          if (idx !== cur) {
+            cur = idx;
+            [txt, vis, marks].forEach((arr) =>
+              arr.forEach((el, k) => {
+                el.classList.toggle("is-on", k === idx);
+                el.classList.toggle("is-past", k < idx);
+              }),
+            );
+          }
+          if (fill) fill.style.transform = `scaleX(${p.toFixed(4)})`;
+          const inner = vis[idx]?.querySelector<HTMLElement>(".wfk-shot__in");
+          if (inner) inner.style.transform = `translate3d(0, ${((0.5 - lp) * 20).toFixed(2)}px, 0) scale(${(1 + lp * 0.03).toFixed(4)})`;
+        };
+      } else if (kind === "vs") {
+        const nw = sec.querySelector<HTMLElement>(".wfk-vs__new");
+        const nwIn = sec.querySelector<HTMLElement>(".wfk-vs__newin");
+        const oldIn = sec.querySelector<HTMLElement>(".wfk-vs__old .wfk-vs__in");
+        const oldTitle = sec.querySelector<HTMLElement>(".wfk-vs__old .wfk-vs__title");
+        const oldRows = qa(sec, ".wfk-vs__old .wfk-vsrow");
+        const newRows = qa(sec, ".wfk-vs__new .wfk-vsrow");
+        const line = sec.querySelector<HTMLElement>(".wfk-vs__line");
+        const fill = sec.querySelector<HTMLElement>(".wfk-rail__fill");
+        handler = (p) => {
+          const w = ease(clamp((p - 0.26) / 0.3));
+          const ax = vertical.matches ? "Y" : "X";
+          if (nw) nw.style.transform = `translate3d(${ax === "X" ? `${(-(1 - w) * 100).toFixed(3)}%,0` : `0,${(-(1 - w) * 100).toFixed(3)}%`},0)`;
+          if (nwIn) nwIn.style.transform = `translate3d(${ax === "X" ? `${((1 - w) * 100).toFixed(3)}%,0` : `0,${((1 - w) * 100).toFixed(3)}%`},0)`;
+          if (oldTitle) oldTitle.style.opacity = (1 - clamp(w * 6)).toFixed(3);
+          if (oldIn) oldIn.style.setProperty("--rows", (1 - w * 0.85).toFixed(3));
+          oldRows.forEach((el, k) => el.classList.toggle("is-in", p >= k * 0.012));
+          newRows.forEach((el, k) => el.classList.toggle("is-in", p > 0.34 + k * 0.03));
+          if (nw) nw.dataset["done"] = w >= 0.995 ? "1" : w <= 0.003 ? "0" : "";
+          if (line) line.classList.toggle("is-on", p > 0.74);
+          if (fill) fill.style.transform = `scaleX(${p.toFixed(4)})`;
+        };
+      }
+
+      let on = false;
+      let ticking = false;
+      const run = () => {
+        const r = sec.getBoundingClientRect();
+        const top = parseFloat(getComputedStyle(stage).top) || 0;
+        const total = r.height - stage.offsetHeight;
+        handler(total > 0 ? clamp((top - r.top) / total) : 0);
+      };
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          run();
+        });
+      };
+      const io = new IntersectionObserver(
+        ([en]) => {
+          if (!en) return;
+          if (en.isIntersecting && !on) {
+            on = true;
+            window.addEventListener("scroll", onScroll, { passive: true });
+            window.addEventListener("resize", onScroll);
+          } else if (!en.isIntersecting && on) {
+            on = false;
+            window.removeEventListener("scroll", onScroll);
+            window.removeEventListener("resize", onScroll);
+          }
+          run();
+        },
+        { rootMargin: "60% 0px 60% 0px" },
+      );
+      io.observe(sec);
+      run();
+      stops.push(() => {
+        io.disconnect();
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onScroll);
+      });
+    });
+
+    window.addEventListener("resize", offTop);
+    return () => {
+      stops.forEach((f) => f());
+      window.removeEventListener("resize", offTop);
+      root.classList.remove("wfk-pin");
+      root.style.removeProperty("--wfk-top");
+    };
   }, []);
+}
+
+function Rail({ n }: { n: number }) {
+  return (
+    <div className="wfk-rail" aria-hidden="true">
+      <i className="wfk-rail__fill" />
+      {Array.from({ length: n }, (_, k) => (
+        <b key={k} className={`wfk-rail__m${k === 0 ? " is-on" : ""}`}>{k + 1}</b>
+      ))}
+    </div>
+  );
+}
+
+function VsRows({ side }: { side: "o" | "n" }) {
+  return (
+    <ul className="wfk-vsrows">
+      {VS.map((r) => {
+        const [t, d] = r[side];
+        return (
+          <li key={r.k} className="wfk-vsrow is-in">
+            <span className="wfk-vsrow__k">{r.k}</span>
+            <div><strong>{t}</strong><p>{d}</p></div>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function OldNew() {
+  return (
+    <section className="wfk-vs" data-pin="vs" aria-labelledby="vs-h">
+      <div className="wfk-pinstage">
+        <div className="wfk-vs__old">
+          <div className="wrap wfk-vs__in">
+            <div className="wfk-vs__title">
+              <h2 className="display" id="vs-h">
+                <span className="a">The old way</span>
+                <span className="b">Great tools. More work than you need.</span>
+              </h2>
+              <p className="wfk-vs__sub">WordPress, Wix and Squarespace</p>
+            </div>
+            <VsRows side="o" />
+          </div>
+        </div>
+        <div className="wfk-vs__new">
+          <div className="wfk-vs__newin">
+            <div className="wrap wfk-vs__in">
+              <div className="wfk-vs__title">
+                <h2 className="display">
+                  <span className="a">The new way</span>
+                  <span className="b">A fast site you own, edited by talking.</span>
+                </h2>
+                <p className="wfk-vs__sub">EmDash on Cloudflare, through your AI agent</p>
+                <div className="wfk-vs__art wfk-lit">
+                  <img className="wfk-fade" src={`${IMG}/wfk-site.webp`} alt="A roofing company website on a laptop and its mobile version on a phone" width={1536} height={1024} loading="lazy" />
+                </div>
+              </div>
+              <VsRows side="n" />
+            </div>
+          </div>
+        </div>
+        <div className="wfk-vs__line">
+          <div className="wrap">
+            <p>
+              Specialists charge thousands of dollars to build sites like this.{" "}
+              <em>Now you can do it right from your phone or your laptop.</em>
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
 }
 
 export function SalesPage() {
   const phase = usePhase();
   const early = phase === "early";
-  useStage();
+  usePinned();
   return (
     <Shell
       phase={phase}
@@ -338,6 +542,8 @@ export function SalesPage() {
         </div>
       </section>
 
+      <OldNew />
+
       <section className="band band--light">
         <div className="wrap">
           <div className="card wfk-pic">
@@ -364,57 +570,111 @@ export function SalesPage() {
         </div>
       </section>
 
-      <section className="band band--d1 wfk-tx" style={tx("tex-studio")} id="inside">
-        <div className="wrap">
-          <div className="wfk-in__head rv">
-            <h2 className="display">
-              <span className="a">What is inside</span>
-              <span className="b">Seven skills. One pack.</span>
-            </h2>
-            <p className="lede">Everything your AI agent needs to build it. Your agent reads these skills and does the work step by step, and you approve each stage.</p>
-          </div>
-          <div className="wfk-out">
-            <div className="wfk-stage" aria-hidden="true">
-              <div className="wfk-stage__frame">
-                {STAGE.map((s, i) => (
-                  <img key={s.src} className={i === 0 ? "is-on" : ""} src={`${IMG}/${s.src}.webp`} alt="" width={1536} height={1024} loading={i === 0 ? "eager" : "lazy"} />
+      <section className="band band--d1 wfk-reelband" id="inside">
+        <div className="wrap wfk-reelhead rv">
+          <h2 className="display">
+            <span className="a">What you get</span>
+            <span className="b">Seven pieces. One private client area.</span>
+          </h2>
+          <p className="lede">Everything lives in your own private client area. Each piece removes one reason a website and funnels have felt out of reach.</p>
+        </div>
+        <div className="wfk-scene wfk-scene--reel" data-pin="steps" style={{ ["--n" as string]: ELEMENTS.length } as CSSProperties}>
+          <div className="wfk-pinstage">
+            <div className="wrap wfk-scene__in">
+              <Rail n={ELEMENTS.length} />
+              <div className="wfk-scene__txt">
+                {ELEMENTS.map((o, i) => (
+                  <article key={o.name} className={`wfk-beat wfk-el${i === 0 ? " is-on" : ""}`} data-beat>
+                    <div className="wfk-el__top">
+                      <span className="wfk-el__n">{i + 1}</span>
+                      <h3>{o.name}</h3>
+                      <p className="wfk-el__val"><span>Value</span> <b>{money(o.value)}</b></p>
+                    </div>
+                    <p className="wfk-el__h">{o.h}</p>
+                    <p className="wfk-el__d"><b>What it does for you.</b> {o.d}</p>
+                    <figure className="wfk-el__static">
+                      <img src={`${IMG}/${o.img}.webp`} alt={o.alt} width={1536} height={1024} loading="lazy" />
+                      <figcaption>{o.cap}</figcaption>
+                    </figure>
+                  </article>
                 ))}
               </div>
-              <p className="frame__cap">{OUTCOMES[0]?.cap}</p>
-            </div>
-            <div>
-              {OUTCOMES.map((o, i) => (
-                <article key={o.t} className={`wfk-item${i === 0 ? " is-on" : ""}`}>
-                  <span className="wfk-item__n">{i + 1}</span>
-                  <h3>{o.t}</h3>
-                  <p>{o.d}</p>
-                  <div className="frame">
-                    <img src={`${IMG}/${STAGE[o.img]?.src}.webp`} alt={o.alt} width={1536} height={1024} loading="lazy" />
-                    <p className="frame__cap">{o.cap}</p>
-                  </div>
-                </article>
-              ))}
+              <div className="wfk-scene__vis" aria-hidden="true">
+                {ELEMENTS.map((o, i) => (
+                  <figure key={o.img} className={`wfk-shot${i === 0 ? " is-on" : ""}`} data-shot>
+                    <span className="wfk-shot__num">{i + 1}</span>
+                    <div className="wfk-shot__in wfk-lit">
+                      <img className="wfk-fade" src={`${IMG}/${o.img}.webp`} alt="" width={1536} height={1024} loading={i < 2 ? "eager" : "lazy"} />
+                    </div>
+                    <figcaption>{o.cap}</figcaption>
+                  </figure>
+                ))}
+              </div>
             </div>
           </div>
-          <div className="cta-row"><Cta phase={phase} /></div>
         </div>
+        <div className="wrap"><div className="cta-row"><Cta phase={phase} /></div></div>
       </section>
 
-      <section className="band band--light">
-        <div className="wrap wfk-how">
-          <div className="wfk-how__head rv">
-            <h2 className="display">
-              <span className="a">How it works</span>
-              <span className="b">Install. Build. Launch.</span>
-            </h2>
-            <p className="wfk-how__note">Set up within a day, often within an hour.</p>
-          </div>
-          <ol className="wfk-steps">
-            <li className="rv"><h3>Install and answer</h3><p>Paste one prompt. Your AI agent installs the pack, then interviews you one question at a time about your business. You answer in plain words. The pack walks you through setup.</p></li>
-            <li className="rv"><h3>Build and design for free</h3><p>Your agent builds your site and your funnels and shows you a preview. Change anything. Add your ideas. Look at it on your phone. There is no hosting bill while you design, so you can get every idea out of your head and see it real before you spend a dollar on launch.</p></li>
-            <li className="rv"><h3>Launch when you are ready</h3><p>When you love it, launch on Cloudflare for about $5 a month and point your domain at it. Your site is live. Keep editing with your agent, and add your integrations within 24 to 48 hours.</p></li>
-          </ol>
+      <section className="band band--light wfk-storyband">
+        <div className="wrap wfk-storyhead rv">
+          <h2 className="display">
+            <span className="a">How it works</span>
+            <span className="b">Install it. Answer a few questions. Then just talk to it.</span>
+          </h2>
+          <p className="wfk-how__note">It is a lot simpler than it sounds. Set up within a day, often within an hour.</p>
         </div>
+        <div className="wfk-scene wfk-scene--story" data-pin="steps" style={{ ["--n" as string]: BEATS.length } as CSSProperties}>
+          <div className="wfk-pinstage">
+            <div className="wrap wfk-scene__in">
+              <Rail n={BEATS.length} />
+              <div className="wfk-scene__txt">
+                {BEATS.map((b, i) => (
+                  <article key={b.t} className={`wfk-beat wfk-story${i === 0 ? " is-on" : ""}`} data-beat>
+                    <p className="wfk-story__t">{b.t}</p>
+                    <p className="wfk-story__d">{b.d}</p>
+                  </article>
+                ))}
+              </div>
+              <div className="wfk-scene__vis" aria-hidden="true">
+                {BEATS.map((b, i) => (
+                  <figure key={b.shot} className={`wfk-shot${i === 0 ? " is-on" : ""}`} data-shot>
+                    <div className="wfk-shot__in">
+                      {b.shot === "guide" ? (
+                        <div className="snap"><img src={`${IMG}/wfk-guide.webp`} alt="" width={1536} height={1024} loading="lazy" /></div>
+                      ) : b.shot === "built" ? (
+                        <div className="snap snap--r"><img src={`${IMG}/wfk-web-funnel.webp`} alt="" width={1536} height={1024} loading="lazy" /></div>
+                      ) : (
+                        <div className="wfk-talk">
+                          <div className="wfk-phone"><img src={`${IMG}/proof-roof-m.webp`} alt="" width={585} height={1266} loading="lazy" /></div>
+                          <div className="wfk-talk__msgs">
+                            {b.shot === "ask" ? (
+                              <>
+                                <p className="wfk-msg wfk-msg--bot"><i>Your agent</i>What do you do, and who do you do it for?</p>
+                                <p className="wfk-msg wfk-msg--you"><i>You</i>I fix roofs for homeowners in my area.</p>
+                              </>
+                            ) : b.shot === "say" ? (
+                              <>
+                                <p className="wfk-msg wfk-msg--you"><i>You</i>Change the banner to say free inspections this month.</p>
+                                <p className="wfk-msg wfk-msg--bot"><i>Your agent</i>Done. Take a look on your phone.</p>
+                              </>
+                            ) : (
+                              <>
+                                <p className="wfk-msg wfk-msg--you"><i>You</i>How do I add a page for a new town?</p>
+                                <p className="wfk-msg wfk-msg--bot"><i>Your agent</i>Here is how. Want me to build it for you?</p>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </figure>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+        <div className="wrap"><div className="cta-row"><Cta phase={phase} /></div></div>
       </section>
 
       <section className="band band--d3 wfk-tx" style={tx("tex-roof")}>
@@ -447,19 +707,21 @@ export function SalesPage() {
         <div className="wrap wfk-offer">
           <div className="rv">
             <h2 className="display">
-              <span className="a">Everything in your order</span>
-              <span className="b">The Instant Authority Kit</span>
+              <span className="a">Add it up</span>
+              <span className="b">Everything in your order</span>
             </h2>
-            <ol className="wfk-incl">
-              {PACK.map((p) => <li key={p}>{p}</li>)}
+            <ol className="wfk-incl wfk-incl--val" aria-label="Everything in your order and its value">
+              {ELEMENTS.map((e) => <li key={e.name}><span>{e.name}</span><b>{money(e.value)}</b></li>)}
             </ol>
-            <p className="fine" style={{ marginTop: 14, color: "var(--white)" }}>Instant delivery the moment you pay. Add Local Pages for $17 at checkout.</p>
+            <p className="wfk-incl__total"><span>Total value</span><b>{money(TOTAL_VALUE)}</b></p>
+            <p className="fine" style={{ marginTop: 14, color: "var(--white)" }}>All of it lives in your own private client area. Instant delivery the moment you pay. Add Local Pages for $17 at checkout.</p>
           </div>
           <div className="wfk-buy rv">
+            <p className="wfk-buy__was">Yours today for</p>
             <p className="wfk-price">${kitPrice(phase)}<small>one time</small></p>
             {early ? <p className="dates">Early Cyber Monday deal. The $27 price ends Sunday, Dec 6 at 11:59 PM ET.</p> : null}
             <div className="cta-row"><Cta phase={phase} /></div>
-            <p className="fine">All sales final. You get every skill and the Start Here guide the moment you pay, so there are no refunds. Buy it because you are ready to build.</p>
+            <p className="fine">All sales final. You get everything in your client area the moment you pay, so there are no refunds. Buy it because you are ready to build.</p>
             {early ? <p className="fine">The $97 Black Friday price on your next step ends the same night, and you see it right after checkout.</p> : null}
           </div>
         </div>
