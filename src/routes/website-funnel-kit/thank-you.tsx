@@ -6,8 +6,8 @@ import { WFK_HEAD_LINKS } from "../../funnel/wfk/head";
 export const Route = createFileRoute("/website-funnel-kit/thank-you")({
   head: () => ({
     meta: [
-      { title: "Your Website Funnel Kit | Download and start" },
-      { name: "description", content: "Download your Website Funnel Kit and start your first build." },
+      { title: "Your Instant Authority Kit | Download and start" },
+      { name: "description", content: "Download your Instant Authority Kit and start your first build." },
     ],
     links: WFK_HEAD_LINKS,
   }),
