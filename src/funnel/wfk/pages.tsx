@@ -16,6 +16,7 @@ import { PaymentStyles, paymentTheme } from "../theme";
 import {
   WFK,
   currentPhase,
+  currentUpsell,
   isDownloadReady,
   kitPrice,
   kitPriceId,
@@ -933,8 +934,11 @@ export function CheckoutPage() {
 
 export function UpsellPage() {
   const phase = usePhase();
-  const early = phase === "early";
-  const ref = upsellRef(phase);
+  // Which offer fills the one upsell slot: the $97 live build (30 day terms) until it starts, then the $297 replays.
+  const [offer, setOffer] = useState(() => currentUpsell());
+  useEffect(() => setOffer(currentUpsell()), []);
+  const early = offer === "live";
+  const ref = upsellRef(offer);
   const catalog = useCatalog();
   const [asked, setAsked] = useState(false);
   const present = IS_PREVIEW || !catalog?.ok || catalog.prices.has(ref.priceId);
@@ -956,12 +960,12 @@ export function UpsellPage() {
         <div className="wrap wfk-up">
           <div className="wfk-up__main">
             <h2 className="display">
-              <span className="a">{early ? "Hire Your AI Agent in 3 Days, Live" : "Hire Your AI Agent in 3 Days"}</span>
+              <span className="a">{early ? "Hire Your Digital Assistant in 3 Days, Live" : "Hire Your Digital Assistant in 3 Days"}</span>
             </h2>
             {early ? (
               <p className="lede">Live on Zoom Tuesday, Dec 8, Wednesday, Dec 9 and Thursday, Dec 10, 12:00 to 1:30 PM ET each day. Replays included. You and one teammate attend.</p>
             ) : (
-              <p className="lede">You get instant access to the recorded replays of the Hire Your AI Agent in 3 Days workshop. Watch them on demand, at your own pace, on your schedule.</p>
+              <p className="lede">You get instant access to the recorded replays of the Hire Your Digital Assistant in 3 Days workshop. Watch them on demand, at your own pace, on your schedule.</p>
             )}
             <div className="wfk-up__vis">
               {early ? (
@@ -972,28 +976,32 @@ export function UpsellPage() {
             </div>
             <h3 className="wfk-up__sub">What you get</h3>
             <ul className="ticks">
-              {early ? null : <li>Instant access to the Hire Your AI Agent in 3 Days workshop replays, on demand</li>}
+              {early ? null : <li>Instant access to the Hire Your Digital Assistant in 3 Days workshop replays, on demand</li>}
               <li>The Company Brain Kit, so your agent knows your business</li>
-              <li>{early ? "Your agent hosted by TAM for 90 days" : "Your agent hosted by TAM for 30 days"}</li>
+              <li>Your agent hosted by TAM for 30 days</li>
               <li>An AI employee in Product Champ that drafts replies for you to approve</li>
               <li>A client quiz built on Day 3 to match your offer</li>
               <li>{early ? "One workflow of your choice, built live" : "One workflow of your choice, built from the replays"}</li>
               <li>Starter Skills and the Texting Ready Kit</li>
-              <li>{early ? "90 days of Product Champ" : "30 days of Product Champ"}</li>
+              <li>30 days of Product Champ</li>
             </ul>
-            {early ? <p className="wfk-up__day90">At day 90 you choose: Growth Systems at $297 a month, or Keep My Agent at $50 a month. Nothing renews without your yes.</p> : null}
+            {early ? <p className="wfk-up__day90">At day 30 you choose: Growth Systems at $297 a month, or Keep My Agent at $50 a month. Nothing renews without your yes.</p> : null}
           </div>
           <aside className="wfk-up__buy">
             <p className="wfk-price">${ref.amount}<small>one time</small></p>
             <p className="wfk-up__deadline">
-              {early ? "The $97 price ends Sunday, Dec 6 at 11:59 PM ET. Your next step runs live the following week." : "Get started today and keep working with TAM."}
+              {!early
+                ? "Get started today and keep working with TAM."
+                : phase === "early"
+                  ? "The $97 price ends Sunday, Dec 6 at 11:59 PM ET. Your next step runs live the following week."
+                  : "Your next step starts live Tuesday, Dec 8 at 12:00 PM ET."}
             </p>
             <div className="tam-checkout tam-checkout--offer tam-checkout--hero wfk-offerblock" style={paymentTheme}>
               <PaymentStyles />
               {IS_PREVIEW ? (
                 <>
                   <button type="button" className="btn wfk-btnblock" onClick={() => setAsked(true)}>
-                    Yes, Add Hire Your AI Agent in 3 Days for ${ref.amount}
+                    Yes, Add Hire Your Digital Assistant in 3 Days for ${ref.amount}
                   </button>
                   <a className="wfk-no" href={WFK.PATHS.THANK_YOU}>No thanks, take me to my Instant Authority Kit</a>
                   {asked ? <p className="wfk-note wfk-note--dark"><strong>Preview build.</strong> Payment is not connected on this preview page, so nothing was added or charged.</p> : null}

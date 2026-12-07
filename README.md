@@ -179,11 +179,11 @@ $27 skill pack funnel that upsells into the $97 offer. Black Friday pages above 
 |---|---|
 | `/website-funnel-kit` | Sales page (`src/funnel/wfk/pages.tsx`, styles `public/static/css/wfk.css`) |
 | `/website-funnel-kit/checkout` | One checkout: kit ($27, or $50 after the date) plus optional $17 Local Pages bump |
-| `/website-funnel-kit/upsell` | One click upsell: existing $97 "Hire Your AI Agent in 3 Days, Live" through Dec 6, new $297 one time replays product from Dec 7 |
+| `/website-funnel-kit/upsell` | One click upsell: existing $97 "Hire Your AI Agent in 3 Days, Live" product (shown as Hire Your Digital Assistant in 3 Days, Live, 30 day terms) for $27 and $50 kit buyers until `LIVE_UPSELL_ENDS_AT` (Dec 8 2026 12:00 PM ET), then the $297 one time replays product |
 | `/website-funnel-kit/thank-you` | Download and first hour steps, Product Champ trial link |
 
 - Config: `src/funnel/wfk/config.ts` (product and price IDs, `EARLY_ENDS_AT` = Dec 6 2026 11:59 PM ET, `FORCE_PHASE`, `WFK_DOWNLOAD_URL`, trial URL).
-- Date logic: `currentPhase()` compares the clock to `EARLY_ENDS_AT`. Before it: $27 and the $97 copy. After: $50 and the $297 copy. `VITE_WFK_FORCE_PHASE=regular` forces the later phase for QA builds.
+- Date logic: `currentPhase()` compares the clock to `EARLY_ENDS_AT`. Before it: $27 and the $97 copy. After: $50 and the $297 copy. `VITE_WFK_FORCE_PHASE=regular` forces the later phase for QA builds. The upsell has its own date check, `currentUpsell()` against `LIVE_UPSELL_ENDS_AT`; `VITE_WFK_FORCE_UPSELL=live|replays` forces it for QA builds.
 - Products (created in Product Champ, location 1YuXNjATfxW5vhLfX1pq, test mode catalog): kit product with $27 and $50 prices, Local Pages $17, replays $297. They must be listed in this project's Payments catalog (More > Payments) before checkout can charge. Until then checkout shows "Setup needed".
 - Set `WFK_DOWNLOAD_URL` in config.ts when the pack zip is uploaded.
 - Static preview: `node scripts/build-wfk-preview.mjs`, then `cd pages-preview-wfk && wrangler pages deploy site --project-name tam-wfk-preview --branch main`.

@@ -8,11 +8,11 @@ import html from "../funnel/pages/checkout.html?raw";
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
-      { title: "Checkout | Hire Your AI Agent in 3 Days, Live" },
+      { title: "Checkout | Hire Your Digital Assistant in 3 Days, Live" },
       {
         name: "description",
         content:
-          "Complete your order for Hire Your AI Agent in 3 Days, Live. $97 one time for you and one teammate.",
+          "Complete your order for Hire Your Digital Assistant in 3 Days, Live. $97 one time for you and one teammate.",
       },
     ],
   }),

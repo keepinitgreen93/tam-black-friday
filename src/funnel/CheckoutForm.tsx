@@ -66,10 +66,10 @@ export function Checkout() {
 function OrderIntro() {
   return (
     <p className="checkout-intro">
-      <b>Hire Your AI Agent in 3 Days, Live.</b> Tuesday, December 8 to Thursday, December 10,
+      <b>Hire Your Digital Assistant in 3 Days, Live.</b> Tuesday, December 8 to Thursday, December 10,
       12:00 to 1:30 PM Eastern. You plus one teammate. Replays, Starter Skills,
-      Company Brain Kit (setup plus guide), Texting Ready Kit, 90 days of Product Champ,
-      90 days of a TAM hosted AI agent.
+      Company Brain Kit (setup plus guide), Texting Ready Kit, 30 days of Product Champ,
+      30 days of a TAM hosted AI agent.
     </p>
   );
 }
