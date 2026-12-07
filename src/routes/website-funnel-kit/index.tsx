@@ -7,7 +7,7 @@ export const Route = createFileRoute("/website-funnel-kit/")({
   head: () => ({
     meta: [
       { title: "Get a website and funnel | Instant Authority Kit" },
-      { name: "description", content: "The Instant Authority Kit: your AI agent builds a professional website and three funnels on accounts you own. Early Cyber Monday price through Sunday, Dec 6." },
+      { name: "description", content: "The Instant Authority Kit: your AI agent builds a professional website and three funnels on accounts you own. One time, $50." },
     ],
     links: WFK_HEAD_LINKS,
   }),
