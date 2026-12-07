@@ -11,7 +11,7 @@ export const Route = createFileRoute("/growth-accelerator")({
       {
         name: "description",
         content:
-          "The 2027 Growth Accelerator: the guided path for owners who want to implement AI themselves. $997 this Black Friday week, regular price $1,497.",
+          "The 2027 Growth Accelerator: the guided path for owners who want to implement AI themselves. $997 on this page, regular price $1,497.",
       },
     ],
   }),

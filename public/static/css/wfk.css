@@ -1,5 +1,5 @@
 /* Instant Authority Website and Funnel Kit pages.
-   Built on the Black Friday design system in styles.css (same tokens, fonts, grain bands, coral button,
+   Built on the main funnel design system in styles.css (same tokens, fonts, grain bands, coral button,
    4px sheets, rules instead of boxes). This file only adds what the kit needs: photo textured bands with
    depth, device mockup staging, the sticky "what is inside" showcase, and scroll motion.
    Every class starts with "wfk-". Motion is transform and opacity only and is off for reduced motion. */
@@ -9,7 +9,7 @@
 .wfk .fine { font-size: 0.9375rem; line-height: 1.55; }
 .band--light .fine, .card .fine { color: var(--wfk-ink2); }
 .band--d1 .fine, .band--d3 .fine, .band--brand .fine { color: #F1F4FF; }
-/* H1/H2 keep the Black Friday display face; H2 kickers step down in size so the pair has a real hierarchy. */
+/* H1/H2 keep the main funnel display face; H2 kickers step down in size so the pair has a real hierarchy. */
 .wfk h2.display .a:not(:only-child) { font-size: 0.62em; letter-spacing: 0.03em; margin-bottom: 0.22em; }
 .wfk .display .a { color: var(--wfk-kick); }
 .wfk .band--light .display .a, .wfk .card .display .a { color: var(--indigo-700); }

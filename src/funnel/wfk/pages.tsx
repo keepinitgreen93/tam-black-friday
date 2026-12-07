@@ -217,7 +217,7 @@ const FAQ = (phase: WfkPhase): [string, string][] => [
   ["How much does it cost?", phase === "early"
     ? "The kit is $27 until Sunday, Dec 6 at 11:59 PM ET, and it is one time. Building and designing is free, with no hosting bill while you work. When you are ready to launch, hosting on Cloudflare is about $5 a month, and you point your domain at it. You bring your own domain and your own AI agent subscription. Product Champ is optional."
     : "The kit is $50, one time. Building and designing is free, with no hosting bill while you work. When you are ready to launch, hosting on Cloudflare is about $5 a month, and you point your domain at it. You bring your own domain and your own AI agent subscription. Product Champ is optional."],
-  ...(phase === "early" ? [["Is $27 the regular price?", "$27 is my early Cyber Monday price. It ends Sunday, Dec 6 at 11:59 PM ET, so grab it now."] as [string, string]] : []),
+  ...(phase === "early" ? [["Is $27 the regular price?", "$27 is my early price. It ends Sunday, Dec 6 at 11:59 PM ET, so grab it now."] as [string, string]] : []),
   ["Can I sync with GitHub and Google AI Studio?", "Yes. Google AI Studio can build the first version of your pages and funnels. You connect it to your GitHub with its Git sync, so the code lives in your own repository. Your AI agent then edits the same code in GitHub, and Cloudflare publishes what is in GitHub. One home for your code, three tools working on it. The workshop walks you through each connection."],
   ["Does it work with my CRM?", "Yes. The skills work with any CRM that accepts a form post or a webhook. CRM Connect is written for HighLevel and Product Champ first, so that is where setup is smoothest right now."],
   ["What if I want my money back?", "All sales are final. You get everything in your private client area the moment you pay, so there are no refunds. I say it plainly so you know before you buy."],
@@ -483,7 +483,7 @@ export function SalesPage() {
                 <Cta phase={phase} />
                 <p className="wfk-under">
                   {early
-                    ? "Early Cyber Monday price. Instant delivery. All sales final."
+                    ? "Early price. Instant delivery. All sales final."
                     : "$50 one time. Instant delivery. All sales final."}
                 </p>
               </div>
@@ -509,7 +509,7 @@ export function SalesPage() {
       {early ? (
         <div className="wfk-strip">
           <div className="wrap">
-            <p><strong>Grab it now.</strong> The $27 price ends Sunday, Dec 6 at 11:59 PM ET, the same night the $97 Black Friday price on your next step ends.</p>
+            <p><strong>Grab it now.</strong> The $27 price ends Sunday, Dec 6 at 11:59 PM ET, the same night the $97 price on your next step ends.</p>
           </div>
         </div>
       ) : null}
@@ -721,10 +721,10 @@ export function SalesPage() {
           <div className="wfk-buy rv">
             <p className="wfk-buy__was">Yours today for</p>
             <p className="wfk-price">${kitPrice(phase)}<small>one time</small></p>
-            {early ? <p className="dates">Early Cyber Monday deal. The $27 price ends Sunday, Dec 6 at 11:59 PM ET.</p> : null}
+            {early ? <p className="dates">Early deal. The $27 price ends Sunday, Dec 6 at 11:59 PM ET.</p> : null}
             <div className="cta-row"><Cta phase={phase} /></div>
             <p className="fine">All sales final. You get everything in your client area the moment you pay, so there are no refunds. Buy it because you are ready to build.</p>
-            {early ? <p className="fine">The $97 Black Friday price on your next step ends the same night, and you see it right after checkout.</p> : null}
+            {early ? <p className="fine">The $97 price on your next step ends the same night, and you see it right after checkout.</p> : null}
           </div>
         </div>
       </section>
