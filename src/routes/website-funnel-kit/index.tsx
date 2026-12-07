@@ -6,10 +6,15 @@ import { WFK_HEAD_LINKS } from "../../funnel/wfk/head";
 export const Route = createFileRoute("/website-funnel-kit/")({
   head: () => ({
     meta: [
-      { title: "Get a website and funnel | Instant Authority Kit" },
-      { name: "description", content: "The Instant Authority Kit: your AI agent builds a professional website and three funnels on accounts you own. One time, $50." },
+      { title: "Instant Authority Website and Funnel Kit | $50 | Truly Authentic Marketing" },
+      { property: "og:title", content: "Instant Authority Website and Funnel Kit | $50 | Truly Authentic Marketing" },
+      { name: "description", content: "The Instant Authority Website and Funnel Kit: your AI agent builds a professional website and three funnels on accounts you own. One time, $50." },
+      { property: "og:description", content: "The Instant Authority Website and Funnel Kit: your AI agent builds a professional website and three funnels on accounts you own. One time, $50." },
+      { property: "og:type", content: "website" },
+      { property: "og:url", content: "https://hire.trulyauthenticmarketing.com/" },
     ],
-    links: WFK_HEAD_LINKS,
+    // Old URL for the kit sales page. Still served; the home page (/) is the canonical copy.
+    links: [...WFK_HEAD_LINKS, { rel: "canonical", href: "https://hire.trulyauthenticmarketing.com/" }],
   }),
   component: SalesPage,
 });

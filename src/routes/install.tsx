@@ -14,7 +14,9 @@ export const Route = createFileRoute("/install")({
           "How I help local service businesses land more clients through the 2027 slowdown, without learning tech, copying and pasting prompts, or hiring another person. 3 live sessions, December 8 to 10. $97 for you and a teammate.",
       },
       { property: "og:description", content: "How I help local service businesses land more clients through the 2027 slowdown, without learning tech, copying and pasting prompts, or hiring another person. 3 live sessions, December 8 to 10. $97 for you and a teammate." },
+      { property: "og:url", content: "https://hire.trulyauthenticmarketing.com/digital-assistant" },
     ],
+    links: [{ rel: "canonical", href: "https://hire.trulyauthenticmarketing.com/digital-assistant" }],
   }),
   component: InstallPage,
 });

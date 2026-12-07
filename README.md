@@ -177,7 +177,9 @@ $27 skill pack funnel that upsells into the $97 offer. Black Friday pages above 
 
 | Route | Job |
 |---|---|
-| `/website-funnel-kit` | Sales page (`src/funnel/wfk/pages.tsx`, styles `public/static/css/wfk.css`) |
+| `/` | Home page since 2026-12-07: the $50 kit sales page (same `SalesPage` component as `/website-funnel-kit`, canonical URL) |
+| `/digital-assistant` | The $97 Hire Your Digital Assistant sales page (was `/` until 2026-12-07). Its `/checkout`, `/thank-you`, `/growth-accelerator` and `/foundation` paths are unchanged. `/install` is the same page |
+| `/website-funnel-kit` | Old URL of the kit sales page, still served (`src/funnel/wfk/pages.tsx`, styles `public/static/css/wfk.css`) |
 | `/website-funnel-kit/checkout` | One checkout: kit ($27, or $50 after the date) plus optional $17 Local Pages bump |
 | `/website-funnel-kit/upsell` | One click upsell: existing $97 "Hire Your AI Agent in 3 Days, Live" product (shown as Hire Your Digital Assistant in 3 Days, Live, 30 day terms) for $27 and $50 kit buyers until `LIVE_UPSELL_ENDS_AT` (Dec 8 2026 12:00 PM ET), then the $297 one time replays product |
 | `/website-funnel-kit/thank-you` | Download and first hour steps, Product Champ trial link |

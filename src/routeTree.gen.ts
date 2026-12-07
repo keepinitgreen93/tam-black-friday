@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CheckoutRouteImport } from './routes/checkout'
+import { Route as DigitalAssistantRouteImport } from './routes/digital-assistant'
 import { Route as FoundationRouteImport } from './routes/foundation'
 import { Route as GrowthAcceleratorRouteImport } from './routes/growth-accelerator'
 import { Route as InstallRouteImport } from './routes/install'
@@ -28,6 +29,11 @@ const IndexRoute = IndexRouteImport.update({
 const CheckoutRoute = CheckoutRouteImport.update({
   id: '/checkout',
   path: '/checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DigitalAssistantRoute = DigitalAssistantRouteImport.update({
+  id: '/digital-assistant',
+  path: '/digital-assistant',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FoundationRoute = FoundationRouteImport.update({
@@ -76,6 +82,7 @@ const WebsiteFunnelKitUpsellRoute = WebsiteFunnelKitUpsellRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
+  '/digital-assistant': typeof DigitalAssistantRoute
   '/foundation': typeof FoundationRoute
   '/growth-accelerator': typeof GrowthAcceleratorRoute
   '/install': typeof InstallRoute
@@ -88,6 +95,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
+  '/digital-assistant': typeof DigitalAssistantRoute
   '/foundation': typeof FoundationRoute
   '/growth-accelerator': typeof GrowthAcceleratorRoute
   '/install': typeof InstallRoute
@@ -101,6 +109,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
+  '/digital-assistant': typeof DigitalAssistantRoute
   '/foundation': typeof FoundationRoute
   '/growth-accelerator': typeof GrowthAcceleratorRoute
   '/install': typeof InstallRoute
@@ -115,6 +124,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/checkout'
+    | '/digital-assistant'
     | '/foundation'
     | '/growth-accelerator'
     | '/install'
@@ -127,6 +137,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/checkout'
+    | '/digital-assistant'
     | '/foundation'
     | '/growth-accelerator'
     | '/install'
@@ -139,6 +150,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/checkout'
+    | '/digital-assistant'
     | '/foundation'
     | '/growth-accelerator'
     | '/install'
@@ -152,6 +164,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CheckoutRoute: typeof CheckoutRoute
+  DigitalAssistantRoute: typeof DigitalAssistantRoute
   FoundationRoute: typeof FoundationRoute
   GrowthAcceleratorRoute: typeof GrowthAcceleratorRoute
   InstallRoute: typeof InstallRoute
@@ -176,6 +189,13 @@ declare module '@tanstack/react-router' {
       path: '/checkout'
       fullPath: '/checkout'
       preLoaderRoute: typeof CheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/digital-assistant': {
+      id: '/digital-assistant'
+      path: '/digital-assistant'
+      fullPath: '/digital-assistant'
+      preLoaderRoute: typeof DigitalAssistantRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/foundation': {
@@ -240,6 +260,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CheckoutRoute: CheckoutRoute,
+  DigitalAssistantRoute: DigitalAssistantRoute,
   FoundationRoute: FoundationRoute,
   GrowthAcceleratorRoute: GrowthAcceleratorRoute,
   InstallRoute: InstallRoute,

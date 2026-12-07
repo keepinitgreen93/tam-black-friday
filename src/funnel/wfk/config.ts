@@ -1,5 +1,5 @@
 /* Website Funnel Kit funnel: live configuration.
-   Routes: /website-funnel-kit, /website-funnel-kit/checkout, /website-funnel-kit/upsell,
+   Routes: / (sales page, also at /website-funnel-kit), /website-funnel-kit/checkout, /website-funnel-kit/upsell,
    /website-funnel-kit/thank-you. Separate from the Black Friday config in ../config.ts.
 
    KIT PRICE PHASES
@@ -52,7 +52,7 @@ export const WFK = {
   LOCAL_PAGES_DOWNLOAD_URL: "https://drive.google.com/uc?export=download&id=1faOtiL9jZOWD7ZoVrC4DYgErw4H6vPQD",
 
   PATHS: {
-    SALES: "/website-funnel-kit",
+    SALES: "/", // home page; /website-funnel-kit still serves the same page
     CHECKOUT: "/website-funnel-kit/checkout",
     UPSELL: "/website-funnel-kit/upsell",
     THANK_YOU: "/website-funnel-kit/thank-you",
