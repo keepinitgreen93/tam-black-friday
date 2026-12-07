@@ -969,7 +969,7 @@ export function UpsellPage() {
             )}
             <div className="wfk-up__vis">
               {early ? (
-                <img src="/static/img/stack/hero_bundle_stack_1920x1088.webp" alt="Everything in your order: the live workshop ticket, the Company Brain Kit, the starter skills and the guarantee" width={1920} height={1088} loading="lazy" />
+                <img src="/static/img/stack/hero_bundle_stack_1920x1088.webp" alt="Everything in your order: the live workshop ticket, the Company Brain Kit and the starter skills" width={1920} height={1088} loading="lazy" />
               ) : (
                 <img src="/static/img/chris-zoom-room-owners-1400.webp" alt="Chris teaching a room of business owners on a live call" width={1400} height={788} loading="lazy" />
               )}
