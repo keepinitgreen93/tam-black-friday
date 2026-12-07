@@ -7,7 +7,7 @@ import html from "../funnel/pages/thank-you.html?raw";
 export const Route = createFileRoute("/thank-you")({
   head: () => ({
     meta: [
-      { title: "You're in | Hire Your Digital Assistant in 3 Days, Live" },
+      { title: "You're in | Hire Your Digital Chief Growth Officer in 3 Days, Live" },
       {
         name: "description",
         content:

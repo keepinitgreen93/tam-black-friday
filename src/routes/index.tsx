@@ -4,7 +4,8 @@ import { SalesPage } from "../funnel/wfk/pages";
 import { WFK_HEAD_LINKS } from "../funnel/wfk/head";
 
 // Home page = the $50 Instant Authority Website and Funnel Kit sales page (same component as
-// /website-funnel-kit). The $97 Hire Your Digital Assistant page lives at /digital-assistant.
+// /website-funnel-kit). The $97 Hire Your Digital Chief Growth Officer page lives at /digital-cgo
+// (/digital-assistant 301s there).
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [

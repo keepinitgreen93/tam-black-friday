@@ -16,11 +16,9 @@ import { PaymentStyles, paymentTheme } from "../theme";
 import {
   WFK,
   currentPhase,
-  currentUpsell,
   isDownloadReady,
   kitPrice,
   kitPriceId,
-  upsellRef,
   type WfkPhase,
 } from "./config";
 
@@ -934,11 +932,8 @@ export function CheckoutPage() {
 
 export function UpsellPage() {
   const phase = usePhase();
-  // Which offer fills the one upsell slot: the $97 live build (30 day terms) until it starts, then the $297 replays.
-  const [offer, setOffer] = useState(() => currentUpsell());
-  useEffect(() => setOffer(currentUpsell()), []);
-  const early = offer === "live";
-  const ref = upsellRef(offer);
+  // One permanent upsell: the $97 live build (30 day terms).
+  const ref = { productId: WFK.UPSELL_PRODUCT_ID, priceId: WFK.UPSELL_PRICE_ID, amount: WFK.UPSELL_AMOUNT };
   const catalog = useCatalog();
   const [asked, setAsked] = useState(false);
   const present = IS_PREVIEW || !catalog?.ok || catalog.prices.has(ref.priceId);
@@ -948,60 +943,56 @@ export function UpsellPage() {
       <StepHero
         long
         flag="Your Instant Authority Kit is yours. One quick offer before you open it."
-        title={<><span className="a">You have the website and the funnels.</span><span className="b">Now put an AI agent to work on the follow up.</span></>}
+        title={<><span className="a">You have the website and the funnels.</span><span className="b">Now hire a Digital Chief Growth Officer to work the follow up.</span></>}
       >
         <p className="hero__sub">
-          {early
-            ? "Since you are already building the pages that bring people in, here is the next step. Every lead that fills in your form needs someone to follow up. In three live sessions you hire an AI agent that works inside your business, reads your business, and drafts the replies while you stay in charge."
-            : "Since you are already building the pages that bring people in, here is the next step. Every lead that fills in your form needs someone to follow up. If you want to get started now and still work with TAM, this is how. You hire an AI agent that works inside your business, reads your business, and drafts the replies while you stay in charge. Start the moment you check out."}
+          Since you are already building the pages that bring people in, here is the next step. Every lead that fills in your form needs someone to follow up. In three live sessions you hire your Digital Chief Growth Officer, one AI agent that is trained on your business and drafts the replies while you stay in charge.
         </p>
       </StepHero>
       <section className="band band--d3 wfk-tx wfk-upband" style={tx("tex-roof")}>
         <div className="wrap wfk-up">
           <div className="wfk-up__main">
             <h2 className="display">
-              <span className="a">{early ? "Hire Your Digital Assistant in 3 Days, Live" : "Hire Your Digital Assistant in 3 Days"}</span>
+              <span className="a">Hire Your Digital Chief Growth Officer in 3 Days, Live</span>
             </h2>
-            {early ? (
-              <p className="lede">Live on Zoom Tuesday, Dec 8, Wednesday, Dec 9 and Thursday, Dec 10, 12:00 to 1:30 PM ET each day. Replays included. You and one teammate attend.</p>
-            ) : (
-              <p className="lede">You get instant access to the recorded replays of the Hire Your Digital Assistant in 3 Days workshop. Watch them on demand, at your own pace, on your schedule.</p>
-            )}
+            <p className="lede">Live on Zoom Tuesday, Dec 8, Wednesday, Dec 9 and Thursday, Dec 10, 12:00 to 1:30 PM ET each day. Replays included. You and one teammate attend.</p>
             <div className="wfk-up__vis">
-              {early ? (
-                <img src="/static/img/stack/hero_bundle_stack_1920x1088.webp" alt="Everything in your order: the live workshop ticket, the Company Brain Kit and the starter skills" width={1920} height={1088} loading="lazy" />
-              ) : (
-                <img src="/static/img/chris-zoom-room-owners-1400.webp" alt="Chris teaching a room of business owners on a live call" width={1400} height={788} loading="lazy" />
-              )}
+              <img src="/static/img/stack/hero_bundle_stack_1920x1088.webp" alt="Everything in your order: the live workshop ticket, the Company Brain Kit and the starter skills" width={1920} height={1088} loading="lazy" />
             </div>
+            <h3 className="wfk-up__sub">What your Digital CGO does</h3>
+            <p>One AI agent trained on your business, with four specialist skills built in. It drafts and plans. Nothing gets sent, published or spent without your yes.</p>
+            <ul className="ticks">
+              <li><b>Video Editor.</b> Hand it your raw footage. It runs a repeatable editing routine and gives you a cut to review.</li>
+              <li><b>Web Design and SEO.</b> It drafts your page updates and works in the words your customers search for.</li>
+              <li><b>Social Media Manager.</b> It turns one question your customers ask into a week of posts that sound like you.</li>
+              <li><b>Digital Ad Specialist.</b> It drafts your ads from your offer. You decide what runs and what you spend.</li>
+            </ul>
             <h3 className="wfk-up__sub">What you get</h3>
             <ul className="ticks">
-              {early ? null : <li>Instant access to the Hire Your Digital Assistant in 3 Days workshop replays, on demand</li>}
+              <li>Your Digital Chief Growth Officer, built with you during the 3 live sessions</li>
               <li>The Company Brain Kit, so your agent knows your business</li>
               <li>Your agent hosted by TAM for 30 days</li>
               <li>An AI employee in Product Champ that drafts replies for you to approve</li>
               <li>A client quiz built on Day 3 to match your offer</li>
-              <li>{early ? "One workflow of your choice, built live" : "One workflow of your choice, built from the replays"}</li>
+              <li>One workflow of your choice, built live</li>
               <li>Starter Skills and the Texting Ready Kit</li>
               <li>30 days of Product Champ</li>
             </ul>
-            {early ? <p className="wfk-up__day90">At day 30 you choose: Growth Systems at $297 a month, or Keep My Agent at $50 a month. Nothing renews without your yes.</p> : null}
+            <p className="wfk-up__day90">At day 30 you choose: Growth Systems at $297 a month, or Keep My Agent at $50 a month. Nothing renews without your yes.</p>
           </div>
           <aside className="wfk-up__buy">
             <p className="wfk-price">${ref.amount}<small>one time</small></p>
             <p className="wfk-up__deadline">
-              {!early
-                ? "Get started today and keep working with TAM."
-                : phase === "early"
-                  ? "The $97 price ends Sunday, Dec 6 at 11:59 PM ET. Your next step runs live the following week."
-                  : "Your next step starts live Tuesday, Dec 8 at 12:00 PM ET."}
+              {phase === "early"
+                ? "The $97 price ends Sunday, Dec 6 at 11:59 PM ET. Your next step runs live the following week."
+                : "Your next step starts live Tuesday, Dec 8 at 12:00 PM ET."}
             </p>
             <div className="tam-checkout tam-checkout--offer tam-checkout--hero wfk-offerblock" style={paymentTheme}>
               <PaymentStyles />
               {IS_PREVIEW ? (
                 <>
                   <button type="button" className="btn wfk-btnblock" onClick={() => setAsked(true)}>
-                    Yes, Add Hire Your Digital Assistant in 3 Days for ${ref.amount}
+                    Yes, Hire My Digital CGO for ${ref.amount}
                   </button>
                   <a className="wfk-no" href={WFK.PATHS.THANK_YOU}>No thanks, take me to my Instant Authority Kit</a>
                   {asked ? <p className="wfk-note wfk-note--dark"><strong>Preview build.</strong> Payment is not connected on this preview page, so nothing was added or charged.</p> : null}

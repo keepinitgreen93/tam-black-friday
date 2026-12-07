@@ -1,5 +1,5 @@
 /* =========================================================
-   TAM funnel: Hire Your Digital Assistant in 3 Days, Live
+   TAM funnel: Hire Your Digital Chief Growth Officer in 3 Days, Live
    Funnel styles, v3 (design pass).
    TAM tokens (indigo family, midnight, coral action colour).
    Display: Barlow Condensed 800 italic. UI: Manrope. Body: Open Sans.
@@ -487,6 +487,7 @@ strong, b { font-weight: 700; }
 .six li { counter-increment: six; position: relative; padding: 24px 0 24px 66px; border-bottom: 1px solid var(--rule-dark); color: var(--on-dark); }
 .six li::before { content: counter(six); position: absolute; left: 0; top: 18px; font-family: var(--font-display); font-style: italic; font-weight: 800; font-size: 3.2rem; line-height: 1; color: var(--coral); }
 .six b { display: block; font-family: var(--font-ui); font-weight: 800; font-size: 1.22rem; line-height: 1.3; color: var(--white); margin-bottom: 4px; }
+.cgo-ticks { margin: 16px 0 20px; }
 .six__note { margin: 28px auto 0; max-width: 700px; text-align: center; font-family: var(--font-ui); font-weight: 700; color: var(--white); }
 
 /* ---------- 6. Three days ---------- */

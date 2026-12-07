@@ -17,7 +17,7 @@
 
 // Option 2: paste IDs here (More → Payments → product → copy ID).
 const IDS = {
-  // Main offer: "Hire Your AI Agent in 3 Days, Live" — $97 one time.
+  // Main offer: "Hire Your Digital Chief Growth Officer in 3 Days, Live" — $97 one time.
   MAIN_PRODUCT_ID: "6afdd860c4fb2d0206de6150",
   MAIN_PRICE_ID: "6b04af7f7fad07d6e6a60fe4",
   // One-click upsell: "2027 Growth Accelerator" — $997 one time.

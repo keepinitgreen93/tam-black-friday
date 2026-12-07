@@ -66,10 +66,10 @@ export function Checkout() {
 function OrderIntro() {
   return (
     <p className="checkout-intro">
-      <b>Hire Your Digital Assistant in 3 Days, Live.</b> Tuesday, December 8 to Thursday, December 10,
+      <b>Hire Your Digital Chief Growth Officer in 3 Days, Live.</b> Tuesday, December 8 to Thursday, December 10,
       12:00 to 1:30 PM Eastern. You plus one teammate. Replays, Starter Skills,
       Company Brain Kit (setup plus guide), Texting Ready Kit, 30 days of Product Champ,
-      30 days of a TAM hosted AI agent.
+      30 days of TAM hosting for your Digital CGO.
     </p>
   );
 }
@@ -91,7 +91,7 @@ function CheckoutPreview() {
         no payment can be taken here.
       </p>
       <div className="cta-row">
-        <a className="no-link" href="/digital-assistant">
+        <a className="no-link" href="/digital-cgo">
           Back to the details
         </a>
       </div>

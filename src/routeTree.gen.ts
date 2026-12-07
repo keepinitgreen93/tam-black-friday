@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as DigitalAssistantRouteImport } from './routes/digital-assistant'
+import { Route as DigitalCgoRouteImport } from './routes/digital-cgo'
 import { Route as FoundationRouteImport } from './routes/foundation'
 import { Route as GrowthAcceleratorRouteImport } from './routes/growth-accelerator'
 import { Route as InstallRouteImport } from './routes/install'
@@ -34,6 +35,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const DigitalAssistantRoute = DigitalAssistantRouteImport.update({
   id: '/digital-assistant',
   path: '/digital-assistant',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DigitalCgoRoute = DigitalCgoRouteImport.update({
+  id: '/digital-cgo',
+  path: '/digital-cgo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FoundationRoute = FoundationRouteImport.update({
@@ -83,6 +89,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
   '/digital-assistant': typeof DigitalAssistantRoute
+  '/digital-cgo': typeof DigitalCgoRoute
   '/foundation': typeof FoundationRoute
   '/growth-accelerator': typeof GrowthAcceleratorRoute
   '/install': typeof InstallRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
   '/digital-assistant': typeof DigitalAssistantRoute
+  '/digital-cgo': typeof DigitalCgoRoute
   '/foundation': typeof FoundationRoute
   '/growth-accelerator': typeof GrowthAcceleratorRoute
   '/install': typeof InstallRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/checkout': typeof CheckoutRoute
   '/digital-assistant': typeof DigitalAssistantRoute
+  '/digital-cgo': typeof DigitalCgoRoute
   '/foundation': typeof FoundationRoute
   '/growth-accelerator': typeof GrowthAcceleratorRoute
   '/install': typeof InstallRoute
@@ -125,6 +134,7 @@ export interface FileRouteTypes {
     | '/'
     | '/checkout'
     | '/digital-assistant'
+    | '/digital-cgo'
     | '/foundation'
     | '/growth-accelerator'
     | '/install'
@@ -138,6 +148,7 @@ export interface FileRouteTypes {
     | '/'
     | '/checkout'
     | '/digital-assistant'
+    | '/digital-cgo'
     | '/foundation'
     | '/growth-accelerator'
     | '/install'
@@ -151,6 +162,7 @@ export interface FileRouteTypes {
     | '/'
     | '/checkout'
     | '/digital-assistant'
+    | '/digital-cgo'
     | '/foundation'
     | '/growth-accelerator'
     | '/install'
@@ -165,6 +177,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CheckoutRoute: typeof CheckoutRoute
   DigitalAssistantRoute: typeof DigitalAssistantRoute
+  DigitalCgoRoute: typeof DigitalCgoRoute
   FoundationRoute: typeof FoundationRoute
   GrowthAcceleratorRoute: typeof GrowthAcceleratorRoute
   InstallRoute: typeof InstallRoute
@@ -196,6 +209,13 @@ declare module '@tanstack/react-router' {
       path: '/digital-assistant'
       fullPath: '/digital-assistant'
       preLoaderRoute: typeof DigitalAssistantRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/digital-cgo': {
+      id: '/digital-cgo'
+      path: '/digital-cgo'
+      fullPath: '/digital-cgo'
+      preLoaderRoute: typeof DigitalCgoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/foundation': {
@@ -261,6 +281,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CheckoutRoute: CheckoutRoute,
   DigitalAssistantRoute: DigitalAssistantRoute,
+  DigitalCgoRoute: DigitalCgoRoute,
   FoundationRoute: FoundationRoute,
   GrowthAcceleratorRoute: GrowthAcceleratorRoute,
   InstallRoute: InstallRoute,
