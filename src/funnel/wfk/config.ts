@@ -51,9 +51,6 @@ export const WFK = {
   // Local Pages bonus zip (Google Drive). Thank-you page shows it only to $17 bump buyers.
   LOCAL_PAGES_DOWNLOAD_URL: "https://drive.google.com/uc?export=download&id=1faOtiL9jZOWD7ZoVrC4DYgErw4H6vPQD",
 
-  // Product Champ trial: Growth Challenger Pass, 30 days free, then $297 a month.
-  PRODUCT_CHAMP_TRIAL_URL: "https://buy.stripe.com/6oUdR95Pp4wl4Jd2oi7g40a",
-
   PATHS: {
     SALES: "/website-funnel-kit",
     CHECKOUT: "/website-funnel-kit/checkout",

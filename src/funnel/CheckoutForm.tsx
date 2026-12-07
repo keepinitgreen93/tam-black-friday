@@ -84,7 +84,7 @@ function CheckoutPreview() {
       <OrderIntro />
       <div className="price-box">
         <p className="now">$97 one time</p>
-        <p className="was">Black Friday price. Ends Sunday, December 6 at 11:59 PM ET.</p>
+        <p className="was">Black Friday price. Doors close Tuesday, December 8 at 12:00 PM ET.</p>
       </div>
       <p className="notice" role="note">
         <strong>Preview build.</strong> The order form is not connected on this preview page, so
