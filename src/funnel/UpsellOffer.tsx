@@ -1,6 +1,6 @@
 /* TAM Black Friday 2026 — /growth-accelerator one-click upsell.
    $997 one-click offer in the hero. Saying no (the block's own "No thanks" or the
-   page's no-link) opens the 6 × $197 payment-plan popup, which holds a second
+   page's no-link) opens the 3 × $347 payment-plan popup, which holds a second
    one-click block. Every accept and the final decline continue to /foundation.
 
    Both blocks share the one-time upsell token from checkout. The token is spent as
@@ -60,7 +60,7 @@ function UpsellPreview() {
       <MountInto id="plan-upsell-mount">
         <div className="cta-row">
           <button type="button" className="btn" data-plan-yes onClick={() => setAsked("plan")}>
-            Yes, Split It Into 6 Payments of $197
+            Yes, Split It Into 3 Payments of $347
           </button>
           <a className="no-link" href={NEXT_PATH} data-plan-no>
             No thanks, I'll continue with my $97 order.

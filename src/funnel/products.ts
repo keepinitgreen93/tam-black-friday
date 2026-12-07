@@ -48,7 +48,7 @@ export function resolveFunnelProducts(): Promise<FunnelProducts> {
       const products = page.products ?? [];
       out.main ??= findByPrice(products, 97, false);
       out.upsell ??= findByPrice(products, 997, false);
-      out.plan ??= findByPrice(products, 197, true);
+      out.plan ??= findByPrice(products, 347, true);
     } catch (err) {
       console.warn("[tam-funnel] Payments catalog lookup failed.", err);
     }

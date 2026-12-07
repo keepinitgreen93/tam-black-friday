@@ -11,7 +11,7 @@
         project's Payments catalog (More → Payments) by price:
           $97 one time  -> main offer
           $997 one time -> 2027 Growth Accelerator
-          $197 recurring -> 6 payment plan
+          $347 recurring -> 3 payment plan
         See src/funnel/products.ts.
    ========================================================= */
 
@@ -23,9 +23,10 @@ const IDS = {
   // One-click upsell: "2027 Growth Accelerator" — $997 one time.
   UPSELL_PRODUCT_ID: "6b04af7fd86ba9a7bf202974",
   UPSELL_PRICE_ID: "6b04af7f821bd6411d26f139",
-  // Payment plan upsell: "2027 Growth Accelerator" — 6 monthly payments of $197.
-  PLAN_PRODUCT_ID: "6b04af8c9c22a0569a7ea9dd",
-  PLAN_PRICE_ID: "6b04af8cde0cc9b42d49a3bf",
+  // Payment plan upsell: "2027 Growth Accelerator - 3 Payment Plan" — 3 monthly payments of $347 ($1,041).
+  // The old 6 x $197 plan (product 6b04af8c9c22a0569a7ea9dd, price 6b04af8cde0cc9b42d49a3bf) stays in Product Champ, unused.
+  PLAN_PRODUCT_ID: "6b166ce1ca17d70c161f309c",
+  PLAN_PRICE_ID: "6b166ce1398668c300250c01",
 };
 
 const pick = (envValue: unknown, fallback: string): string =>
