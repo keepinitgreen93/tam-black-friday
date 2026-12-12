@@ -2,7 +2,7 @@
    Copy: ./copy.ts, generated verbatim from the approved sales-page-copy.json. Styles: public/static/css/wfk-v2.css.
    Every buy button goes to WFK.PATHS.CHECKOUT with the visitor's query string passed through, fires the Meta Pixel
    InitiateCheckout event, then continues. Prices and the countdown read from salesPhase() in ../config.ts. */
-import { useEffect, useState, type MouseEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { Check, X } from "lucide-react";
 
 import { IS_PREVIEW } from "../../preview";
@@ -222,17 +222,26 @@ function Label({ children }: { children: ReactNode }) {
 
 function HeroLoop() {
   const L = COPY.hero.visual_labels;
+  const videoRef = useRef<HTMLVideoElement>(null);
+  /* Autoplay only when the visitor has not asked for reduced motion; otherwise the poster stays. */
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    v.muted = true;
+    v.play().catch(() => {});
+  }, []);
   if (HERO_MEDIA.VIDEO_SRC) {
     return (
       <div className="v2-loop v2-loop--video">
         <video
+          ref={videoRef}
           className="v2-loop__video"
           src={HERO_MEDIA.VIDEO_SRC}
           poster={HERO_MEDIA.POSTER_SRC || undefined}
           muted
           loop
           playsInline
-          autoPlay
           preload="metadata"
           aria-label={HERO_MEDIA.ALT}
           data-v2-video
