@@ -2,10 +2,14 @@
    Routes: / (sales page, also at /website-funnel-kit), /website-funnel-kit/checkout, /website-funnel-kit/upsell,
    /website-funnel-kit/thank-you. Separate from the Black Friday config in ../config.ts.
 
-   KIT PRICE PHASES
+   KIT PRICE PHASES (old pages in ../pages.tsx: the upsell page and the rollback sales/checkout pages)
    - "early":   $27 kit.
    - "regular": $50 kit.
-   The switch is a date check: EARLY_ENDS_AT is Sunday Dec 6, 2026, 11:59 PM ET.
+   The switch is a date check: EARLY_ENDS_AT is Sunday Dec 6, 2026, 11:59 PM ET. Left as is on purpose:
+   the upsell page's Dec 6 deadline line reads currentPhase().
+   The LIVE kit price (sales page v2 and checkout v2) is salesPhase()/checkoutKit() below:
+   $27 now, $50 from Dec 31, 2026 11:59:59 PM ET (switched 2026-12-12, Chris approved;
+   rollback tag pre-27-switch-2026-12-12).
    FORCE_PHASE ("early" | "regular" | "") overrides the date; leave it empty in production.
    Build-time override for QA only: VITE_WFK_FORCE_PHASE.
 
@@ -62,60 +66,48 @@ export function currentPhase(now: number = Date.now()): WfkPhase {
 
 export const kitPrice = (p: WfkPhase) => (p === "early" ? 27 : 50);
 
-/* SALES PAGE PRICE PHASE 3 ("late", $97). Added 2026-12-11 for the Ryan Collins style sales page.
-   Same date-check method as the $27 -> $50 switch above. At KIT_97_STARTS_AT (Thursday Dec 31, 2026,
-   11:59:59 PM ET, -05:00 because ET is on standard time in December) the sales page countdown ends,
-   every deadline line comes down and every price shown on the SALES PAGE reads $97.
+/* SALES PAGE AND CHECKOUT PHASE ("early" $27 now, "late" $50 from KIT_PRICE_RISES_AT).
+   Before it, the sales page shows $27 everywhere with a countdown and
+   "goes to $50" lines; from it, the countdown and every deadline line come down and every price reads $50.
 
-   currentPhase(), kitPrice() and kitPriceId() above are unchanged (the old pages and the upsell use them).
-   The new checkout reads checkoutKit() below, which adds the real $97 price (KIT_PRICE_LATE_ID).
-
-   QA override (build time only): VITE_WFK_FORCE_SALES_PHASE=late | regular. Leave unset in production. */
-export type WfkSalesPhase = WfkPhase | "late";
+   QA override (build time only): VITE_WFK_FORCE_SALES_PHASE=early | late. Leave unset in production. */
+export type WfkSalesPhase = "early" | "late";
 
 export const WFK_SALES = {
-  KIT_97_STARTS_AT: "2026-12-31T23:59:59-05:00",
-  LATE_PRICE: 97,
+  KIT_PRICE_RISES_AT: "2026-12-31T23:59:59-05:00", // -05:00: ET is on standard time in December
+  NOW_PRICE: 27,
+  NEXT_PRICE: 50,
   FORCE_PHASE: pick(import.meta.env["VITE_WFK_FORCE_SALES_PHASE"], "") as WfkSalesPhase | "",
 } as const;
 
-export const kit97StartsAtMs = () => Date.parse(WFK_SALES.KIT_97_STARTS_AT);
+export const kitPriceRisesAtMs = () => Date.parse(WFK_SALES.KIT_PRICE_RISES_AT);
 
 export function salesPhase(now: number = Date.now()): WfkSalesPhase {
   const f = WFK_SALES.FORCE_PHASE;
-  if (f === "early" || f === "regular" || f === "late") return f;
-  if (now >= kit97StartsAtMs()) return "late";
-  return currentPhase(now);
+  if (f === "early" || f === "late") return f;
+  return now >= kitPriceRisesAtMs() ? "late" : "early";
 }
 
-export const salesPrice = (p: WfkSalesPhase) => (p === "late" ? WFK_SALES.LATE_PRICE : kitPrice(p));
+export const salesPrice = (p: WfkSalesPhase) => (p === "late" ? WFK_SALES.NEXT_PRICE : WFK_SALES.NOW_PRICE);
 export const kitPriceId = (p: WfkPhase) =>
   p === "early" ? WFK.KIT_PRICE_EARLY_ID : WFK.KIT_PRICE_REGULAR_ID;
 
-/* CHECKOUT PRICE PHASE 3 ("late", $97). Added 2026-12-12 (round 2 of the Ryan Collins style funnel).
-   The $97 one time price was created in Product Champ on 2026-12-12 on the kit product (KIT_PRODUCT_ID),
-   next to the $50 price, which stays untouched and active:
-     price 6b1d4225a5b83ce248d5f8ea  "Website Funnel Kit, late price"  $97 USD one_time
-   From KIT_97_STARTS_AT (Dec 31, 2026, 11:59:59 PM ET) the new checkout (src/funnel/wfk/v2/checkout.tsx)
-   sells this price, using salesPhase() above, so the sales page and the checkout switch together.
-
-   The AI Studio Payments catalog only sells prices that are attached to this project (More > Payments).
-   Until the $97 price is attached there, checkoutKit() falls back to the $50 regular price and shows $50,
-   so the page never displays one amount and charges another. The fallback is logged in the console. */
-export const KIT_PRICE_LATE_ID = "6b1d4225a5b83ce248d5f8ea"; // $97
+/* $97 kit price, created 2026-12-12 on the kit product and attached to this project's catalog.
+   NOT USED since the 2026-12-12 switch to $27 now / $50 later. Kept here (and in Product Champ) so it can
+   be wired back in; nothing in the funnel reads it. */
+export const KIT_PRICE_LATE_ID = "6b1d4225a5b83ce248d5f8ea"; // $97, unused
 
 export type CheckoutKit = { phase: WfkSalesPhase; priceId: string; price: number; fallback: boolean };
 
 /** The kit price the checkout sells right now. `catalogPrices` = price IDs in the project catalog
-    (null = unknown; treated as "$97 not attached", so the late phase falls back to $50). */
+    (null = unknown; treated as "$50 not attached", so the late phase keeps selling $27 until it is confirmed). */
 export function checkoutKit(now: number = Date.now(), catalogPrices: ReadonlySet<string> | null = null): CheckoutKit {
   const phase = salesPhase(now);
   if (phase === "late") {
-    // Unknown catalog (null: loading or failed) counts as not attached: sell and show $50, never $97 unconfirmed.
-    if (!catalogPrices || !catalogPrices.has(KIT_PRICE_LATE_ID)) {
-      return { phase, priceId: WFK.KIT_PRICE_REGULAR_ID, price: kitPrice("regular"), fallback: true };
+    if (!catalogPrices || !catalogPrices.has(WFK.KIT_PRICE_REGULAR_ID)) {
+      return { phase, priceId: WFK.KIT_PRICE_EARLY_ID, price: WFK_SALES.NOW_PRICE, fallback: true };
     }
-    return { phase, priceId: KIT_PRICE_LATE_ID, price: WFK_SALES.LATE_PRICE, fallback: false };
+    return { phase, priceId: WFK.KIT_PRICE_REGULAR_ID, price: WFK_SALES.NEXT_PRICE, fallback: false };
   }
-  return { phase, priceId: kitPriceId(phase), price: kitPrice(phase), fallback: false };
+  return { phase, priceId: WFK.KIT_PRICE_EARLY_ID, price: WFK_SALES.NOW_PRICE, fallback: false };
 }

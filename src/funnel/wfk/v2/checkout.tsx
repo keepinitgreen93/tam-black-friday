@@ -7,7 +7,7 @@
      no upsell takes over -> onSuccess -> WFK.PATHS.THANK_YOU after 1.5 s
    Only the page around the block changed. The old CheckoutPage stays in ../pages.tsx for rollback.
 
-   Price: checkoutKit() in ../config.ts ($50 now, the real $97 price from Dec 31, 2026 11:59:59 PM ET).
+   Price: checkoutKit() in ../config.ts ($27 now, the $50 price from Dec 31, 2026 11:59:59 PM ET).
    Meta Pixel (off on the preview build): PageView, InitiateCheckout once the catalog resolves (value = the price charged) unless the sales page click already sent it, Purchase on
    success (value + currency, deduped by order id; the upsell and thank-you pages also send it if the block
    navigated before onSuccess ran). */
@@ -21,7 +21,7 @@ import {
 } from "../../../integrations/payments";
 import { IS_PREVIEW } from "../../preview";
 import { PaymentStyles, paymentTheme } from "../../theme";
-import { WFK, checkoutKit, kit97StartsAtMs } from "../config";
+import { WFK, checkoutKit, kitPriceRisesAtMs } from "../config";
 import { COPY } from "./copy";
 import { correctedNow, syncServerClock } from "./clock";
 import { startPixel, trackInitiateCheckoutOnce, trackPurchaseOnce } from "./pixel";
@@ -31,6 +31,12 @@ const BUMP_PRICE = 17;
 const MAX_TIMEOUT = 2147483647;
 
 type CatalogState = { ok: boolean; prices: Set<string> } | null;
+
+const PREVIEW_CATALOG: ReadonlySet<string> = new Set([
+  WFK.KIT_PRICE_EARLY_ID,
+  WFK.KIT_PRICE_REGULAR_ID,
+  WFK.BUMP_PRICE_ID,
+]);
 
 function useCatalog(): CatalogState {
   const [state, setState] = useState<CatalogState>(null);
@@ -51,7 +57,7 @@ function useCatalog(): CatalogState {
   return state;
 }
 
-/** Current time on the server's clock, refreshed every 30 s and exactly at the $97 switch.
+/** Current time on the server's clock, refreshed every 30 s and exactly at the $50 switch.
     The first render (server and hydration) uses the loader's server time, so both render the same price. */
 function useNow(serverNow: number): number {
   syncServerClock(serverNow);
@@ -60,7 +66,7 @@ function useNow(serverNow: number): number {
     const tick = () => setNow(correctedNow());
     tick();
     const iv = window.setInterval(tick, 30000);
-    const delay = kit97StartsAtMs() - correctedNow();
+    const delay = kitPriceRisesAtMs() - correctedNow();
     const to = delay > 0 && delay < MAX_TIMEOUT ? window.setTimeout(tick, delay + 50) : undefined;
     return () => {
       window.clearInterval(iv);
@@ -75,7 +81,7 @@ const two = (n: number) => String(n).padStart(2, "0");
 function Countdown({ label }: { label: string }) {
   const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
-    const tick = () => setLeft(Math.max(0, kit97StartsAtMs() - correctedNow()));
+    const tick = () => setLeft(Math.max(0, kitPriceRisesAtMs() - correctedNow()));
     tick();
     const t = window.setInterval(tick, 1000);
     return () => window.clearInterval(t);
@@ -142,8 +148,10 @@ const money = (n: number) => `$${n}`;
 export function CheckoutPageV2({ serverNow }: { serverNow: number }) {
   const now = useNow(serverNow);
   const catalog = useCatalog();
-  // Unknown or failed catalog = $97 not confirmed attached: checkoutKit() sells and shows $50.
-  const kit = checkoutKit(now, catalog?.ok ? catalog.prices : null);
+  // Unknown or failed catalog = $50 not confirmed attached: checkoutKit() keeps selling and showing $27.
+  // Preview builds never load the catalog; they price as if the live catalog's kit prices are attached
+  // ($27 and $50 both are, read from the public /items catalog on 2026-12-12), so the preview shows both phases.
+  const kit = checkoutKit(now, IS_PREVIEW ? PREVIEW_CATALOG : catalog?.ok ? catalog.prices : null);
   const late = kit.phase === "late";
   const [bump, setBump] = useState(false);
   const [isReturn] = useState(() => (typeof window === "undefined" ? false : isCheckoutReturn()));
@@ -169,7 +177,7 @@ export function CheckoutPageV2({ serverNow }: { serverNow: number }) {
   useEffect(() => {
     if (kit.fallback)
       console.warn(
-        "Kit $97 price is not in this project's Payments catalog yet; selling the $50 price.",
+        "Kit $50 price is not in this project's Payments catalog yet; selling the $27 price.",
       );
   }, [kit.fallback]);
 

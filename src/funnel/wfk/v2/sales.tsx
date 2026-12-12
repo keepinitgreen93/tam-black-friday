@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "re
 import { Check, X } from "lucide-react";
 
 import { IS_PREVIEW } from "../../preview";
-import { WFK, kit97StartsAtMs, salesPhase, salesPrice, type WfkSalesPhase } from "../config";
+import { WFK, WFK_SALES, kitPriceRisesAtMs, salesPhase, salesPrice, type WfkSalesPhase } from "../config";
 import { COPY } from "./copy";
 import { HERO_MEDIA } from "./hero-media";
 import { Builds, FxBook, FxEdit, FxLead, FxNotify, useFx } from "./motion";
@@ -27,7 +27,7 @@ function useSalesPhase(serverNow: number): WfkSalesPhase {
     const check = () => setPhase(salesPhase(correctedNow()));
     check();
     const iv = window.setInterval(check, 30000);
-    const delay = kit97StartsAtMs() - correctedNow();
+    const delay = kitPriceRisesAtMs() - correctedNow();
     const to = delay > 0 && delay < MAX_TIMEOUT ? window.setTimeout(check, delay + 50) : undefined;
     return () => {
       window.clearInterval(iv);
@@ -40,14 +40,17 @@ function useSalesPhase(serverNow: number): WfkSalesPhase {
 /** Keep the deadline date on one line (same words, non breaking spaces). */
 const nb = (s: string) => s.replace(/December 31, 2026/g, "December\u00a031,\u00a02026");
 
-/** Copy line for the current phase. After the $97 switch, deadline lines come down and $50 reads $97. */
+/** Copy line for the current phase. The copy is written for the $27 phase. After the switch to $50,
+    deadline lines (any line naming the next price or midnight) come down and $27 reads $50. */
 function makeT(phase: WfkSalesPhase) {
   const late = phase === "late";
+  const nowPrice = `$${WFK_SALES.NOW_PRICE}`;
+  const nextPrice = `$${WFK_SALES.NEXT_PRICE}`;
   const price = `$${salesPrice(phase)}`;
   return (s: string): string | null => {
     if (!late) return nb(s);
-    if (s.includes("$97") || /midnight/i.test(s)) return null;
-    return nb(s.split("$50").join(price));
+    if (s.includes(nextPrice) || /midnight/i.test(s)) return null;
+    return nb(s.split(nowPrice).join(price));
   };
 }
 type T = ReturnType<typeof makeT>;
@@ -55,7 +58,7 @@ type T = ReturnType<typeof makeT>;
 function useLeft(): number | null {
   const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
-    const tick = () => setLeft(Math.max(0, kit97StartsAtMs() - correctedNow()));
+    const tick = () => setLeft(Math.max(0, kitPriceRisesAtMs() - correctedNow()));
     tick();
     const t = window.setInterval(tick, 1000);
     return () => window.clearInterval(t);
