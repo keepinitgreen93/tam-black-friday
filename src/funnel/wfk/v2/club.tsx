@@ -5,15 +5,17 @@
    ONE CLICK, SAME MECHANISM AS BEFORE
    The kit checkout (PaymentCheckoutBlock upsellPath) leaves ONE upsell token per order in sessionStorage and sends
    the buyer here. The charge is made by the same sealed PaymentUpsellBlock the old $97 upsell used, with the
-   same nextPath (the thank-you page). Our coral buttons click the block's own accept button; the block calls
-   /upsell/accept on the card from the kit order, handles any 3DS or payment step itself, then goes to nextPath.
+   nextPath now the 2027 Growth Accelerator step (WFK.PATHS.ACCELERATOR, branch accelerator-step). Our coral buttons
+   click the block's own accept button; the block calls /upsell/accept on the card from the kit order, handles any 3DS
+   or payment step itself, then goes to nextPath. Accepting spends the order's one click token (the hosted script
+   deletes it and issues no new one), so an Academy buyer gets the Accelerator on a prefilled card form instead.
 
    SAME PAGE DOWNSELL
    The block's own "No thanks" deletes the token, so the first block's decline button is never used.
    Our "No thanks, I'll pass on the Academy" unmounts the Academy block (unmounting leaves the token in place) and
    slides in the downsell, which mounts a second PaymentUpsellBlock on the downsell price with the same token.
-   The downsell's "No thanks, take me to my kit" clicks THAT block's own decline, which clears the token and
-   goes to the thank-you page exactly as before.
+   The downsell's "No thanks, take me to my kit" goes to the Accelerator step WITHOUT the block's own decline, so the
+   unspent token (a decline is client side only in the hosted script) still gives the Accelerator one click.
 
    FALLBACK
    If a price ID is empty or missing from the Payments catalog, or the block reports the offer unavailable
@@ -47,7 +49,7 @@ import { startPixel, trackClubPurchaseOnce, trackPurchaseOnce } from "./pixel";
 const UPSELL_TOKEN_KEY = "vibe.checkout.upsell.v1"; // written by the sealed checkout, read by the sealed upsell block
 const PREVIEW_NOTE =
   "Preview build. Payment is not connected on this preview page, so nothing was added or charged.";
-const CONTINUE_LABEL = "Continue to your kit";
+const CONTINUE_LABEL = "Continue";
 const CATALOG_TIMEOUT_MS = 8000;
 /* Which offer the buyer accepted, kept across a 3DS / bank redirect (the page reloads on the Academy offer). */
 const OFFER_KEY = "tam.wfk.club.offer.v1";
@@ -322,7 +324,7 @@ export function ClubUpsellPage() {
   // The sealed blocks mount only after the stage is restored (after a 3DS redirect the downsell must come back).
   const [restored, setRestored] = useState(false);
   const [previewAsked, setPreviewAsked] = useState(false);
-  const [continueHref, setContinueHref] = useState<string>(WFK.PATHS.THANK_YOU);
+  const [continueHref, setContinueHref] = useState<string>(WFK.PATHS.ACCELERATOR);
   const downsellRef = useRef<HTMLElement | null>(null);
 
   const clubRef = catalog && catalog.club ? catalog.club : null;
@@ -387,16 +389,12 @@ export function ClubUpsellPage() {
     if (!club.decline()) window.location.assign(continueHref);
   };
 
-  // "No thanks, take me to my kit": the downsell block's own decline (clears the token, goes to thank-you).
+  // "No thanks, take me to my kit": on to the Accelerator step. Not the block's own decline: it would delete the
+  // unspent one click token the Accelerator step can still use (the hosted decline is client side only).
   const passOnDownsell = () => {
     if (busy) return; // a charge is processing
-    if (!preview && down.decline()) return;
-    try {
-      window.sessionStorage.removeItem(UPSELL_TOKEN_KEY); // what the block's decline does
-    } catch {
-      /* ignore */
-    }
-    window.location.assign(WFK.PATHS.THANK_YOU);
+    storeOffer(null);
+    window.location.assign(WFK.PATHS.ACCELERATOR);
   };
 
   const quiet = (
@@ -450,7 +448,7 @@ export function ClubUpsellPage() {
             key={stage}
             productId={ref.productId}
             priceId={ref.priceId}
-            nextPath={WFK.PATHS.THANK_YOU}
+            nextPath={WFK.PATHS.ACCELERATOR}
           />
         </div>
       </div>

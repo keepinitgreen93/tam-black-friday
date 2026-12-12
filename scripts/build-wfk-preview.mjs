@@ -26,7 +26,10 @@ const ROUTES = [
   "/digital-cgo", // the Business Growth Academy one click upsell (WFK.PATHS.UPSELL)
   "/website-funnel-kit/upsell", // old upsell path, same page
   "/website-funnel-kit/thank-you",
+  "/growth-accelerator", // the 2027 Growth Accelerator step after the Academy (WFK.PATHS.ACCELERATOR)
+  "/foundation", // the AI Growth Foundation application after an Accelerator "no" (older page style, own preview note)
 ];
+const OWN_PREVIEW_NOTE = new Set(["/foundation"]);
 
 execSync("npm run build", {
   cwd: root,
@@ -46,7 +49,7 @@ for (const route of ROUTES) {
   const html = await res.text();
   if (res.status !== 200) throw new Error(`${route} rendered with status ${res.status}`);
   if (/["'(]\/src\/[^"')]+\.tsx?/.test(html)) throw new Error(`${route} still loads a /src/*.ts path`);
-  if (!html.includes("Preview build. No payment is connected.")) throw new Error(`${route} is missing the preview footer note`);
+  if (!OWN_PREVIEW_NOTE.has(route) && !html.includes("Preview build. No payment is connected.")) throw new Error(`${route} is missing the preview footer note`);
   const file = route === "/" ? "index.html" : route === "/website-funnel-kit" ? "website-funnel-kit/index.html" : `${route.slice(1)}.html`;
   mkdirSync(dirname(join(out, file)), { recursive: true });
   writeFileSync(join(out, file), html);

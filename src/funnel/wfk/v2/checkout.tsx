@@ -25,6 +25,7 @@ import { WFK, checkoutKit, kitPriceRisesAtMs } from "../config";
 import { COPY } from "./copy";
 import { correctedNow, syncServerClock } from "./clock";
 import { startPixel, trackInitiateCheckoutOnce, trackPurchaseOnce } from "./pixel";
+import { captureBuyer } from "./buyer";
 
 const SELECTION_KEY = "vibe.checkout.selection.v1";
 const BUMP_PRICE = 17;
@@ -193,6 +194,14 @@ export function CheckoutPageV2({ serverNow }: { serverNow: number }) {
     trackInitiateCheckoutOnce(kit.price);
   }, [catalog, kit.price, isReturn]);
 
+  // Name, email and phone typed into the sealed form, kept in this tab to prefill the Accelerator form (./buyer.ts).
+  const formHost = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = formHost.current;
+    if (IS_PREVIEW || !el) return;
+    return captureBuyer(el);
+  }, [catalog]);
+
   const R = COPY.everything_you_get.components.recap_card;
   const micro = COPY.hero.components.offer_card.micro_lines;
 
@@ -321,7 +330,7 @@ export function CheckoutPageV2({ serverNow }: { serverNow: number }) {
                 Payments (IDs are in <code>src/funnel/wfk/config.ts</code>).
               </p>
             ) : catalog ? (
-              <div className="tam-checkout tam-checkout--form" style={paymentTheme}>
+              <div className="tam-checkout tam-checkout--form" style={paymentTheme} ref={formHost}>
                 <PaymentStyles />
                 <PaymentCheckoutBlock
                   key={`${kit.priceId}:${useBump}`}
