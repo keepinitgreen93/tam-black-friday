@@ -4,6 +4,36 @@ import { wireCalendar } from "./calendar";
 import { TAM_FUNNEL as cfg } from "./config";
 import { IS_PREVIEW } from "./preview";
 import { fireFoundationApplication } from "./tracking";
+import { WFK } from "./wfk/config";
+import { readBuyer } from "./wfk/v2/buyer";
+
+/* Kit funnel buyers (sent here by the Accelerator step, which sets this mark) go back to the KIT thank-you page,
+   not the retired /thank-you (which sends to the portal login and has no Local Pages download), and find the
+   application prefilled with the name, email and phone from their kit checkout. */
+const FUNNEL_MARK = "tam.wfk.funnel.v1";
+function fromKitFunnel(): boolean {
+  try {
+    return window.sessionStorage.getItem(FUNNEL_MARK) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function wireKitFunnel(form: HTMLFormElement) {
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('a[href="/thank-you"]'))
+    a.setAttribute("href", WFK.PATHS.THANK_YOU);
+  const b = readBuyer();
+  if (!b) return;
+  const [first = "", ...rest] = b.fullName.split(/\s+/).filter(Boolean);
+  const fill = (sel: string, v: string) => {
+    const el = form.querySelector<HTMLInputElement>(sel);
+    if (el && !el.value && v) el.value = v;
+  };
+  fill("#af-first", first);
+  fill("#af-last", rest.join(" "));
+  fill("#af-email", b.email);
+  fill("#af-phone", b.phone);
+}
 
 // Custom field IDs registered for the 5 application questions.
 const FIELD_IDS = {
@@ -22,6 +52,8 @@ export function initFoundation() {
   const formCard = document.getElementById("apply-card");
   const calendarSection = document.getElementById("apply-calendar");
   if (!form) return;
+  const kitFunnel = fromKitFunnel();
+  if (kitFunnel) wireKitFunnel(form);
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -71,7 +103,7 @@ export function initFoundation() {
           getContact: () => ({ firstName, lastName, email, phone }),
           onBooked: () => {
             setTimeout(() => {
-              window.location.href = "/thank-you";
+              window.location.href = kitFunnel ? WFK.PATHS.THANK_YOU : "/thank-you";
             }, 2500);
           },
         });

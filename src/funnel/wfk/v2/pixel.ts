@@ -6,8 +6,10 @@
 
    Events: PageView once on load, InitiateCheckout on every buy button click (then the click
    continues to the checkout), Purchase for the kit order (purchase-<orderId>) and, separately, Purchase for a
-   Business Growth Academy one click charge (purchase-<orderId>-club, value 97 or 48.50). */
+   Business Growth Academy one click charge (purchase-<orderId>-club, value 97 or 48.50), and, separately, Purchase for a
+   2027 Growth Accelerator charge (purchase-<orderId>-ga, value 997 or 347). <orderId> is always the KIT order id. */
 import { IS_PREVIEW } from "../../preview";
+import { GA_PLAN_PRICE_ID, GA_PRICE_ID } from "../config";
 
 export const META_PIXEL_ID = "2153216365427877";
 
@@ -104,6 +106,8 @@ type PaidOrder = {
 export function trackPurchaseOnce(order: PaidOrder | null | undefined) {
   if (!order || !order.orderId || !META_PIXEL_ID || typeof window === "undefined" || !window.fbq)
     return;
+  // Never the Accelerator's own order (bought on the Accelerator form): it has its own Purchase (purchase-<kit>-ga).
+  if ((order.lines ?? []).some((l) => l.priceId === GA_PRICE_ID || l.priceId === GA_PLAN_PRICE_ID)) return;
   const key = `tam.wfk.purchase.${order.orderId}`;
   try {
     if (window.localStorage.getItem(key)) return;
@@ -212,5 +216,68 @@ export function flushClubPurchase() {
   if (fireClubPurchase(p)) {
     storageSet(clubConfirmedKey(p.orderId), String(Date.now()));
     storageSet(CLUB_PENDING, null);
+  }
+}
+
+/* ---------- 2027 Growth Accelerator Purchase ----------
+   Same pattern as the Academy above, own keys: value 997 (pay in full) or 347 (first of 3 payments), USD,
+   event id purchase-<kitOrderId>-ga (the Accelerator page falls back to its own order id only when there is no kit
+   order, a direct visit). Parked in localStorage on the Accelerator page, sent once there, sent again with the SAME
+   event id on the thank-you page (Meta keeps one per event id), then confirmed and never sent again. */
+const GA_PENDING = "tam.wfk.ga.pending.v1";
+const gaConfirmedKey = (orderId: string) => `tam.wfk.purchase.${orderId}.ga`;
+const gaPageSentKey = (orderId: string) => `tam.wfk.purchase.${orderId}.ga.page`;
+
+export type GaPurchase = { orderId: string; value: number; plan: "full" | "plan" };
+
+function fireGaPurchase(p: GaPurchase): boolean {
+  if (!window.fbq) return false;
+  window.fbq(
+    "track",
+    "Purchase",
+    {
+      value: p.value,
+      currency: "USD",
+      content_name:
+        p.plan === "plan" ? "2027 Growth Accelerator, 3 payment plan" : "2027 Growth Accelerator",
+      content_type: "product",
+      num_items: 1,
+    },
+    { eventID: `purchase-${p.orderId}-ga` },
+  );
+  return true;
+}
+
+/** Accelerator charge succeeded (Accelerator page): park the event, send it once from this page, keep it parked. */
+export function trackGaPurchaseOnce(p: GaPurchase) {
+  if (IS_PREVIEW || !META_PIXEL_ID || typeof window === "undefined" || !p.orderId) return;
+  if (storageGet(gaConfirmedKey(p.orderId))) return;
+  storageSet(GA_PENDING, JSON.stringify(p));
+  if (storageGet(gaPageSentKey(p.orderId))) return;
+  startPixel();
+  if (fireGaPurchase(p)) storageSet(gaPageSentKey(p.orderId), String(Date.now()));
+}
+
+/** Thank-you page: resend the parked Accelerator Purchase with the same event id, then confirm and clear it. */
+export function flushGaPurchase() {
+  if (IS_PREVIEW || !META_PIXEL_ID || typeof window === "undefined") return;
+  let p: GaPurchase | null = null;
+  try {
+    const raw = storageGet(GA_PENDING);
+    const v = raw ? (JSON.parse(raw) as Partial<GaPurchase>) : null;
+    if (v && typeof v.orderId === "string" && v.orderId && typeof v.value === "number")
+      p = { orderId: v.orderId, value: v.value, plan: v.plan === "plan" ? "plan" : "full" };
+  } catch {
+    p = null;
+  }
+  if (!p) return;
+  if (storageGet(gaConfirmedKey(p.orderId))) {
+    storageSet(GA_PENDING, null);
+    return;
+  }
+  startPixel();
+  if (fireGaPurchase(p)) {
+    storageSet(gaConfirmedKey(p.orderId), String(Date.now()));
+    storageSet(GA_PENDING, null);
   }
 }

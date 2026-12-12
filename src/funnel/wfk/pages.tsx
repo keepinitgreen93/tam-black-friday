@@ -12,7 +12,7 @@ import {
 } from "../../integrations/payments";
 import { IS_PREVIEW } from "../preview";
 import { PaymentStyles, paymentTheme } from "../theme";
-import { flushClubPurchase, startPixel, trackPurchaseOnce } from "./v2/pixel";
+import { flushClubPurchase, flushGaPurchase, startPixel, trackPurchaseOnce } from "./v2/pixel";
 import {
   WFK,
   currentPhase,
@@ -938,6 +938,8 @@ function usePurchasePixel() {
     trackPurchaseOnce(readCheckoutOrder());
     // Academy one click Purchase the upsell page parked but could not send before it navigated (own event id).
     flushClubPurchase();
+    // Accelerator Purchase the Accelerator page parked (own event id, purchase-<orderId>-ga).
+    flushGaPurchase();
   }, []);
 }
 

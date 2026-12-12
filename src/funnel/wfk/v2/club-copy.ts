@@ -182,7 +182,7 @@ export const CLUB_COPY = {
       "All sales are final on your first payment. Cancel anytime and future billing stops.",
     ],
     cta_label: "Yes, Start My First Month for $48.50",
-    decline_label: "No thanks, take me to my kit",
+    decline_label: "No thanks",
   },
 } as const satisfies Record<string, ClubSection>;
 

@@ -60,8 +60,23 @@ export const WFK = {
     // Old upsell path: still serves the same Academy page, so an in flight buyer never lands on a 404.
     UPSELL_LEGACY: "/website-funnel-kit/upsell",
     THANK_YOU: "/website-funnel-kit/thank-you",
+    // Step after the Academy (yes or no): the $997 2027 Growth Accelerator (src/funnel/wfk/v2/accelerator.tsx).
+    ACCELERATOR: "/growth-accelerator",
+    // Step after an Accelerator "no": the AI Growth Foundation application (the existing /foundation page).
+    FOUNDATION: "/foundation",
   },
 } as const;
+
+/* 2027 GROWTH ACCELERATOR (the step after the Academy, branch accelerator-step, 2026-12-12).
+   Live IDs read from the public /items catalog (project 1794979071005660821) on 2026-12-12:
+     product 6b04af7fd86ba9a7bf202974 "2027 Growth Accelerator", price 6b04af7f821bd6411d26f139 = $997 one time
+     product 6b166ce1ca17d70c161f309c "2027 Growth Accelerator - 3 Payment Plan",
+       price 6b166ce1398668c300250c01 = $347 a month, 3 payments ($1,041)
+   The old 6 x $197 plan (6b04af8c...) stays in the catalog, unused. Pixel values: GA_VALUE and GA_PLAN_VALUE. */
+export const GA_PRICE_ID: string = "6b04af7f821bd6411d26f139";
+export const GA_PLAN_PRICE_ID: string = "6b166ce1398668c300250c01";
+export const GA_VALUE = 997;
+export const GA_PLAN_VALUE = 347;
 
 /* DIGITAL CGO CLUB (the one click upsell after the kit checkout).
    Price IDs come from this project's Payments catalog (public /items catalog, project 1794979071005660821).
