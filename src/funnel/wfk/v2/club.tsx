@@ -17,7 +17,10 @@
 
    FALLBACK
    If a price ID is empty or missing from the Payments catalog, or the block reports the offer unavailable
-   (no token, a direct visit), the buy buttons hide and a quiet "Continue to your kit" link shows.
+   (no token), the buy buttons hide and a quiet "Continue to your kit" link shows. The catalog gets 8 seconds,
+   then the same fallback shows. A direct visit (no token and no kit order in this tab) is sent to the kit page
+   with its query string. While a charge is processing, every decline button is disabled.
+   3DS: the accepted offer is kept in sessionStorage, so after a bank redirect the same offer (and value) comes back.
 
    PIXEL (off on the preview build): PageView + the kit Purchase backstop on load (unchanged), and a Purchase for
    a successful Club charge (97 or 48.50 USD, event id purchase-<orderId>-club, once per order). */
@@ -45,6 +48,33 @@ const UPSELL_TOKEN_KEY = "vibe.checkout.upsell.v1"; // written by the sealed che
 const PREVIEW_NOTE =
   "Preview build. Payment is not connected on this preview page, so nothing was added or charged.";
 const CONTINUE_LABEL = "Continue to your kit";
+const CATALOG_TIMEOUT_MS = 8000;
+/* Which offer the buyer accepted, kept across a 3DS / bank redirect (the page reloads on the Club offer). */
+const OFFER_KEY = "tam.wfk.club.offer.v1";
+
+function readStoredOffer(): Offer | null {
+  try {
+    const v = window.sessionStorage.getItem(OFFER_KEY);
+    return v === "club" || v === "downsell" ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+function storeOffer(o: Offer | null) {
+  try {
+    if (o) window.sessionStorage.setItem(OFFER_KEY, o);
+    else window.sessionStorage.removeItem(OFFER_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+function isPaymentRedirect(): boolean {
+  if (typeof window === "undefined") return false;
+  const q = new URLSearchParams(window.location.search);
+  return Boolean(q.get("payment_intent") || q.get("setup_intent"));
+}
 
 type Offer = "club" | "downsell";
 type Ref = { productId: string; priceId: string };
@@ -74,6 +104,13 @@ function useClubCatalog(): Resolved {
         if ((p.prices ?? []).some((x) => x.id === priceId)) return { productId: p.id, priceId };
       return false;
     };
+    // Never leave the buy buttons waiting forever: after CATALOG_TIMEOUT_MS the safe fallback shows.
+    const timer = window.setTimeout(() => {
+      if (!live) return;
+      live = false;
+      console.info("Payments catalog did not answer in time; showing the continue link.");
+      setState({ club: false, downsell: false });
+    }, CATALOG_TIMEOUT_MS);
     listCatalogProducts({ limit: 100 })
       .then((page) => {
         const prods = page.products ?? [];
@@ -85,9 +122,11 @@ function useClubCatalog(): Resolved {
           );
         if (live) setState({ club, downsell });
       })
-      .catch(() => live && setState({ club: false, downsell: false }));
+      .catch(() => live && setState({ club: false, downsell: false }))
+      .finally(() => window.clearTimeout(timer));
     return () => {
       live = false;
+      window.clearTimeout(timer);
     };
   }, []);
   return state;
@@ -132,8 +171,7 @@ function useSealedBlock(offer: Offer, enabled: boolean) {
     if (!enabled || IS_PREVIEW) return;
     const el = host.current;
     if (!el) return;
-    const q = new URLSearchParams(window.location.search);
-    fromRedirect.current = Boolean(q.get("payment_intent") || q.get("setup_intent"));
+    fromRedirect.current = isPaymentRedirect();
 
     const onClick = (e: Event) => {
       const t = e.target as Element | null;
@@ -167,11 +205,14 @@ function useSealedBlock(offer: Offer, enabled: boolean) {
       if (done && !fired.current && (lastAction.current === "accept" || fromRedirect.current)) {
         fired.current = true;
         const orderId = readCheckoutOrder()?.orderId ?? "";
+        // Back from a 3DS redirect: the offer the buyer accepted is the one stored before the redirect.
+        const paid: Offer = (fromRedirect.current ? readStoredOffer() : null) ?? offer;
         trackClubPurchaseOnce({
           orderId,
-          value: offer === "club" ? CLUB_VALUE : CLUB_DOWNSELL_VALUE,
-          offer,
+          value: paid === "club" ? CLUB_VALUE : CLUB_DOWNSELL_VALUE,
+          offer: paid,
         });
+        storeOffer(null);
       }
     };
     const mo = new MutationObserver(read);
@@ -230,7 +271,7 @@ function Top() {
           <li className="is-on" aria-current="step">
             one click offer
           </li>
-          <li>your download</li>
+          <li>your portal login</li>
         </ol>
       </div>
     </header>
@@ -278,22 +319,36 @@ function Cta({ label, show, busy, ready, error, onAccept, decline, note }: CtaPr
 export function ClubUpsellPage() {
   const catalog = useClubCatalog();
   const [stage, setStage] = useState<Offer>("club");
+  // The sealed blocks mount only after the stage is restored (after a 3DS redirect the downsell must come back).
+  const [restored, setRestored] = useState(false);
   const [previewAsked, setPreviewAsked] = useState(false);
   const [continueHref, setContinueHref] = useState<string>(WFK.PATHS.THANK_YOU);
   const downsellRef = useRef<HTMLElement | null>(null);
 
   const clubRef = catalog && catalog.club ? catalog.club : null;
   const downRef = catalog && catalog.downsell ? catalog.downsell : null;
-  const club = useSealedBlock("club", Boolean(clubRef) && stage === "club");
-  const down = useSealedBlock("downsell", Boolean(downRef) && stage === "downsell");
+  const club = useSealedBlock("club", restored && Boolean(clubRef) && stage === "club");
+  const down = useSealedBlock("downsell", restored && Boolean(downRef) && stage === "downsell");
 
-  // Pixel: PageView + the kit Purchase backstop (unchanged from the old upsell page).
   useEffect(() => {
-    if (IS_PREVIEW) return;
+    if (IS_PREVIEW) {
+      setRestored(true);
+      return;
+    }
+    const redirected = isPaymentRedirect();
+    // A visitor with no upsell token and no kit order in this tab (a direct visit) goes to the kit page,
+    // query string kept. Never on a payment redirect, which must finish here.
+    if (!redirected && !hasToken() && !readCheckoutOrder()) {
+      setContinueHref(WFK.PATHS.SALES);
+      window.location.replace(`${WFK.PATHS.SALES}${window.location.search}`);
+      return;
+    }
+    // Pixel: PageView + the kit Purchase backstop (unchanged from the old upsell page).
     startPixel();
     trackPurchaseOnce(readCheckoutOrder());
-    // A visitor with no kit order in this tab (a direct visit) continues to the kit page, not the thank-you page.
-    if (!hasToken() && !readCheckoutOrder()) setContinueHref(WFK.PATHS.SALES);
+    // Back from a 3DS redirect: show the offer the buyer accepted, so the right block finishes and the value is right.
+    if (redirected && readStoredOffer() === "downsell") setStage("downsell");
+    setRestored(true);
   }, []);
 
   const active = stage === "club" ? club : down;
@@ -312,12 +367,13 @@ export function ClubUpsellPage() {
       setPreviewAsked(true);
       return;
     }
-    active.accept();
+    if (active.accept()) storeOffer(stage);
   };
 
   // "No thanks, I'll pass on the Club": reveal the downsell in place. Never the block's own decline (it would
   // delete the one click token the downsell needs). No downsell price? Then the Club block's own decline runs.
   const passOnClub = () => {
+    if (busy) return; // a charge is processing
     if (preview || downRef) {
       setPreviewAsked(false);
       setStage("downsell");
@@ -333,6 +389,7 @@ export function ClubUpsellPage() {
 
   // "No thanks, take me to my kit": the downsell block's own decline (clears the token, goes to thank-you).
   const passOnDownsell = () => {
+    if (busy) return; // a charge is processing
     if (!preview && down.decline()) return;
     try {
       window.sessionStorage.removeItem(UPSELL_TOKEN_KEY); // what the block's decline does
@@ -351,7 +408,14 @@ export function ClubUpsellPage() {
   );
 
   const clubDecline = (
-    <button type="button" className="club-no" onClick={passOnClub} data-club-decline>
+    <button
+      type="button"
+      className="club-no"
+      onClick={passOnClub}
+      disabled={busy}
+      aria-disabled={busy || undefined}
+      data-club-decline
+    >
       {C.last_word.decline_label}
     </button>
   );
@@ -375,7 +439,7 @@ export function ClubUpsellPage() {
   // The sealed block itself: our buttons drive it. Its own UI only shows for errors, a security check, or a
   // card step. It lives in one place on the page, in the first offer card.
   const engine =
-    !preview && ref ? (
+    !preview && restored && ref ? (
       <div
         className={`tam-checkout tam-checkout--offer club-engine${active.state.needsPayment ? " club-engine--pay" : ""}`}
         style={paymentTheme}
@@ -416,6 +480,7 @@ export function ClubUpsellPage() {
                 {ctaFor(C.hero.cta_label, true)}
                 {engine}
                 <p className="club-fine">{C.price.body_lines[2]}</p>
+                <p className="club-fine">{C.price.body_lines[3]}</p>
               </div>
               <p className="club-lede">{C.hero.body_lines[0]}</p>
             </div>
@@ -546,6 +611,9 @@ export function ClubUpsellPage() {
                   <span className="v2co-chip">$48.50</span>
                   <span className="club-price__txt">{C.downsell.body_lines[1]}</span>
                 </p>
+                <p className="club-terms" data-club-terms>
+                  {C.downsell.body_lines[2]}
+                </p>
                 <Cta
                   label={C.downsell.cta_label}
                   show={showBuy}
@@ -559,6 +627,8 @@ export function ClubUpsellPage() {
                       type="button"
                       className="club-no"
                       onClick={passOnDownsell}
+                      disabled={busy}
+                      aria-disabled={busy || undefined}
                       data-club-decline-final
                     >
                       {C.downsell.decline_label}
@@ -569,10 +639,10 @@ export function ClubUpsellPage() {
                 {engine}
                 <div className="v2-copy club-down__copy">
                   <p>{C.downsell.body_lines[0]}</p>
-                  <p>{C.downsell.body_lines[2]}</p>
                   <p>{C.downsell.body_lines[3]}</p>
+                  <p>{C.downsell.body_lines[4]}</p>
                 </div>
-                <p className="club-fine">{C.downsell.body_lines[4]}</p>
+                <p className="club-fine">{C.downsell.body_lines[5]}</p>
               </section>
             </div>
           </section>

@@ -1,26 +1,20 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { FunnelPage } from "../funnel/FunnelPage";
-import html from "../funnel/pages/index.html?raw";
-
+// Retired $97 live event sales page (retired 2026-12-12; the event is over).
+// Permanent redirect to the kit sales page (/). The server handler answers with a 301 and passes the query
+// string through byte for byte, so UTMs and long ad click ids are never re-parsed.
+// beforeLoad only covers navigation inside the app, which never reaches the server.
 export const Route = createFileRoute("/install")({
-  head: () => ({
-    meta: [
-      { title: "Land More Clients Through the 2027 Slowdown | Truly Authentic Marketing" },
-      { property: "og:title", content: "Land More Clients Through the 2027 Slowdown | Truly Authentic Marketing" },
-      {
-        name: "description",
-        content:
-          "How I help local service businesses land more clients through the 2027 slowdown, without learning tech, copying and pasting prompts, or hiring another person. 3 live sessions, December 8 to 10. $97 for you and a teammate.",
-      },
-      { property: "og:description", content: "How I help local service businesses land more clients through the 2027 slowdown, without learning tech, copying and pasting prompts, or hiring another person. 3 live sessions, December 8 to 10. $97 for you and a teammate." },
-      { property: "og:url", content: "https://hire.trulyauthenticmarketing.com/digital-cgo" },
-    ],
-    links: [{ rel: "canonical", href: "https://hire.trulyauthenticmarketing.com/digital-cgo" }],
-  }),
-  component: InstallPage,
+  server: {
+    handlers: {
+      GET: ({ request }) =>
+        new Response(null, {
+          status: 301,
+          headers: { Location: `/${new URL(request.url).search}` },
+        }),
+    },
+  },
+  beforeLoad: ({ location }) => {
+    throw redirect({ href: `/${location.searchStr}`, statusCode: 301 });
+  },
 });
-
-function InstallPage() {
-  return <FunnelPage html={html} />;
-}

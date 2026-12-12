@@ -1,6 +1,7 @@
 /* Digital CGO Club upsell copy. Generated verbatim from the approved
    TAM Deliverables/tam/digital-cgo-club/copy/club-upsell-copy.json (headline A, the pick).
-   The copy doc's INTERNAL NOTES are not in this file and never render. Do not hand edit the approved lines. */
+   The copy doc's INTERNAL NOTES are not in this file and never render. Do not hand edit the approved lines.
+   2026-12-12: downsell body_lines[2] (the plain terms line) added at Chris's request after review. */
 
 export type ClubSection = {
   section_id: string;
@@ -175,6 +176,7 @@ export const CLUB_COPY = {
     body_lines: [
       "No problem on the Club at $97. I still want you to get a real look at it, so here is half off your first month.",
       "Your first month is $48.50. After that it is $97 a month, and you can cancel anytime.",
+      "You pay $48.50 today, then $97 a month starting on day 31. Cancel anytime.",
       "That is the whole Club from day one, not a lighter version.",
       "It is the same Club: your own Digital CGO agent, the video, marketing, CRM and website skills, the shared Hermes and Grok Bot builds, every new AI assistant we create, ongoing support, and Love This Ad when it arrives.",
       "All sales are final on your first payment. Cancel anytime and future billing stops.",

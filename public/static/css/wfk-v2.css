@@ -670,6 +670,9 @@ body:has(.v2) { background: var(--v2-a); }
 .club-btn:disabled { opacity: 0.6; cursor: progress; transform: none; }
 .club-no { justify-self: center; min-height: 44px; padding: 10px 12px; border: 0; background: transparent; color: var(--v2-dim); font: inherit; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; border-radius: 6px; }
 .club-no:hover { color: var(--v2-text); }
+.club-no:disabled { opacity: 0.45; cursor: not-allowed; text-decoration: none; }
+.club-no:disabled:hover { color: var(--v2-dim); }
+.club-terms { margin: 10px 0 14px !important; color: var(--v2-text); font-weight: 700; font-size: 1rem; line-height: 1.45; }
 .club-err { margin: 6px 0 0 !important; padding: 10px 12px; border-radius: 10px; background: rgba(244, 87, 75, 0.14); border: 1px solid rgba(244, 87, 75, 0.5); color: var(--v2-text); font-size: 0.875rem; text-align: center; }
 .club-note { margin: 6px 0 0 !important; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--v2-line-2); background: rgba(6, 9, 20, 0.45); color: var(--v2-dim); font-size: 0.875rem; text-align: center; }
 .club-quiet { margin: 4px 0 0 !important; text-align: center; }

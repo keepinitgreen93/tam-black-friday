@@ -87,7 +87,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Hire Your Digital Chief Growth Officer in 3 Days, Live | Truly Authentic Marketing" },
+      { title: "Truly Authentic Marketing" },
     ],
     links: [
       { rel: "icon", href: "/static/img/favicon.svg", type: "image/svg+xml" },
