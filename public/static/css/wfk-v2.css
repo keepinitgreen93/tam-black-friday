@@ -646,3 +646,107 @@ body:has(.v2) { background: var(--v2-a); }
 .v2co-trust a:hover { color: var(--v2-text); }
 .v2co-foot { text-align: center; padding: 8px 20px 48px; font-family: var(--v2-mono); font-size: 0.75rem; color: var(--v2-faint); }
 .v2co-foot p { margin: 0 0 6px !important; }
+
+
+/* =========================================================
+   DIGITAL CGO CLUB one click upsell (/digital-cgo, src/funnel/wfk/v2/club.tsx). Same tokens as checkout v2.
+   Mobile first: flag, headline, price and the one click button sit in the first screen on a 390 px phone.
+   ========================================================= */
+.club main { display: block; }
+.club-hero { position: relative; padding: 4px 0 40px; overflow: clip; }
+.club-hero::before { content: ""; position: absolute; left: 50%; top: 40px; width: min(900px, 130vw); height: 520px; transform: translateX(-50%); background: radial-gradient(closest-side, rgba(255, 122, 102, 0.12), transparent 72%); pointer-events: none; }
+.club-hero__in { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.club-flag { display: flex; align-items: flex-start; gap: 8px; margin: 0 !important; font-family: var(--v2-mono); font-size: 0.75rem; line-height: 1.45; color: var(--v2-dim); }
+.club-flag svg { flex: none; width: 18px; height: 18px; padding: 2px; margin-top: 0; border-radius: 50%; color: var(--v2-ink); background: var(--v2-coral); }
+.club-flag b { color: var(--v2-coral); font-weight: 500; }
+.club-flag span { min-width: 0; }
+.club-h1 { font-weight: 900; font-size: clamp(1.3rem, 0.95rem + 1.9vw, 2.6rem); line-height: 1.12; letter-spacing: -0.03em; color: var(--v2-text); margin: 0 !important; text-wrap: balance; }
+.club-buy { padding: 16px 16px 14px; }
+.club-price { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 12px !important; }
+.club-price .v2co-chip { font-size: 1.25rem; }
+.club-price__txt { color: var(--v2-text); font-weight: 800; font-size: 1rem; letter-spacing: -0.01em; line-height: 1.3; }
+.club-cta { display: grid; gap: 4px; }
+.club-btn { min-height: 56px; padding: 14px 18px; font-size: 1.0625rem; line-height: 1.2; text-align: center; border: 0; cursor: pointer; box-shadow: 0 14px 34px -14px rgba(255, 122, 102, 0.7); }
+.club-btn:disabled { opacity: 0.6; cursor: progress; transform: none; }
+.club-no { justify-self: center; min-height: 44px; padding: 10px 12px; border: 0; background: transparent; color: var(--v2-dim); font: inherit; font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; border-radius: 6px; }
+.club-no:hover { color: var(--v2-text); }
+.club-err { margin: 6px 0 0 !important; padding: 10px 12px; border-radius: 10px; background: rgba(244, 87, 75, 0.14); border: 1px solid rgba(244, 87, 75, 0.5); color: var(--v2-text); font-size: 0.875rem; text-align: center; }
+.club-note { margin: 6px 0 0 !important; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--v2-line-2); background: rgba(6, 9, 20, 0.45); color: var(--v2-dim); font-size: 0.875rem; text-align: center; }
+.club-quiet { margin: 4px 0 0 !important; text-align: center; }
+.club-quiet a { display: inline-block; padding: 10px 12px; color: var(--v2-dim); font-size: 0.9375rem; text-underline-offset: 3px; }
+.club-quiet a:hover { color: var(--v2-text); }
+.club-fine { margin: 8px 0 0 !important; text-align: center; font-family: var(--v2-mono); font-size: 0.8125rem; line-height: 1.5; color: var(--v2-dim); }
+.club-lede { margin: 4px 0 0 !important; color: var(--v2-dim); font-weight: 600; font-size: 1.0625rem; line-height: 1.5; }
+
+/* The sealed block: our buttons drive it, so its own product line, price, quantity, totals, buttons and status cards
+   stay hidden. It shows a security check or an error inline, and its own form only if it asks for card details. */
+.club-engine { margin: 0; }
+.club-engine .ghl-payment-checkout__offer-media,
+.club-engine .ghl-payment-checkout__skeleton,
+.club-engine .ghl-payment-checkout__empty,
+.club-engine .ghl-payment-checkout__success,
+.club-engine .ghl-payment-checkout__error,
+.club-engine .ghl-payment-checkout__offer-actions { display: none !important; }
+.club-engine--pay { margin-top: 12px; padding: 16px; border-radius: 14px; background: var(--v2-paper); }
+.club-engine--pay .ghl-payment-checkout__offer-actions { display: flex !important; }
+.club-engine--pay .ghl-payment-checkout__offer-actions .ghl-payment-checkout__btn--secondary { display: none; }
+.club-engine--pay .ghl-payment-checkout__subtitle { display: block !important; color: #3F4763; font-size: 0.875rem; margin: 0 0 8px; }
+.club-engine--pay .ghl-payment-checkout__error { display: block !important; }
+
+.club-band { padding: 56px 0; }
+@media (min-width: 900px) { .club-band { padding: 88px 0; } }
+.club-two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; align-items: start; }
+@media (min-width: 900px) { .club-two { grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr); gap: 48px; } }
+.club-narrow { max-width: 760px; }
+.club-center { text-align: center; }
+.club-h2 { font-weight: 800; font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem); line-height: 1.08; letter-spacing: -0.025em; margin: 0 0 18px !important; }
+.club-h2--sm { font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem); }
+.club-h2--xs { font-size: 1.25rem; margin-bottom: 8px !important; }
+.club-sub { color: var(--v2-dim); font-size: 1.0625rem; margin: 0 auto 22px !important; max-width: 620px; }
+.club-card { border-radius: 22px; padding: 24px 22px; background: var(--v2-card); border: 1px solid var(--v2-line-2); }
+.club-card--quiet { background: rgba(17, 19, 42, 0.6); }
+.club-card p { color: var(--v2-dim); }
+.club-faq__h { margin-top: 18px !important; }
+
+.club-stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; margin-top: 8px; }
+@media (min-width: 620px) { .club-stack { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 980px) { .club-stack { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; } .club-item__label { min-height: 2.5em; } }
+.club-item { position: relative; display: flex; flex-direction: column; padding: 20px 20px 18px; border-radius: var(--v2-r); background: linear-gradient(180deg, var(--v2-card-2), var(--v2-card)); border: 1px solid var(--v2-line); }
+.club-item__n { display: inline-grid; place-items: center; min-width: 30px; height: 26px; padding: 0 6px; border-radius: 8px; background: rgba(255, 122, 102, 0.18); color: var(--v2-coral-soft); font-family: var(--v2-mono); font-size: 0.75rem; margin-bottom: 10px; }
+.club-item__label { font-weight: 800; font-size: 1.125rem; line-height: 1.25; letter-spacing: -0.015em; margin: 0 0 6px !important; }
+.club-item__q { color: var(--v2-coral-soft); font-weight: 700; font-size: 0.9375rem; margin: 0 0 4px !important; }
+.club-item__a { color: var(--v2-dim); font-size: 0.9375rem; line-height: 1.5; margin: 0 !important; }
+
+.club-proof { margin-bottom: 14px !important; }
+.club-proof li { font-size: 1.0625rem; }
+.club-proof__close { color: var(--v2-text); font-weight: 700; }
+.club-pricecard { text-align: center; }
+.club-pricecard .v2-copy { margin-bottom: 18px; }
+.club-last .club-h2--xs { color: var(--v2-coral); }
+.club-last .club-cta { max-width: 520px; margin: 0 auto; }
+
+/* Downsell: slides in where the offer was. */
+.club-hero--down { padding-top: 8px; padding-bottom: 48px; }
+.club-down { padding: 22px 18px 18px; outline: none; }
+.club-down .v2co-eyebrow { margin-bottom: 10px !important; }
+.club-h1--down { font-size: clamp(1.6rem, 1.1rem + 2.4vw, 2.6rem); margin-bottom: 14px !important; }
+.club-down__copy { margin-top: 18px; margin-bottom: 18px; font-size: 1rem; }
+.club-down > .club-fine { padding-top: 14px; border-top: 1px solid var(--v2-line); }
+@media (prefers-reduced-motion: no-preference) {
+  .club-down { animation: club-in 0.5s cubic-bezier(.2, .8, .2, 1) both; }
+}
+@keyframes club-in { from { opacity: 0; transform: translateY(28px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+@media (min-width: 560px) { .club-buy { padding: 22px 24px 18px; } .club-down { padding: 30px 30px 24px; } }
+@media (min-width: 900px) {
+  .club-hero { padding: 16px 0 72px; }
+  .club-hero__in { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); column-gap: 44px; row-gap: 18px; align-items: start; }
+  .club-flag { grid-column: 1 / -1; font-size: 0.8125rem; }
+  .club-h1 { grid-column: 1; grid-row: 2; font-size: clamp(1.9rem, 1.1rem + 1.5vw, 2.5rem); }
+  .club-lede { grid-column: 1; grid-row: 3; font-size: 1.1875rem; }
+  .club-buy { grid-column: 2; grid-row: 2 / span 2; position: sticky; top: 20px; }
+}
+@media (max-width: 899.98px) {
+  .club .v2co-top__in { padding-top: 12px; padding-bottom: 10px; }
+  .club .v2co-logo img { height: 32px; }
+}

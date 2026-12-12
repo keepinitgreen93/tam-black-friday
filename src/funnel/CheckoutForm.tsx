@@ -91,7 +91,7 @@ function CheckoutPreview() {
         no payment can be taken here.
       </p>
       <div className="cta-row">
-        <a className="no-link" href="/digital-cgo">
+        <a className="no-link" href="/install">
           Back to the details
         </a>
       </div>

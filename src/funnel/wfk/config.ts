@@ -13,11 +13,11 @@
    FORCE_PHASE ("early" | "regular" | "") overrides the date; leave it empty in production.
    Build-time override for QA only: VITE_WFK_FORCE_PHASE.
 
-   UPSELL (one slot, one click, right after the kit checkout). Permanent since 2026-12-07:
-   $97 "Hire Your Digital Chief Growth Officer in 3 Days, Live", with 30 days of hosting and
-   Product Champ. There is no date switch any more. The $297 replays product still exists in
-   Product Champ and in this project's Payments catalog (product 6b0b1b3c5a049c4a03c7dda0,
-   price 6b0b1b455a049c4a03c7e05f), unused.
+   UPSELL (one slot, one click, right after the kit checkout). From 2026-12-12 (branch club-upsell):
+   the Digital CGO Club, $97 a month, at /digital-cgo (src/funnel/wfk/v2/club.tsx), with a same page
+   downsell of $48.50 for the first month then $97 a month. Price IDs: CLUB_PRICE_ID and
+   CLUB_DOWNSELL_PRICE_ID below. The retired $97 one time live build (UPSELL_* below) and the $297
+   replays product (6b0b1b3c5a049c4a03c7dda0 / 6b0b1b455a049c4a03c7e05f) stay in Product Champ, unused.
 
    PRODUCTS (More -> Payments, project TAM Black Friday). Created in Product Champ on 2026-11-28
    (location 1YuXNjATfxW5vhLfX1pq). They must also be listed in this project's Payments catalog
@@ -39,7 +39,8 @@ export const WFK = {
   // $17 Local Pages order bump.
   BUMP_PRODUCT_ID: "6b0b1b3cbb1defbf4608f23e",
   BUMP_PRICE_ID: "6b0b1b45bfe3475417447393",
-  // Permanent one click upsell: the $97 "Hire Your Digital Chief Growth Officer in 3 Days, Live" (same IDs as ../config.ts).
+  // RETIRED one click upsell (until 2026-12-12): the $97 one time "Hire Your Digital Chief Growth Officer in 3 Days, Live".
+  // Nothing in the kit funnel reads these any more; kept for reference and rollback.
   UPSELL_PRODUCT_ID: "6afdd860c4fb2d0206de6150",
   UPSELL_PRICE_ID: "6b04af7f7fad07d6e6a60fe4",
   UPSELL_AMOUNT: 97,
@@ -54,10 +55,23 @@ export const WFK = {
   PATHS: {
     SALES: "/", // home page; /website-funnel-kit still serves the same page
     CHECKOUT: "/website-funnel-kit/checkout",
-    UPSELL: "/website-funnel-kit/upsell",
+    // The kit checkout hands its one click token to this page (PaymentCheckoutBlock upsellPath).
+    UPSELL: "/digital-cgo",
+    // Old upsell path: still serves the same Club page, so an in flight buyer never lands on a 404.
+    UPSELL_LEGACY: "/website-funnel-kit/upsell",
     THANK_YOU: "/website-funnel-kit/thank-you",
   },
 } as const;
+
+/* DIGITAL CGO CLUB (the one click upsell after the kit checkout).
+   Price IDs come from this project's Payments catalog (public /items catalog, project 1794979071005660821).
+   The page resolves each price's product from the live catalog. If a price is empty here or missing from the
+   catalog, that offer's buy buttons are hidden and a quiet "Continue to your kit" link shows instead.
+   Pixel values (Purchase on a successful Club charge) are CLUB_VALUE and CLUB_DOWNSELL_VALUE. */
+export const CLUB_PRICE_ID: string = "6b1d7f000df1339d52cdbf28"; // $97 a month (product 6b1d7ef1606c296154f8e150 "Digital CGO Club")
+export const CLUB_DOWNSELL_PRICE_ID: string = "6b1d7f00e35ff8f5911ff202"; // $97 a month, 30 day trial + $48.50 setup fee = $48.50 today, then $97 a month
+export const CLUB_VALUE = 97;
+export const CLUB_DOWNSELL_VALUE = 48.5;
 
 export function currentPhase(now: number = Date.now()): WfkPhase {
   if (WFK.FORCE_PHASE === "early" || WFK.FORCE_PHASE === "regular") return WFK.FORCE_PHASE;
