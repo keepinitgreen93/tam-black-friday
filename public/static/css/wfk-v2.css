@@ -649,7 +649,7 @@ body:has(.v2) { background: var(--v2-a); }
 
 
 /* =========================================================
-   DIGITAL CGO CLUB one click upsell (/digital-cgo, src/funnel/wfk/v2/club.tsx). Same tokens as checkout v2.
+   BUSINESS GROWTH ACADEMY one click upsell (/digital-cgo, src/funnel/wfk/v2/club.tsx). Same tokens as checkout v2.
    Mobile first: flag, headline, price and the one click button sit in the first screen on a 390 px phone.
    ========================================================= */
 .club main { display: block; }

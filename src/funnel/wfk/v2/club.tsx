@@ -1,4 +1,4 @@
-/* Digital CGO Club: the one click upsell after the kit checkout (/digital-cgo, also served at the old
+/* Business Growth Academy: the one click upsell after the kit checkout (/digital-cgo, also served at the old
    /website-funnel-kit/upsell). Kit v2 look (Inter Tight, coral on TAM navy, styles "club" in wfk-v2.css).
    Copy: ./club-copy.ts, verbatim from the approved copy (headline A). Internal notes never render.
 
@@ -10,7 +10,7 @@
 
    SAME PAGE DOWNSELL
    The block's own "No thanks" deletes the token, so the first block's decline button is never used.
-   Our "No thanks, I'll pass on the Club" unmounts the Club block (unmounting leaves the token in place) and
+   Our "No thanks, I'll pass on the Academy" unmounts the Academy block (unmounting leaves the token in place) and
    slides in the downsell, which mounts a second PaymentUpsellBlock on the downsell price with the same token.
    The downsell's "No thanks, take me to my kit" clicks THAT block's own decline, which clears the token and
    goes to the thank-you page exactly as before.
@@ -23,7 +23,7 @@
    3DS: the accepted offer is kept in sessionStorage, so after a bank redirect the same offer (and value) comes back.
 
    PIXEL (off on the preview build): PageView + the kit Purchase backstop on load (unchanged), and a Purchase for
-   a successful Club charge (97 or 48.50 USD, event id purchase-<orderId>-club, once per order). */
+   a successful Academy charge (97 or 48.50 USD, event id purchase-<orderId>-club, once per order). */
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Check } from "lucide-react";
 
@@ -49,7 +49,7 @@ const PREVIEW_NOTE =
   "Preview build. Payment is not connected on this preview page, so nothing was added or charged.";
 const CONTINUE_LABEL = "Continue to your kit";
 const CATALOG_TIMEOUT_MS = 8000;
-/* Which offer the buyer accepted, kept across a 3DS / bank redirect (the page reloads on the Club offer). */
+/* Which offer the buyer accepted, kept across a 3DS / bank redirect (the page reloads on the Academy offer). */
 const OFFER_KEY = "tam.wfk.club.offer.v1";
 
 function readStoredOffer(): Offer | null {
@@ -118,7 +118,7 @@ function useClubCatalog(): Resolved {
         const downsell = find(prods, CLUB_DOWNSELL_PRICE_ID);
         if (!club)
           console.info(
-            "Digital CGO Club price is not in the Payments catalog yet; buy buttons hidden.",
+            "Business Growth Academy price is not in the Payments catalog yet; buy buttons hidden.",
           );
         if (live) setState({ club, downsell });
       })
@@ -370,8 +370,8 @@ export function ClubUpsellPage() {
     if (active.accept()) storeOffer(stage);
   };
 
-  // "No thanks, I'll pass on the Club": reveal the downsell in place. Never the block's own decline (it would
-  // delete the one click token the downsell needs). No downsell price? Then the Club block's own decline runs.
+  // "No thanks, I'll pass on the Academy": reveal the downsell in place. Never the block's own decline (it would
+  // delete the one click token the downsell needs). No downsell price? Then the Academy block's own decline runs.
   const passOnClub = () => {
     if (busy) return; // a charge is processing
     if (preview || downRef) {
@@ -603,7 +603,7 @@ export function ClubUpsellPage() {
                 ref={downsellRef}
                 data-club-downsell
               >
-                <p className="v2co-eyebrow">Digital CGO Club</p>
+                <p className="v2co-eyebrow">Business Growth Academy</p>
                 <h1 className="club-h1 club-h1--down" id="club-down-h">
                   {C.downsell.heading}
                 </h1>

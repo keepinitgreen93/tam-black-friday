@@ -936,13 +936,13 @@ function usePurchasePixel() {
     if (IS_PREVIEW) return;
     startPixel();
     trackPurchaseOnce(readCheckoutOrder());
-    // Club one click Purchase the upsell page parked but could not send before it navigated (own event id).
+    // Academy one click Purchase the upsell page parked but could not send before it navigated (own event id).
     flushClubPurchase();
   }, []);
 }
 
 /* The old $97 one time UpsellPage was removed on 2026-12-12 (branch club-upsell). The kit's one click upsell is now
-   the Digital CGO Club page in ./v2/club.tsx (/digital-cgo). Rollback: git show b9d30e4:src/funnel/wfk/pages.tsx */
+   the Business Growth Academy page in ./v2/club.tsx (/digital-cgo). Rollback: git show b9d30e4:src/funnel/wfk/pages.tsx */
 
 /* ---------- THANK YOU ---------- */
 

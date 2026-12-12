@@ -1,4 +1,4 @@
-/* Digital CGO Club upsell copy. Generated verbatim from the approved
+/* Business Growth Academy upsell copy. Generated verbatim from the approved
    TAM Deliverables/tam/digital-cgo-club/copy/club-upsell-copy.json (headline A, the pick).
    The copy doc's INTERNAL NOTES are not in this file and never render. Do not hand edit the approved lines.
    2026-12-12: downsell body_lines[2] (the plain terms line) added at Chris's request after review. */
@@ -26,7 +26,7 @@ export const CLUB_COPY = {
     body_lines: [
       "Your website and funnels bring people in. Your Digital Chief Growth Officer helps you keep the posts, the videos and the follow up going.",
     ],
-    cta_label: "Yes, Add My Digital CGO Club for $97/month",
+    cta_label: "Yes, Add My Business Growth Academy for $97/month",
   },
   bridge: {
     section_id: "bridge",
@@ -36,7 +36,7 @@ export const CLUB_COPY = {
       "Then Monday comes. A video needs cutting and a post needs writing.",
       "A town page needs adding and a new lead needs a follow up.",
       "If it all lands on you, it all waits for you... and the people who were ready to buy go to the business that kept showing up.",
-      "That is the part I built the Club for.",
+      "That is the part I built the Academy for.",
     ],
     cta_label: "",
   },
@@ -51,7 +51,7 @@ export const CLUB_COPY = {
   },
   stack_intro: {
     section_id: "stack_intro",
-    heading: "Everything in the Digital CGO Club.",
+    heading: "Everything in the Business Growth Academy.",
     body_lines: ["Nine named pieces, each one there to take a job off your plate."],
     cta_label: "",
   },
@@ -108,7 +108,7 @@ export const CLUB_COPY = {
   stack_7: {
     section_id: "stack_7",
     heading: "Afraid the good stuff comes out after you join?",
-    body_lines: ["Every new AI assistant TAM creates lands in the Club as we build it."],
+    body_lines: ["Every new AI assistant TAM creates lands in the Academy as we build it."],
     cta_label: "",
     label: "Every New AI Assistant We Create",
   },
@@ -132,7 +132,7 @@ export const CLUB_COPY = {
     body_lines: [
       "A naturopath doctor got 2 new clients after months with none, once her earlier agency's results had fallen off.",
       "TAM clients save 20+ hours a week.",
-      "I built the Club so you can get that kind of help for your own business.",
+      "I built the Academy so you can get that kind of help for your own business.",
     ],
     cta_label: "",
   },
@@ -149,11 +149,11 @@ export const CLUB_COPY = {
     heading: "$97 a month. Cancel anytime.",
     body_lines: [
       "For real though, I would rather you have a teammate working on your growth than one more login to pay for.",
-      "Here is the full Club: Your Digital CGO Agent, Video Editing Skills, Marketing Skills, Product Champ CRM Connect, Website Builder Skills with Local Town Pages, Shared Hermes and Grok Bot Builds, Every New AI Assistant We Create, Ongoing Support, and Love This Ad when it arrives.",
+      "Here is the full Academy: Your Digital CGO Agent, Video Editing Skills, Marketing Skills, Product Champ CRM Connect, Website Builder Skills with Local Town Pages, Shared Hermes and Grok Bot Builds, Every New AI Assistant We Create, Ongoing Support, and Love This Ad when it arrives.",
       "One click adds it to the card you just used.",
       "All sales are final on your first payment. Cancel anytime and future billing stops.",
     ],
-    cta_label: "Yes, Add My Digital CGO Club for $97/month",
+    cta_label: "Yes, Add My Business Growth Academy for $97/month",
   },
   good_to_know: {
     section_id: "good_to_know",
@@ -167,18 +167,18 @@ export const CLUB_COPY = {
     section_id: "last_word",
     heading: "Your site is built. Let's put your Digital CGO to work on the rest.",
     body_lines: ["For real though, you could be talking to your own agent tonight... let's go."],
-    cta_label: "Yes, Add My Digital CGO Club for $97/month",
-    decline_label: "No thanks, I'll pass on the Club",
+    cta_label: "Yes, Add My Business Growth Academy for $97/month",
+    decline_label: "No thanks, I'll pass on the Academy",
   },
   downsell: {
     section_id: "downsell",
     heading: "Okay, how about half off your first month?",
     body_lines: [
-      "No problem on the Club at $97. I still want you to get a real look at it, so here is half off your first month.",
+      "No problem on the Academy at $97. I still want you to get a real look at it, so here is half off your first month.",
       "Your first month is $48.50. After that it is $97 a month, and you can cancel anytime.",
       "You pay $48.50 today, then $97 a month starting on day 31. Cancel anytime.",
-      "That is the whole Club from day one, not a lighter version.",
-      "It is the same Club: your own Digital CGO agent, the video, marketing, CRM and website skills, the shared Hermes and Grok Bot builds, every new AI assistant we create, ongoing support, and Love This Ad when it arrives.",
+      "That is the whole Academy from day one, not a lighter version.",
+      "It is the same Academy: your own Digital CGO agent, the video, marketing, CRM and website skills, the shared Hermes and Grok Bot builds, every new AI assistant we create, ongoing support, and Love This Ad when it arrives.",
       "All sales are final on your first payment. Cancel anytime and future billing stops.",
     ],
     cta_label: "Yes, Start My First Month for $48.50",
@@ -192,7 +192,7 @@ export const CLUB_FAQ_LINE =
 
 /* Page title and description (no price claims beyond the approved copy). Post purchase page: kept out of search. */
 export const CLUB_HEAD_META = [
-  { title: "One quick offer | Digital CGO Club | Truly Authentic Marketing" },
+  { title: "One quick offer | Business Growth Academy | Truly Authentic Marketing" },
   {
     name: "description",
     content: "One quick offer before you open your Instant Authority Website and Funnel Kit.",
