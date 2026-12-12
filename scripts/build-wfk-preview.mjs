@@ -19,7 +19,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "pages-preview-wfk", "site");
-const ROUTES = ["/website-funnel-kit", "/website-funnel-kit/checkout", "/website-funnel-kit/upsell", "/website-funnel-kit/thank-you"];
+const ROUTES = ["/", "/website-funnel-kit", "/website-funnel-kit/checkout", "/website-funnel-kit/upsell", "/website-funnel-kit/thank-you"];
 
 execSync("npm run build", {
   cwd: root,
@@ -40,7 +40,7 @@ for (const route of ROUTES) {
   if (res.status !== 200) throw new Error(`${route} rendered with status ${res.status}`);
   if (/["'(]\/src\/[^"')]+\.tsx?/.test(html)) throw new Error(`${route} still loads a /src/*.ts path`);
   if (!html.includes("Preview build. No payment is connected.")) throw new Error(`${route} is missing the preview footer note`);
-  const file = route === "/website-funnel-kit" ? "website-funnel-kit/index.html" : `${route.slice(1)}.html`;
+  const file = route === "/" ? "index.html" : route === "/website-funnel-kit" ? "website-funnel-kit/index.html" : `${route.slice(1)}.html`;
   mkdirSync(dirname(join(out, file)), { recursive: true });
   writeFileSync(join(out, file), html);
   console.log(`rendered ${route} -> ${file} (${html.length} bytes)`);

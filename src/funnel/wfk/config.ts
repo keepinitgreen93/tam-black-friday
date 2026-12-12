@@ -61,5 +61,36 @@ export function currentPhase(now: number = Date.now()): WfkPhase {
 }
 
 export const kitPrice = (p: WfkPhase) => (p === "early" ? 27 : 50);
+
+/* SALES PAGE PRICE PHASE 3 ("late", $97). Added 2026-12-11 for the Ryan Collins style sales page.
+   Same date-check method as the $27 -> $50 switch above. At KIT_97_STARTS_AT (Thursday Dec 31, 2026,
+   11:59:59 PM ET, -05:00 because ET is on standard time in December) the sales page countdown ends,
+   every deadline line comes down and every price shown on the SALES PAGE reads $97.
+
+   DISPLAY ONLY. currentPhase(), kitPrice() and kitPriceId() above are unchanged, so the checkout,
+   upsell and Payments catalog keep charging the $50 regular price (KIT_PRICE_REGULAR_ID). For the
+   checkout to actually charge $97 after the deadline, a $97 price must be created on the kit product
+   (KIT_PRODUCT_ID) in Product Champ and the Payments catalog, its id added here, and currentPhase /
+   kitPrice / kitPriceId taught the same "late" phase. That change is NOT made on this branch.
+
+   QA override (build time only): VITE_WFK_FORCE_SALES_PHASE=late | regular. Leave unset in production. */
+export type WfkSalesPhase = WfkPhase | "late";
+
+export const WFK_SALES = {
+  KIT_97_STARTS_AT: "2026-12-31T23:59:59-05:00",
+  LATE_PRICE: 97,
+  FORCE_PHASE: pick(import.meta.env["VITE_WFK_FORCE_SALES_PHASE"], "") as WfkSalesPhase | "",
+} as const;
+
+export const kit97StartsAtMs = () => Date.parse(WFK_SALES.KIT_97_STARTS_AT);
+
+export function salesPhase(now: number = Date.now()): WfkSalesPhase {
+  const f = WFK_SALES.FORCE_PHASE;
+  if (f === "early" || f === "regular" || f === "late") return f;
+  if (now >= kit97StartsAtMs()) return "late";
+  return currentPhase(now);
+}
+
+export const salesPrice = (p: WfkSalesPhase) => (p === "late" ? WFK_SALES.LATE_PRICE : kitPrice(p));
 export const kitPriceId = (p: WfkPhase) =>
   p === "early" ? WFK.KIT_PRICE_EARLY_ID : WFK.KIT_PRICE_REGULAR_ID;

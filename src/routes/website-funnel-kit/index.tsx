@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { SalesPage } from "../../funnel/wfk/pages";
-import { WFK_HEAD_LINKS } from "../../funnel/wfk/head";
+import { SalesPageV2 } from "../../funnel/wfk/v2/sales";
+import { WFK_V2_HEAD_LINKS } from "../../funnel/wfk/head";
 
 export const Route = createFileRoute("/website-funnel-kit/")({
   head: () => ({
@@ -14,7 +14,7 @@ export const Route = createFileRoute("/website-funnel-kit/")({
       { property: "og:url", content: "https://hire.trulyauthenticmarketing.com/" },
     ],
     // Old URL for the kit sales page. Still served; the home page (/) is the canonical copy.
-    links: [...WFK_HEAD_LINKS, { rel: "canonical", href: "https://hire.trulyauthenticmarketing.com/" }],
+    links: [...WFK_V2_HEAD_LINKS, { rel: "canonical", href: "https://hire.trulyauthenticmarketing.com/" }],
   }),
-  component: SalesPage,
+  component: SalesPageV2,
 });
