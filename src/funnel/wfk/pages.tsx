@@ -13,6 +13,7 @@ import {
 } from "../../integrations/payments";
 import { IS_PREVIEW } from "../preview";
 import { PaymentStyles, paymentTheme } from "../theme";
+import { startPixel, trackPurchaseOnce } from "./v2/pixel";
 import {
   WFK,
   currentPhase,
@@ -930,6 +931,16 @@ export function CheckoutPage() {
 
 /* ---------- UPSELL ---------- */
 
+/** Meta Pixel Purchase for the order the checkout just paid (value + currency), once per order id.
+    The checkout block hands off to the upsell itself, so the upsell (and thank-you, as a backstop) send it. */
+function usePurchasePixel() {
+  useEffect(() => {
+    if (IS_PREVIEW) return;
+    startPixel();
+    trackPurchaseOnce(readCheckoutOrder());
+  }, []);
+}
+
 export function UpsellPage() {
   const phase = usePhase();
   // One permanent upsell: the $97 live build (30 day terms).
@@ -937,6 +948,7 @@ export function UpsellPage() {
   const catalog = useCatalog();
   const [asked, setAsked] = useState(false);
   const present = IS_PREVIEW || !catalog?.ok || catalog.prices.has(ref.priceId);
+  usePurchasePixel();
 
   return (
     <Shell>
@@ -1017,6 +1029,7 @@ export function UpsellPage() {
 
 export function ThankYouPage() {
   const [hasBump, setHasBump] = useState(false);
+  usePurchasePixel();
   useEffect(() => {
     if (IS_PREVIEW) return;
     try {

@@ -67,11 +67,8 @@ export const kitPrice = (p: WfkPhase) => (p === "early" ? 27 : 50);
    11:59:59 PM ET, -05:00 because ET is on standard time in December) the sales page countdown ends,
    every deadline line comes down and every price shown on the SALES PAGE reads $97.
 
-   DISPLAY ONLY. currentPhase(), kitPrice() and kitPriceId() above are unchanged, so the checkout,
-   upsell and Payments catalog keep charging the $50 regular price (KIT_PRICE_REGULAR_ID). For the
-   checkout to actually charge $97 after the deadline, a $97 price must be created on the kit product
-   (KIT_PRODUCT_ID) in Product Champ and the Payments catalog, its id added here, and currentPhase /
-   kitPrice / kitPriceId taught the same "late" phase. That change is NOT made on this branch.
+   currentPhase(), kitPrice() and kitPriceId() above are unchanged (the old pages and the upsell use them).
+   The new checkout reads checkoutKit() below, which adds the real $97 price (KIT_PRICE_LATE_ID).
 
    QA override (build time only): VITE_WFK_FORCE_SALES_PHASE=late | regular. Leave unset in production. */
 export type WfkSalesPhase = WfkPhase | "late";
@@ -94,3 +91,29 @@ export function salesPhase(now: number = Date.now()): WfkSalesPhase {
 export const salesPrice = (p: WfkSalesPhase) => (p === "late" ? WFK_SALES.LATE_PRICE : kitPrice(p));
 export const kitPriceId = (p: WfkPhase) =>
   p === "early" ? WFK.KIT_PRICE_EARLY_ID : WFK.KIT_PRICE_REGULAR_ID;
+
+/* CHECKOUT PRICE PHASE 3 ("late", $97). Added 2026-12-12 (round 2 of the Ryan Collins style funnel).
+   The $97 one time price was created in Product Champ on 2026-12-12 on the kit product (KIT_PRODUCT_ID),
+   next to the $50 price, which stays untouched and active:
+     price 6b1d4225a5b83ce248d5f8ea  "Website Funnel Kit, late price"  $97 USD one_time
+   From KIT_97_STARTS_AT (Dec 31, 2026, 11:59:59 PM ET) the new checkout (src/funnel/wfk/v2/checkout.tsx)
+   sells this price, using salesPhase() above, so the sales page and the checkout switch together.
+
+   The AI Studio Payments catalog only sells prices that are attached to this project (More > Payments).
+   Until the $97 price is attached there, checkoutKit() falls back to the $50 regular price and shows $50,
+   so the page never displays one amount and charges another. The fallback is logged in the console. */
+export const KIT_PRICE_LATE_ID = "6b1d4225a5b83ce248d5f8ea"; // $97
+
+export type CheckoutKit = { phase: WfkSalesPhase; priceId: string; price: number; fallback: boolean };
+
+/** The kit price the checkout sells right now. `catalogPrices` = price IDs in the project catalog (null = unknown). */
+export function checkoutKit(now: number = Date.now(), catalogPrices: ReadonlySet<string> | null = null): CheckoutKit {
+  const phase = salesPhase(now);
+  if (phase === "late") {
+    if (catalogPrices && !catalogPrices.has(KIT_PRICE_LATE_ID)) {
+      return { phase, priceId: WFK.KIT_PRICE_REGULAR_ID, price: kitPrice("regular"), fallback: true };
+    }
+    return { phase, priceId: KIT_PRICE_LATE_ID, price: WFK_SALES.LATE_PRICE, fallback: false };
+  }
+  return { phase, priceId: kitPriceId(phase), price: kitPrice(phase), fallback: false };
+}

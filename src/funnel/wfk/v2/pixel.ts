@@ -49,6 +49,11 @@ export function startPixel() {
   window.fbq("track", "PageView");
 }
 
+/* The sales page fires InitiateCheckout on the buy click and leaves this mark, so the checkout page
+   does not fire it a second time for the same visit. */
+const IC_MARK = "tam.wfk.ic.v1";
+const IC_WINDOW_MS = 30 * 60 * 1000;
+
 export function trackInitiateCheckout(value: number) {
   if (!META_PIXEL_ID || typeof window === "undefined" || !window.fbq) return;
   window.fbq("track", "InitiateCheckout", {
@@ -58,4 +63,60 @@ export function trackInitiateCheckout(value: number) {
     content_type: "product",
     num_items: 1,
   });
+  try {
+    window.sessionStorage.setItem(IC_MARK, String(Date.now()));
+  } catch {
+    /* storage refused: the checkout may fire it once more */
+  }
+}
+
+/** Checkout page load: fire InitiateCheckout only when the buy click did not already fire it. */
+export function trackInitiateCheckoutOnce(value: number) {
+  if (typeof window === "undefined") return;
+  let fired = false;
+  try {
+    const at = Number(window.sessionStorage.getItem(IC_MARK) || 0);
+    fired = at > 0 && Date.now() - at < IC_WINDOW_MS;
+    window.sessionStorage.removeItem(IC_MARK);
+  } catch {
+    fired = false;
+  }
+  if (!fired) trackInitiateCheckout(value);
+  try {
+    window.sessionStorage.removeItem(IC_MARK);
+  } catch {
+    /* ignore */
+  }
+}
+
+type PaidOrder = {
+  orderId: string;
+  amount: number;
+  currency: string;
+  lines?: { productId: string; priceId: string }[];
+};
+
+/** Purchase, once per paid order (deduped by order id, also sent as the Meta event id). */
+export function trackPurchaseOnce(order: PaidOrder | null | undefined) {
+  if (!order || !order.orderId || !META_PIXEL_ID || typeof window === "undefined" || !window.fbq)
+    return;
+  const key = `tam.wfk.purchase.${order.orderId}`;
+  try {
+    if (window.localStorage.getItem(key)) return;
+    window.localStorage.setItem(key, String(Date.now()));
+  } catch {
+    /* storage refused: still send it once on this page */
+  }
+  window.fbq(
+    "track",
+    "Purchase",
+    {
+      value: order.amount,
+      currency: (order.currency || "USD").toUpperCase(),
+      content_ids: (order.lines ?? []).map((l) => l.productId),
+      content_type: "product",
+      num_items: (order.lines ?? []).length || 1,
+    },
+    { eventID: `purchase-${order.orderId}` },
+  );
 }

@@ -9,6 +9,7 @@ import { IS_PREVIEW } from "../../preview";
 import { WFK, kit97StartsAtMs, salesPhase, salesPrice, type WfkSalesPhase } from "../config";
 import { COPY } from "./copy";
 import { HERO_MEDIA } from "./hero-media";
+import { Builds, FxBook, FxEdit, FxLead, FxNotify, useFx } from "./motion";
 import { startPixel, trackInitiateCheckout } from "./pixel";
 
 const IMG = "/static/wfk";
@@ -321,6 +322,7 @@ export function SalesPageV2() {
   usePassThroughQuery();
   useReveal();
   usePauseOffscreen();
+  useFx();
   useEffect(() => startPixel(), []);
 
   const C = COPY;
@@ -568,6 +570,9 @@ export function SalesPageV2() {
               </li>
             ))}
           </ol>
+          <div className="v2-fxrow v2-fxrow--one v2-rv">
+            <FxEdit />
+          </div>
         </div>
       </section>
 
@@ -610,6 +615,10 @@ export function SalesPageV2() {
               </li>
             ))}
           </ul>
+          <div className="v2-fxrow v2-rv">
+            <FxLead />
+            <FxBook />
+          </div>
           <p className="v2-closing v2-rv">{C.what_it_does.components.closing_line}</p>
         </div>
       </section>
@@ -644,6 +653,7 @@ export function SalesPageV2() {
               </li>
             ))}
           </ul>
+          <Builds />
         </div>
       </section>
 
@@ -711,6 +721,7 @@ export function SalesPageV2() {
             {C.cta_band_2.heading}
           </h2>
           <Lines lines={C.cta_band_2.body_lines} t={t} className="v2-sub" />
+          <FxNotify />
           <Timer label={C.cta_band_2.components.timer.label} />
           <Buy label={tt(C.cta_band_2.cta_label)} price={price} where="cta-band-2" />
         </div>
