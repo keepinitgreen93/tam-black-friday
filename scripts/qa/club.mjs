@@ -1,4 +1,4 @@
-// QA for the Digital CGO Club one click upsell (/digital-cgo): first screen + full page screenshots of the offer and of
+// QA for the Business Growth Academy one click upsell (/digital-cgo): first screen + full page screenshots of the offer and of
 // the downsell revealed by "No thanks", overflow, console errors, visible dash characters, internal notes, and where
 // the one click button sits on the first screen. Takes no payment (run it against the preview build).
 // Usage: node scripts/qa/club.mjs <url> <outDir> [width]
@@ -70,7 +70,7 @@ async function shots(tag) {
 const report = { url, width: W };
 report.offer = await evalJS(CHECK);
 await shots("club-upsell");
-// "No thanks, I'll pass on the Club" reveals the downsell in place.
+// "No thanks, I'll pass on the Academy" reveals the downsell in place.
 await evalJS("document.querySelector('[data-club-decline]').click()");
 await sleep(1500);
 report.downsell = await evalJS(CHECK);

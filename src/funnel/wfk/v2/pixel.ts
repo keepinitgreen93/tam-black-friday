@@ -6,7 +6,7 @@
 
    Events: PageView once on load, InitiateCheckout on every buy button click (then the click
    continues to the checkout), Purchase for the kit order (purchase-<orderId>) and, separately, Purchase for a
-   Digital CGO Club one click charge (purchase-<orderId>-club, value 97 or 48.50). */
+   Business Growth Academy one click charge (purchase-<orderId>-club, value 97 or 48.50). */
 import { IS_PREVIEW } from "../../preview";
 
 export const META_PIXEL_ID = "2153216365427877";
@@ -125,8 +125,8 @@ export function trackPurchaseOnce(order: PaidOrder | null | undefined) {
   );
 }
 
-/* ---------- Digital CGO Club (one click upsell) Purchase ----------
-   A separate Purchase for the Club charge: value 97 (Club) or 48.50 (downsell first month), USD,
+/* ---------- Business Growth Academy (one click upsell) Purchase ----------
+   A separate Purchase for the Academy charge: value 97 (Academy) or 48.50 (downsell first month), USD,
    event id purchase-<orderId>-club. Its own dedupe keys, so it never touches or repeats the kit Purchase
    (purchase-<orderId>).
 
@@ -134,7 +134,7 @@ export function trackPurchaseOnce(order: PaidOrder | null | undefined) {
    succeeds, so fbevents.js may never get to send the upsell page's event. The upsell page parks the event in
    localStorage and sends it (once per order). The parked event is NOT cleared there: the thank-you page sends it
    again with the SAME event id (Meta keeps one Purchase per event id, so it never counts twice), then marks the
-   order confirmed and clears the park. Once confirmed, nothing sends that order's Club Purchase again. */
+   order confirmed and clears the park. Once confirmed, nothing sends that order's Academy Purchase again. */
 const CLUB_PENDING = "tam.wfk.club.pending.v1";
 const clubConfirmedKey = (orderId: string) => `tam.wfk.purchase.${orderId}.club`;
 const clubUpsellSentKey = (orderId: string) => `tam.wfk.purchase.${orderId}.club.upsell`;
@@ -167,7 +167,7 @@ function fireClubPurchase(p: ClubPurchase): boolean {
       value: p.value,
       currency: "USD",
       content_name:
-        p.offer === "downsell" ? "Digital CGO Club, first month half off" : "Digital CGO Club",
+        p.offer === "downsell" ? "Business Growth Academy, first month half off" : "Business Growth Academy",
       content_type: "product",
       num_items: 1,
     },
@@ -176,7 +176,7 @@ function fireClubPurchase(p: ClubPurchase): boolean {
   return true;
 }
 
-/** Club charge succeeded (upsell page): park the event, send it once from this page, keep it parked. */
+/** Academy charge succeeded (upsell page): park the event, send it once from this page, keep it parked. */
 export function trackClubPurchaseOnce(p: ClubPurchase) {
   if (IS_PREVIEW || !META_PIXEL_ID || typeof window === "undefined" || !p.orderId) return;
   if (storageGet(clubConfirmedKey(p.orderId))) return; // thank-you already confirmed this order
@@ -186,7 +186,7 @@ export function trackClubPurchaseOnce(p: ClubPurchase) {
   if (fireClubPurchase(p)) storageSet(clubUpsellSentKey(p.orderId), String(Date.now()));
 }
 
-/** Thank-you page: resend the parked Club Purchase with the same event id, then confirm and clear it. */
+/** Thank-you page: resend the parked Academy Purchase with the same event id, then confirm and clear it. */
 export function flushClubPurchase() {
   if (IS_PREVIEW || !META_PIXEL_ID || typeof window === "undefined") return;
   let p: ClubPurchase | null = null;

@@ -14,7 +14,7 @@
    Build-time override for QA only: VITE_WFK_FORCE_PHASE.
 
    UPSELL (one slot, one click, right after the kit checkout). From 2026-12-12 (branch club-upsell):
-   the Digital CGO Club, $97 a month, at /digital-cgo (src/funnel/wfk/v2/club.tsx), with a same page
+   the Business Growth Academy, $97 a month, at /digital-cgo (src/funnel/wfk/v2/club.tsx), with a same page
    downsell of $48.50 for the first month then $97 a month. Price IDs: CLUB_PRICE_ID and
    CLUB_DOWNSELL_PRICE_ID below. The retired $97 one time live build (UPSELL_* below) and the $297
    replays product (6b0b1b3c5a049c4a03c7dda0 / 6b0b1b455a049c4a03c7e05f) stay in Product Champ, unused.
@@ -57,7 +57,7 @@ export const WFK = {
     CHECKOUT: "/website-funnel-kit/checkout",
     // The kit checkout hands its one click token to this page (PaymentCheckoutBlock upsellPath).
     UPSELL: "/digital-cgo",
-    // Old upsell path: still serves the same Club page, so an in flight buyer never lands on a 404.
+    // Old upsell path: still serves the same Academy page, so an in flight buyer never lands on a 404.
     UPSELL_LEGACY: "/website-funnel-kit/upsell",
     THANK_YOU: "/website-funnel-kit/thank-you",
   },
@@ -67,8 +67,8 @@ export const WFK = {
    Price IDs come from this project's Payments catalog (public /items catalog, project 1794979071005660821).
    The page resolves each price's product from the live catalog. If a price is empty here or missing from the
    catalog, that offer's buy buttons are hidden and a quiet "Continue to your kit" link shows instead.
-   Pixel values (Purchase on a successful Club charge) are CLUB_VALUE and CLUB_DOWNSELL_VALUE. */
-export const CLUB_PRICE_ID: string = "6b1d7f000df1339d52cdbf28"; // $97 a month (product 6b1d7ef1606c296154f8e150 "Digital CGO Club")
+   Pixel values (Purchase on a successful Academy charge) are CLUB_VALUE and CLUB_DOWNSELL_VALUE. */
+export const CLUB_PRICE_ID: string = "6b1d7f000df1339d52cdbf28"; // $97 a month (product 6b1d7ef1606c296154f8e150 "Business Growth Academy")
 export const CLUB_DOWNSELL_PRICE_ID: string = "6b1d7f00e35ff8f5911ff202"; // $97 a month, 30 day trial + $48.50 setup fee = $48.50 today, then $97 a month
 export const CLUB_VALUE = 97;
 export const CLUB_DOWNSELL_VALUE = 48.5;

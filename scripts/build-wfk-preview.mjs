@@ -23,7 +23,7 @@ const ROUTES = [
   "/",
   "/website-funnel-kit",
   "/website-funnel-kit/checkout",
-  "/digital-cgo", // the Digital CGO Club one click upsell (WFK.PATHS.UPSELL)
+  "/digital-cgo", // the Business Growth Academy one click upsell (WFK.PATHS.UPSELL)
   "/website-funnel-kit/upsell", // old upsell path, same page
   "/website-funnel-kit/thank-you",
 ];
