@@ -10,6 +10,7 @@ import { WFK, kit97StartsAtMs, salesPhase, salesPrice, type WfkSalesPhase } from
 import { COPY } from "./copy";
 import { HERO_MEDIA } from "./hero-media";
 import { Builds, FxBook, FxEdit, FxLead, FxNotify, useFx } from "./motion";
+import { correctedNow, syncServerClock } from "./clock";
 import { startPixel, trackInitiateCheckout } from "./pixel";
 
 const IMG = "/static/wfk";
@@ -18,13 +19,15 @@ const MAX_TIMEOUT = 2147483647;
 
 /* ---------- phase, price text, countdown ---------- */
 
-function useSalesPhase(): WfkSalesPhase {
-  const [phase, setPhase] = useState<WfkSalesPhase>(() => salesPhase());
+function useSalesPhase(serverNow: number): WfkSalesPhase {
+  // First render (server and hydration) uses the loader's server time, so both render the same phase.
+  syncServerClock(serverNow);
+  const [phase, setPhase] = useState<WfkSalesPhase>(() => salesPhase(serverNow));
   useEffect(() => {
-    const check = () => setPhase(salesPhase());
+    const check = () => setPhase(salesPhase(correctedNow()));
     check();
     const iv = window.setInterval(check, 30000);
-    const delay = kit97StartsAtMs() - Date.now();
+    const delay = kit97StartsAtMs() - correctedNow();
     const to = delay > 0 && delay < MAX_TIMEOUT ? window.setTimeout(check, delay + 50) : undefined;
     return () => {
       window.clearInterval(iv);
@@ -52,7 +55,7 @@ type T = ReturnType<typeof makeT>;
 function useLeft(): number | null {
   const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
-    const tick = () => setLeft(Math.max(0, kit97StartsAtMs() - Date.now()));
+    const tick = () => setLeft(Math.max(0, kit97StartsAtMs() - correctedNow()));
     tick();
     const t = window.setInterval(tick, 1000);
     return () => window.clearInterval(t);
@@ -313,8 +316,9 @@ function HeroLoop() {
 
 /* ---------- page ---------- */
 
-export function SalesPageV2() {
-  const phase = useSalesPhase();
+/** serverNow: the route loader's { now } (server time of this render). */
+export function SalesPageV2({ serverNow }: { serverNow: number }) {
+  const phase = useSalesPhase(serverNow);
   const late = phase === "late";
   const price = salesPrice(phase);
   const t = makeT(phase);

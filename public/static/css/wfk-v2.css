@@ -608,6 +608,8 @@ body:has(.v2) { background: var(--v2-a); }
 .v2co-checks b { color: var(--v2-text); font-weight: 700; }
 .v2co-pack { margin-top: 16px !important; column-gap: 14px; }
 @media (min-width: 420px) { .v2co-pack { columns: 2; } }
+/* Mobile: the seven item list moves out of the way so the payment card starts high (round 3 QA). */
+@media (max-width: 599.98px) { .v2co-pack { display: none; } }
 .v2co-pack li { break-inside: avoid; padding: 3px 0; display: flex; align-items: flex-start; gap: 8px; font-size: 0.84375rem; line-height: 1.35; color: var(--v2-dim); }
 .v2co-pack li span { flex: none; margin-top: -1px; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 6px; background: rgba(255, 122, 102, 0.14); color: var(--v2-coral); font-family: var(--v2-mono); font-size: 0.6875rem; }
 .v2co-lines p { display: flex; justify-content: space-between; gap: 16px; font-size: 0.9375rem; color: var(--v2-dim); margin: 0 0 8px !important; }

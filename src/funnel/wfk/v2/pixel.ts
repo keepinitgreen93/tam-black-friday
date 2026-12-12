@@ -6,6 +6,8 @@
 
    Events: PageView once on load, InitiateCheckout on every buy button click (then the click
    continues to the checkout). */
+import { IS_PREVIEW } from "../../preview";
+
 export const META_PIXEL_ID = "2153216365427877";
 
 type Fbq = ((...args: unknown[]) => void) & {
@@ -27,7 +29,8 @@ let started = false;
 
 /** Standard Meta base code, written out so it can run inside React without an inline script. */
 export function startPixel() {
-  if (started || !META_PIXEL_ID || typeof window === "undefined") return;
+  // Preview builds never load the pixel, so preview visits send nothing to Meta.
+  if (IS_PREVIEW || started || !META_PIXEL_ID || typeof window === "undefined") return;
   started = true;
   if (!window.fbq) {
     const n = function (...args: unknown[]) {

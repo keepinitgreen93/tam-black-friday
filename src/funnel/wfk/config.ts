@@ -106,11 +106,13 @@ export const KIT_PRICE_LATE_ID = "6b1d4225a5b83ce248d5f8ea"; // $97
 
 export type CheckoutKit = { phase: WfkSalesPhase; priceId: string; price: number; fallback: boolean };
 
-/** The kit price the checkout sells right now. `catalogPrices` = price IDs in the project catalog (null = unknown). */
+/** The kit price the checkout sells right now. `catalogPrices` = price IDs in the project catalog
+    (null = unknown; treated as "$97 not attached", so the late phase falls back to $50). */
 export function checkoutKit(now: number = Date.now(), catalogPrices: ReadonlySet<string> | null = null): CheckoutKit {
   const phase = salesPhase(now);
   if (phase === "late") {
-    if (catalogPrices && !catalogPrices.has(KIT_PRICE_LATE_ID)) {
+    // Unknown catalog (null: loading or failed) counts as not attached: sell and show $50, never $97 unconfirmed.
+    if (!catalogPrices || !catalogPrices.has(KIT_PRICE_LATE_ID)) {
       return { phase, priceId: WFK.KIT_PRICE_REGULAR_ID, price: kitPrice("regular"), fallback: true };
     }
     return { phase, priceId: KIT_PRICE_LATE_ID, price: WFK_SALES.LATE_PRICE, fallback: false };

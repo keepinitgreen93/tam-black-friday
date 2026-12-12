@@ -8,10 +8,10 @@
    Only the page around the block changed. The old CheckoutPage stays in ../pages.tsx for rollback.
 
    Price: checkoutKit() in ../config.ts ($50 now, the real $97 price from Dec 31, 2026 11:59:59 PM ET).
-   Meta Pixel: PageView, InitiateCheckout on load unless the sales page click already sent it, Purchase on
+   Meta Pixel (off on the preview build): PageView, InitiateCheckout once the catalog resolves (value = the price charged) unless the sales page click already sent it, Purchase on
    success (value + currency, deduped by order id; the upsell and thank-you pages also send it if the block
    navigated before onSuccess ran). */
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check, Lock } from "lucide-react";
 
 import {
@@ -23,6 +23,7 @@ import { IS_PREVIEW } from "../../preview";
 import { PaymentStyles, paymentTheme } from "../../theme";
 import { WFK, checkoutKit, kit97StartsAtMs } from "../config";
 import { COPY } from "./copy";
+import { correctedNow, syncServerClock } from "./clock";
 import { startPixel, trackInitiateCheckoutOnce, trackPurchaseOnce } from "./pixel";
 
 const SELECTION_KEY = "vibe.checkout.selection.v1";
@@ -50,14 +51,16 @@ function useCatalog(): CatalogState {
   return state;
 }
 
-/** Current time, refreshed every 30 s and exactly at the $97 switch. */
-function useNow(): number {
-  const [now, setNow] = useState(() => Date.now());
+/** Current time on the server's clock, refreshed every 30 s and exactly at the $97 switch.
+    The first render (server and hydration) uses the loader's server time, so both render the same price. */
+function useNow(serverNow: number): number {
+  syncServerClock(serverNow);
+  const [now, setNow] = useState(serverNow);
   useEffect(() => {
-    const tick = () => setNow(Date.now());
+    const tick = () => setNow(correctedNow());
     tick();
     const iv = window.setInterval(tick, 30000);
-    const delay = kit97StartsAtMs() - Date.now();
+    const delay = kit97StartsAtMs() - correctedNow();
     const to = delay > 0 && delay < MAX_TIMEOUT ? window.setTimeout(tick, delay + 50) : undefined;
     return () => {
       window.clearInterval(iv);
@@ -72,7 +75,7 @@ const two = (n: number) => String(n).padStart(2, "0");
 function Countdown({ label }: { label: string }) {
   const [left, setLeft] = useState<number | null>(null);
   useEffect(() => {
-    const tick = () => setLeft(Math.max(0, kit97StartsAtMs() - Date.now()));
+    const tick = () => setLeft(Math.max(0, kit97StartsAtMs() - correctedNow()));
     tick();
     const t = window.setInterval(tick, 1000);
     return () => window.clearInterval(t);
@@ -135,9 +138,11 @@ function Bump({ checked, onChange }: { checked: boolean; onChange: (v: boolean) 
 
 const money = (n: number) => `$${n}`;
 
-export function CheckoutPageV2() {
-  const now = useNow();
+/** serverNow: the route loader's { now } (server time of this render). */
+export function CheckoutPageV2({ serverNow }: { serverNow: number }) {
+  const now = useNow(serverNow);
   const catalog = useCatalog();
+  // Unknown or failed catalog = $97 not confirmed attached: checkoutKit() sells and shows $50.
   const kit = checkoutKit(now, catalog?.ok ? catalog.prices : null);
   const late = kit.phase === "late";
   const [bump, setBump] = useState(false);
@@ -168,13 +173,17 @@ export function CheckoutPageV2() {
       );
   }, [kit.fallback]);
 
-  // Pixel: PageView, then InitiateCheckout unless the sales page buy click already sent it.
+  // Pixel: PageView on load. InitiateCheckout (unless the sales page buy click already sent it) waits for
+  // the catalog, so its value is the price the block will actually charge.
+  const icSent = useRef(false);
   useEffect(() => {
     startPixel();
-    if (!isReturn) trackInitiateCheckoutOnce(kit.price);
-    // Once per page load, with the price shown when the page opened.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+  useEffect(() => {
+    if (catalog === null || icSent.current || isReturn) return;
+    icSent.current = true;
+    trackInitiateCheckoutOnce(kit.price);
+  }, [catalog, kit.price, isReturn]);
 
   const R = COPY.everything_you_get.components.recap_card;
   const micro = COPY.hero.components.offer_card.micro_lines;
