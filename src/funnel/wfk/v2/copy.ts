@@ -6,12 +6,12 @@
 export const COPY = {
   "sticky_bar": {
     "section_id": "sticky_bar",
-    "heading": "Price goes from $50 to $97 at midnight ET, December 31, 2026.",
+    "heading": "Price goes from $27 to $50 at midnight ET, December 31, 2026.",
     "body_lines": [
       "Instant Authority Website and Funnel Kit",
       "by Chris Iglesia, Truly Authentic Marketing"
     ],
-    "cta_label": "Get My Website and Funnels for $50",
+    "cta_label": "Get My Website and Funnels for $27",
     "components": {
       "timer": {
         "label": "Price changes in",
@@ -24,15 +24,15 @@ export const COPY = {
         "target": "Midnight ET at the end of December 31, 2026"
       }
     },
-    "cta_label_short": "Get Mine for $50"
+    "cta_label_short": "Get Mine for $27"
   },
   "hero": {
     "section_id": "hero",
-    "heading": "Get your website and funnels built for $50 without drag and drop builders, developer bills, or page builder subscriptions.",
+    "heading": "Get your website and funnels built for $27 without drag and drop builders, developer bills, or page builder subscriptions.",
     "body_lines": [
       "A website that gets you found and three funnels that sell for you, set up within a day."
     ],
-    "cta_label": "Get My Website and Funnels for $50",
+    "cta_label": "Get My Website and Funnels for $27",
     "eyebrow": "FOR SERVICE BUSINESSES THAT ARE GREAT AT THE WORK AND TOO HARD TO FIND",
     "heading_stack": [
       {
@@ -52,7 +52,7 @@ export const COPY = {
         "scale": "large"
       },
       {
-        "text": "for $50",
+        "text": "for $27",
         "scale": "medium"
       },
       {
@@ -61,15 +61,15 @@ export const COPY = {
       }
     ],
     "components": {
-      "price_chip": "$50 once",
-      "price_chip_note": "Goes to $97 at midnight ET, December 31, 2026.",
+      "price_chip": "$27 once",
+      "price_chip_note": "Goes to $50 at midnight ET, December 31, 2026.",
       "visual_caption": "Your agent builds it while you answer a few questions.",
       "offer_card": {
         "title": "Instant Authority Website and Funnel Kit",
         "line": "A website, a workshop funnel, a quiz funnel and a product funnel.",
-        "price": "$50",
+        "price": "$27",
         "price_note": "one time",
-        "after_price": "Goes to $97 at midnight ET, December 31, 2026.",
+        "after_price": "Goes to $50 at midnight ET, December 31, 2026.",
         "timer_label": "Price changes in",
         "micro_lines": [
           "Instant delivery. One payment. All sales final.",
@@ -125,7 +125,7 @@ export const COPY = {
           "time_label": "TIME",
           "time": "Set up within a day",
           "cost_label": "COST",
-          "cost": "$50 once, about $5 a month to host"
+          "cost": "$27 once, about $5 a month to host"
         }
       ]
     }
@@ -205,9 +205,9 @@ export const COPY = {
     "section_id": "cta_band_1",
     "heading": "Paste. Answer. Talk.",
     "body_lines": [
-      "Price goes to $97 at midnight ET, December 31, 2026."
+      "Price goes to $50 at midnight ET, December 31, 2026."
     ],
-    "cta_label": "Get My Website and Funnels for $50",
+    "cta_label": "Get My Website and Funnels for $27",
     "components": {
       "timer": {
         "label": "Price changes in"
@@ -317,9 +317,9 @@ export const COPY = {
     "section_id": "cta_band_2",
     "heading": "Your business is next.",
     "body_lines": [
-      "Price goes to $97 at midnight ET, December 31, 2026."
+      "Price goes to $50 at midnight ET, December 31, 2026."
     ],
-    "cta_label": "Get My Website and Funnels for $50",
+    "cta_label": "Get My Website and Funnels for $27",
     "components": {
       "timer": {
         "label": "Price changes in"
@@ -366,13 +366,13 @@ export const COPY = {
   },
   "why_this_price": {
     "section_id": "why_this_price",
-    "heading": "$50. Once.",
+    "heading": "$27. Once.",
     "body_lines": [
       "For real though, I want a real website and funnels in as many hands as possible.",
       "Specialists can charge thousands to build a site and funnels, then bill you every month to keep it running. This is one payment, and hosting is about $5 a month when you launch.",
-      "The price goes from $50 to $97 at midnight ET, December 31, 2026."
+      "The price goes from $27 to $50 at midnight ET, December 31, 2026."
     ],
-    "cta_label": "Get My Website and Funnels for $50",
+    "cta_label": "Get My Website and Funnels for $27",
     "label": "why this price."
   },
   "who_its_for": {
@@ -399,9 +399,9 @@ export const COPY = {
   },
   "everything_you_get": {
     "section_id": "everything_you_get",
-    "heading": "Everything you get for $50.",
+    "heading": "Everything you get for $27.",
     "body_lines": [],
-    "cta_label": "Get My Website and Funnels for $50",
+    "cta_label": "Get My Website and Funnels for $27",
     "label": "everything you get.",
     "components": {
       "stack": [
@@ -459,9 +459,9 @@ export const COPY = {
           "Product Funnel",
           "CRM Connect"
         ],
-        "price": "$50",
+        "price": "$27",
         "price_note": "one time",
-        "after_price": "Goes to $97 at midnight ET, December 31, 2026.",
+        "after_price": "Goes to $50 at midnight ET, December 31, 2026.",
         "timer_label": "Price changes in",
         "micro_lines": [
           "Delivered the moment you pay. One payment.",
@@ -476,7 +476,7 @@ export const COPY = {
     "body_lines": [
       "All sales are final, and I say that plainly so you know before you buy. Buy it because you are ready to build."
     ],
-    "cta_label": "Get My Website and Funnels for $50",
+    "cta_label": "Get My Website and Funnels for $27",
     "label": "after you pay.",
     "components": {
       "badge": "INSTANT",
@@ -484,7 +484,7 @@ export const COPY = {
         {
           "n": 1,
           "title": "You check out.",
-          "line": "One payment of $50, plus Local Pages for $17 if you want it."
+          "line": "One payment of $27, plus Local Pages for $17 if you want it."
         },
         {
           "n": 2,
@@ -526,7 +526,7 @@ export const COPY = {
           "a": "A Cloudflare account to host your site, a GitHub account to store your code (free works), your own domain and an AI agent plan. The kit is written for Hermes running on your own Claude subscription."
         },
         {
-          "q": "What does it cost after the $50?",
+          "q": "What does it cost after the $27?",
           "a": "Building and designing is free. When you launch, hosting on Cloudflare is about $5 a month. You bring your own domain and AI agent plan."
         },
         {
@@ -555,7 +555,7 @@ export const COPY = {
         },
         {
           "q": "What happens at midnight ET on December 31, 2026?",
-          "a": "The price goes from $50 to $97. Buy before then and you pay $50."
+          "a": "The price goes from $27 to $50. Buy before then and you pay $27."
         },
         {
           "q": "What if I want my money back?",
@@ -569,9 +569,9 @@ export const COPY = {
     "heading": "Stop being the best kept secret in town.",
     "body_lines": [
       "For real though, you could start tonight and watch your website take shape on your phone... let's go.",
-      "It costs $50 until midnight ET, December 31, 2026, and $97 after that."
+      "It costs $27 until midnight ET, December 31, 2026, and $50 after that."
     ],
-    "cta_label": "Get My Website and Funnels for $50",
+    "cta_label": "Get My Website and Funnels for $27",
     "label": "last word.",
     "components": {
       "timer": {
@@ -581,8 +581,8 @@ export const COPY = {
       "ps_heading": "P.S. If you scrolled straight down here",
       "ps_lines": [
         "A professional website and three funnels, set up by your AI agent within a day.",
-        "Yours for $50 once, with no developer bills and no page builder subscription.",
-        "The price goes to $97 at midnight ET, December 31, 2026."
+        "Yours for $27 once, with no developer bills and no page builder subscription.",
+        "The price goes to $50 at midnight ET, December 31, 2026."
       ]
     }
   },
