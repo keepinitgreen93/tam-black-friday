@@ -13,7 +13,7 @@
 
    FLOW
    - Yes (either way) -> the kit thank-you page (one click: the block's nextPath; form: onSuccess).
-   - "No thanks, I'll build it on my own" -> the Foundation bridge on this page ("Want us to build the whole thing?")
+   - "No thanks, I'll pass on the Accelerator" -> the Foundation bridge on this page ("Want us to build the whole thing?")
      -> "Apply" goes to /foundation, "No thanks, take me to my kit" goes to the kit thank-you page.
      The offer stays mounted (hidden) under the bridge, so a charge already in flight still finishes and navigates.
    - Direct visit with no kit order: the page still works on the card form.
@@ -623,7 +623,7 @@ export function AcceleratorPage() {
           </div>
         </section>
 
-        {/* WHAT YOU GET (only what the existing Accelerator page promises) */}
+        {/* WHAT YOU GET (Chris's scope: install, Product Champ setup, kickoff call) */}
         <section className="v2-band v2-band--a club-band">
           <div className="v2co-wrap">
             <h2 className="club-h2 club-center">{C.stack_heading}</h2>

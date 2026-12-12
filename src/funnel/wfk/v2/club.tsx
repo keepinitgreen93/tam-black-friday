@@ -14,7 +14,7 @@
    The block's own "No thanks" deletes the token, so the first block's decline button is never used.
    Our "No thanks, I'll pass on the Academy" unmounts the Academy block (unmounting leaves the token in place) and
    slides in the downsell, which mounts a second PaymentUpsellBlock on the downsell price with the same token.
-   The downsell's "No thanks, take me to my kit" goes to the Accelerator step WITHOUT the block's own decline, so the
+   The downsell's final "No thanks" goes to the Accelerator step WITHOUT the block's own decline, so the
    unspent token (a decline is client side only in the hosted script) still gives the Accelerator one click.
 
    FALLBACK
@@ -389,7 +389,7 @@ export function ClubUpsellPage() {
     if (!club.decline()) window.location.assign(continueHref);
   };
 
-  // "No thanks, take me to my kit": on to the Accelerator step. Not the block's own decline: it would delete the
+  // Final "No thanks": on to the Accelerator step. Not the block's own decline: it would delete the
   // unspent one click token the Accelerator step can still use (the hosted decline is client side only).
   const passOnDownsell = () => {
     if (busy) return; // a charge is processing
