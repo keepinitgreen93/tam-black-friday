@@ -5,7 +5,8 @@
    No new pixel was created. Set META_PIXEL_ID to "" to switch the pixel off.
 
    Events: PageView once on load, InitiateCheckout on every buy button click (then the click
-   continues to the checkout). */
+   continues to the checkout), Purchase for the kit order (purchase-<orderId>) and, separately, Purchase for a
+   Digital CGO Club one click charge (purchase-<orderId>-club, value 97 or 48.50). */
 import { IS_PREVIEW } from "../../preview";
 
 export const META_PIXEL_ID = "2153216365427877";
@@ -122,4 +123,94 @@ export function trackPurchaseOnce(order: PaidOrder | null | undefined) {
     },
     { eventID: `purchase-${order.orderId}` },
   );
+}
+
+/* ---------- Digital CGO Club (one click upsell) Purchase ----------
+   A separate Purchase for the Club charge: value 97 (Club) or 48.50 (downsell first month), USD,
+   event id purchase-<orderId>-club. Its own dedupe keys, so it never touches or repeats the kit Purchase
+   (purchase-<orderId>).
+
+   PARKED UNTIL THANK-YOU CONFIRMS IT. The upsell block navigates to the thank-you page the moment the charge
+   succeeds, so fbevents.js may never get to send the upsell page's event. The upsell page parks the event in
+   localStorage and sends it (once per order). The parked event is NOT cleared there: the thank-you page sends it
+   again with the SAME event id (Meta keeps one Purchase per event id, so it never counts twice), then marks the
+   order confirmed and clears the park. Once confirmed, nothing sends that order's Club Purchase again. */
+const CLUB_PENDING = "tam.wfk.club.pending.v1";
+const clubConfirmedKey = (orderId: string) => `tam.wfk.purchase.${orderId}.club`;
+const clubUpsellSentKey = (orderId: string) => `tam.wfk.purchase.${orderId}.club.upsell`;
+
+export type ClubPurchase = { orderId: string; value: number; offer: "club" | "downsell" };
+
+function storageGet(key: string): string | null {
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function storageSet(key: string, value: string | null) {
+  try {
+    if (value === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, value);
+  } catch {
+    /* ignore */
+  }
+}
+
+function fireClubPurchase(p: ClubPurchase): boolean {
+  if (!window.fbq) return false;
+  window.fbq(
+    "track",
+    "Purchase",
+    {
+      value: p.value,
+      currency: "USD",
+      content_name:
+        p.offer === "downsell" ? "Digital CGO Club, first month half off" : "Digital CGO Club",
+      content_type: "product",
+      num_items: 1,
+    },
+    { eventID: `purchase-${p.orderId}-club` }, // same id on both pages: Meta deduplicates
+  );
+  return true;
+}
+
+/** Club charge succeeded (upsell page): park the event, send it once from this page, keep it parked. */
+export function trackClubPurchaseOnce(p: ClubPurchase) {
+  if (IS_PREVIEW || !META_PIXEL_ID || typeof window === "undefined" || !p.orderId) return;
+  if (storageGet(clubConfirmedKey(p.orderId))) return; // thank-you already confirmed this order
+  storageSet(CLUB_PENDING, JSON.stringify(p));
+  if (storageGet(clubUpsellSentKey(p.orderId))) return; // already sent from the upsell page (reload)
+  startPixel();
+  if (fireClubPurchase(p)) storageSet(clubUpsellSentKey(p.orderId), String(Date.now()));
+}
+
+/** Thank-you page: resend the parked Club Purchase with the same event id, then confirm and clear it. */
+export function flushClubPurchase() {
+  if (IS_PREVIEW || !META_PIXEL_ID || typeof window === "undefined") return;
+  let p: ClubPurchase | null = null;
+  try {
+    const raw = storageGet(CLUB_PENDING);
+    const v = raw ? (JSON.parse(raw) as Partial<ClubPurchase>) : null;
+    if (v && typeof v.orderId === "string" && v.orderId && typeof v.value === "number")
+      p = {
+        orderId: v.orderId,
+        value: v.value,
+        offer: v.offer === "downsell" ? "downsell" : "club",
+      };
+  } catch {
+    p = null;
+  }
+  if (!p) return;
+  if (storageGet(clubConfirmedKey(p.orderId))) {
+    storageSet(CLUB_PENDING, null);
+    return;
+  }
+  startPixel();
+  // fbq queues the call until fbevents.js loads; the thank-you page stays open, so the queued event goes out.
+  if (fireClubPurchase(p)) {
+    storageSet(clubConfirmedKey(p.orderId), String(Date.now()));
+    storageSet(CLUB_PENDING, null);
+  }
 }

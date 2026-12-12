@@ -1,27 +1,19 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { FunnelPage } from "../funnel/FunnelPage";
-import html from "../funnel/pages/index.html?raw";
+import { ClubUpsellPage } from "../funnel/wfk/v2/club";
+import { WFK_V2_HEAD_LINKS } from "../funnel/wfk/head";
+import { CLUB_HEAD_META } from "../funnel/wfk/v2/club-copy";
 
+// The kit's one click upsell step: the Digital CGO Club (src/funnel/wfk/v2/club.tsx). WFK.PATHS.UPSELL.
+// Replaced the retired $97 live build sales page. /install, /checkout and /digital-assistant now 301 to /.
+// /website-funnel-kit/upsell serves the same page. A direct visit with no order is sent to / (club.tsx).
 export const Route = createFileRoute("/digital-cgo")({
   head: () => ({
-    meta: [
-      { title: "Land More Clients Through the 2027 Slowdown | Truly Authentic Marketing" },
-      { property: "og:title", content: "Land More Clients Through the 2027 Slowdown | Truly Authentic Marketing" },
-      {
-        name: "description",
-        content:
-          "How I help local service businesses land more clients through the 2027 slowdown, without learning tech, copying and pasting prompts, or hiring another person. 3 live sessions, December 8 to 10. $97 for you and a teammate.",
-      },
-      { property: "og:description", content: "How I help local service businesses land more clients through the 2027 slowdown, without learning tech, copying and pasting prompts, or hiring another person. 3 live sessions, December 8 to 10. $97 for you and a teammate." },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://hire.trulyauthenticmarketing.com/digital-cgo" },
+    meta: CLUB_HEAD_META,
+    links: [
+      ...WFK_V2_HEAD_LINKS,
+      { rel: "canonical", href: "https://hire.trulyauthenticmarketing.com/digital-cgo" },
     ],
-    links: [{ rel: "canonical", href: "https://hire.trulyauthenticmarketing.com/digital-cgo" }],
   }),
-  component: SalesPage,
+  component: ClubUpsellPage,
 });
-
-function SalesPage() {
-  return <FunnelPage html={html} />;
-}

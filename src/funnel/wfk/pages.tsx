@@ -6,14 +6,13 @@ import { useEffect, useLayoutEffect, useState, type CSSProperties, type ReactNod
 
 import {
   PaymentCheckoutBlock,
-  PaymentUpsellBlock,
   isCheckoutReturn,
   listCatalogProducts,
   readCheckoutOrder,
 } from "../../integrations/payments";
 import { IS_PREVIEW } from "../preview";
 import { PaymentStyles, paymentTheme } from "../theme";
-import { startPixel, trackPurchaseOnce } from "./v2/pixel";
+import { flushClubPurchase, startPixel, trackPurchaseOnce } from "./v2/pixel";
 import {
   WFK,
   currentPhase,
@@ -931,98 +930,19 @@ export function CheckoutPage() {
 /* ---------- UPSELL ---------- */
 
 /** Meta Pixel Purchase for the order the checkout just paid (value + currency), once per order id.
-    The checkout block hands off to the upsell itself, so the upsell (and thank-you, as a backstop) send it. */
+    The checkout block hands off to the upsell itself, so the upsell (./v2/club.tsx) and thank-you (backstop) send it. */
 function usePurchasePixel() {
   useEffect(() => {
     if (IS_PREVIEW) return;
     startPixel();
     trackPurchaseOnce(readCheckoutOrder());
+    // Club one click Purchase the upsell page parked but could not send before it navigated (own event id).
+    flushClubPurchase();
   }, []);
 }
 
-export function UpsellPage() {
-  const phase = usePhase();
-  // One permanent upsell: the $97 live build (30 day terms).
-  const ref = { productId: WFK.UPSELL_PRODUCT_ID, priceId: WFK.UPSELL_PRICE_ID, amount: WFK.UPSELL_AMOUNT };
-  const catalog = useCatalog();
-  const [asked, setAsked] = useState(false);
-  const present = IS_PREVIEW || !catalog?.ok || catalog.prices.has(ref.priceId);
-  usePurchasePixel();
-
-  return (
-    <Shell>
-      <StepHero
-        long
-        flag="Your Instant Authority Kit is yours. One quick offer before you open it."
-        title={<><span className="a">You have the website and the funnels.</span><span className="b">Now hire a Digital Chief Growth Officer to work the follow up.</span></>}
-      >
-        <p className="hero__sub">
-          Since you are already building the pages that bring people in, here is the next step. Every lead that fills in your form needs someone to follow up. In three live sessions you hire your Digital Chief Growth Officer, one AI agent that is trained on your business and drafts the replies while you stay in charge.
-        </p>
-      </StepHero>
-      <section className="band band--d3 wfk-tx wfk-upband" style={tx("tex-roof")}>
-        <div className="wrap wfk-up">
-          <div className="wfk-up__main">
-            <h2 className="display">
-              <span className="a">Hire Your Digital Chief Growth Officer in 3 Days, Live</span>
-            </h2>
-            <p className="lede">Live on Zoom Tuesday, Dec 8, Wednesday, Dec 9 and Thursday, Dec 10, 12:00 to 1:30 PM ET each day. Replays included. You and one teammate attend.</p>
-            <div className="wfk-up__vis">
-              <img src="/static/img/stack/hero_bundle_stack_1920x1088.webp" alt="Everything in your order: the live workshop ticket, the Company Brain Kit and the starter skills" width={1920} height={1088} loading="lazy" />
-            </div>
-            <h3 className="wfk-up__sub">What your Digital CGO does</h3>
-            <p>One AI agent trained on your business, with four specialist skills built in. It drafts and plans. Nothing gets sent, published or spent without your yes.</p>
-            <ul className="ticks">
-              <li><b>Video Editor.</b> Hand it your raw footage. It runs a repeatable editing routine and gives you a cut to review.</li>
-              <li><b>Web Design and SEO.</b> It drafts your page updates and works in the words your customers search for.</li>
-              <li><b>Social Media Manager.</b> It turns one question your customers ask into a week of posts that sound like you.</li>
-              <li><b>Digital Ad Specialist.</b> It drafts your ads from your offer. You decide what runs and what you spend.</li>
-            </ul>
-            <h3 className="wfk-up__sub">What you get</h3>
-            <ul className="ticks">
-              <li>Your Digital Chief Growth Officer, built with you during the 3 live sessions</li>
-              <li>The Company Brain Kit, so your agent knows your business</li>
-              <li>Your agent hosted by TAM for 30 days</li>
-              <li>An AI employee in Product Champ that drafts replies for you to approve</li>
-              <li>A client quiz built on Day 3 to match your offer</li>
-              <li>One workflow of your choice, built live</li>
-              <li>Starter Skills and the Texting Ready Kit</li>
-              <li>30 days of Product Champ</li>
-            </ul>
-            <p className="wfk-up__day90">At day 30 you choose: Growth Systems at $297 a month, or Keep My Agent at $50 a month. Nothing renews without your yes.</p>
-          </div>
-          <aside className="wfk-up__buy">
-            <p className="wfk-price">${ref.amount}<small>one time</small></p>
-            <p className="wfk-up__deadline">
-              {phase === "early"
-                ? "The $97 price ends Sunday, Dec 6 at 11:59 PM ET. Your next step runs live the following week."
-                : "Your next step starts live Tuesday, Dec 8 at 12:00 PM ET."}
-            </p>
-            <div className="tam-checkout tam-checkout--offer tam-checkout--hero wfk-offerblock" style={paymentTheme}>
-              <PaymentStyles />
-              {IS_PREVIEW ? (
-                <>
-                  <button type="button" className="btn wfk-btnblock" onClick={() => setAsked(true)}>
-                    Yes, Hire My Digital CGO for ${ref.amount}
-                  </button>
-                  <a className="wfk-no" href={WFK.PATHS.THANK_YOU}>No thanks, take me to my Instant Authority Kit</a>
-                  {asked ? <p className="wfk-note wfk-note--dark"><strong>Preview build.</strong> Payment is not connected on this preview page, so nothing was added or charged.</p> : null}
-                </>
-              ) : present ? (
-                <PaymentUpsellBlock productId={ref.productId} priceId={ref.priceId} nextPath={WFK.PATHS.THANK_YOU} />
-              ) : (
-                <p className="wfk-note wfk-note--dark" data-setup-needed="upsell">
-                  <strong>Setup needed.</strong> Add the upsell product to Payments. <a href={WFK.PATHS.THANK_YOU}>Continue</a>
-                </p>
-              )}
-            </div>
-            <p className="wfk-fineprint wfk-fineprint--dark">This charges the same card with one click. All sales final.</p>
-          </aside>
-        </div>
-      </section>
-    </Shell>
-  );
-}
+/* The old $97 one time UpsellPage was removed on 2026-12-12 (branch club-upsell). The kit's one click upsell is now
+   the Digital CGO Club page in ./v2/club.tsx (/digital-cgo). Rollback: git show b9d30e4:src/funnel/wfk/pages.tsx */
 
 /* ---------- THANK YOU ---------- */
 

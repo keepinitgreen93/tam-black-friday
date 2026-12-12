@@ -3,7 +3,7 @@
 
    Payment is the SAME sealed Product Champ block the previous checkout used (PaymentCheckoutBlock, two step,
    phone required, address hidden), with the SAME selection key, bump, upsell path and thank-you fallback:
-     paid  -> WFK.PATHS.UPSELL (the one click $97 Digital CGO offer, handled by the block's upsellPath)
+     paid  -> WFK.PATHS.UPSELL (/digital-cgo, the one click Digital CGO Club offer, handled by the block's upsellPath)
      no upsell takes over -> onSuccess -> WFK.PATHS.THANK_YOU after 1.5 s
    Only the page around the block changed. The old CheckoutPage stays in ../pages.tsx for rollback.
 

@@ -19,7 +19,14 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const out = join(root, "pages-preview-wfk", "site");
-const ROUTES = ["/", "/website-funnel-kit", "/website-funnel-kit/checkout", "/website-funnel-kit/upsell", "/website-funnel-kit/thank-you"];
+const ROUTES = [
+  "/",
+  "/website-funnel-kit",
+  "/website-funnel-kit/checkout",
+  "/digital-cgo", // the Digital CGO Club one click upsell (WFK.PATHS.UPSELL)
+  "/website-funnel-kit/upsell", // old upsell path, same page
+  "/website-funnel-kit/thank-you",
+];
 
 execSync("npm run build", {
   cwd: root,
