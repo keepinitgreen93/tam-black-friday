@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { SalesPage } from "../../funnel/wfk/pages";
-import { WFK_HEAD_LINKS } from "../../funnel/wfk/head";
+import { serverClockNow } from "../../funnel/wfk/v2/clock";
+import { SalesPageV2 } from "../../funnel/wfk/v2/sales";
+import { WFK_V2_HEAD_LINKS } from "../../funnel/wfk/head";
 
 export const Route = createFileRoute("/website-funnel-kit/")({
   head: () => ({
@@ -14,7 +15,11 @@ export const Route = createFileRoute("/website-funnel-kit/")({
       { property: "og:url", content: "https://hire.trulyauthenticmarketing.com/" },
     ],
     // Old URL for the kit sales page. Still served; the home page (/) is the canonical copy.
-    links: [...WFK_HEAD_LINKS, { rel: "canonical", href: "https://hire.trulyauthenticmarketing.com/" }],
+    links: [...WFK_V2_HEAD_LINKS, { rel: "canonical", href: "https://hire.trulyauthenticmarketing.com/" }],
   }),
-  component: SalesPage,
+  // Server time for the first render (see ../../funnel/wfk/v2/clock.ts): hydration matches, price follows the server clock.
+  loader: () => ({ now: serverClockNow() }),
+  component: function Page() {
+    return <SalesPageV2 serverNow={Route.useLoaderData().now} />;
+  },
 });

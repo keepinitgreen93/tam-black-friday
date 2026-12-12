@@ -16,3 +16,5 @@ Identity references for the illustrations were two approved brand photos of Chri
 Each page footer says the scene images are AI illustrations.
 
 Fonts: Barlow Condensed, Manrope and Open Sans (SIL Open Font License), self hosted from Google Fonts.
+
+Kit sales page v2 (src/funnel/wfk/v2): Inter Tight and JetBrains Mono (SIL Open Font License), self hosted from Google Fonts (public/static/fonts/intertight-*.woff2, jetbrainsmono-500-latin.woff2). public/static/wfk/v2/*-768.webp are 768px resizes of the existing kit mockups in public/static/wfk/. The hero visual is a coded CSS loop (no image); swap in a filmed 4:5 MP4 via src/funnel/wfk/v2/hero-media.ts.
