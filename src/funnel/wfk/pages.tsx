@@ -17,7 +17,6 @@ import { startPixel, trackPurchaseOnce } from "./v2/pixel";
 import {
   WFK,
   currentPhase,
-  isDownloadReady,
   kitPrice,
   kitPriceId,
   type WfkPhase,
@@ -1039,7 +1038,6 @@ export function ThankYouPage() {
       /* no order in storage */
     }
   }, []);
-  const ready = isDownloadReady();
   return (
     <Shell>
       <SplitHero
@@ -1050,13 +1048,10 @@ export function ThankYouPage() {
       >
         <p className="hero__sub">Download the pack, then follow the three steps below. Your receipt is in your email.</p>
         <div className="cta-row">
-          {ready ? (
-            <a className="btn" href={WFK.WFK_DOWNLOAD_URL} data-wfk-download>Download My Instant Authority Kit</a>
-          ) : (
-            <p className="wfk-note wfk-note--dark" data-wfk-download-pending>
-              <strong>Your download link is being finalized.</strong> It appears on this page and goes to your email the moment the pack is uploaded.
-            </p>
-          )}
+          <p className="wfk-note wfk-note--dark" data-wfk-portal-note>
+            <strong>Check your email for your login to the Business Growth Academy client area.</strong> Your Hermes and Grok Bot kits are waiting for you there.
+          </p>
+          <a className="btn" href={WFK.PORTAL_LOGIN_URL} data-wfk-portal-login>Log in to Business Growth Academy</a>
           {hasBump ? (
             <>
               <p className="wfk-under">Local Pages is included in your download.</p>
