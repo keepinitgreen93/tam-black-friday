@@ -7,7 +7,7 @@ import { PaymentStyles, paymentTheme } from "../../theme";
 import { writeBuyer } from "./buyer";
 import { cfCheckout, cfConfig, loadSquareSdk, writeCfSession } from "./square";
 
-type SqCard = { attach: (sel: string) => Promise<void>; tokenize: () => Promise<{ status: string; token?: string; errors?: { message: string }[] }>; destroy: () => Promise<void> };
+type SqCard = { attach: (sel: string) => Promise<void>; tokenize: (v?: unknown) => Promise<{ status: string; token?: string; errors?: { message: string }[] }>; destroy: () => Promise<void> };
 
 export function SquareCheckout({ total, bump, onPaid }: { total: number; bump: boolean; onPaid: (r: { orderId: string; cents: number }) => void }) {
   const card = useRef<SqCard | null>(null);
@@ -20,7 +20,8 @@ export function SquareCheckout({ total, bump, onPaid }: { total: number; bump: b
     let live = true;
     (async () => {
       try {
-        const [cfg] = await Promise.all([cfConfig(), loadSquareSdk()]);
+        const cfg = await cfConfig();
+        await loadSquareSdk(cfg.mode);
         const Sq = (window as unknown as { Square: { payments: (a: string, l: string) => Promise<{ card: (o?: unknown) => Promise<SqCard> }> } }).Square;
         const payments = await Sq.payments(cfg.applicationId, cfg.locationId);
         const c = await payments.card({
@@ -55,7 +56,16 @@ export function SquareCheckout({ total, bump, onPaid }: { total: number; bump: b
     setErr("");
     setBusy(true);
     try {
-      const t = await card.current.tokenize();
+      // Buyer verification (3DS / SCA) runs inside tokenize when the card needs it; the token then carries the result.
+      const [givenName, ...rest] = f.name.trim().split(/\s+/);
+      const t = await card.current.tokenize({
+        amount: total.toFixed(2),
+        currencyCode: "USD",
+        intent: "CHARGE_AND_STORE",
+        customerInitiated: true,
+        sellerKeyedIn: false,
+        billingContact: { givenName, familyName: rest.join(" ") || undefined, email: f.email.trim(), phone: f.phone.trim() || undefined },
+      });
       if (t.status !== "OK" || !t.token) throw new Error(t.errors?.[0]?.message || "Please check your card details.");
       writeBuyer({ fullName: f.name.trim(), email: f.email.trim(), phone: f.phone.trim() });
       const r = await cfCheckout({ email: f.email.trim(), name: f.name.trim(), phone: f.phone.trim(), sourceId: t.token, bump });
@@ -87,6 +97,9 @@ export function SquareCheckout({ total, bump, onPaid }: { total: number; bump: b
           <label htmlFor="cf-card">Card</label>
           <div id="cf-card" style={{ minHeight: 90 }} />
         </div>
+        <p className="fine" data-cf-consent>
+          Your card is saved securely with Square for this order, so any offer you accept on the next pages is one click with no retyping.
+        </p>
       </div>
       {err ? (
         <p className="club-err" role="alert">

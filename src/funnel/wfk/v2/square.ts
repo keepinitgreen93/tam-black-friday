@@ -1,7 +1,10 @@
 /* ConvertFUSE for Square: browser side. Build flag VITE_CF_WORKER_URL (the ConvertFUSE-Square Worker).
-   Unset (AI Studio, live): CF_ENABLED is false and nothing here runs, the sealed Payments blocks stay in charge.
+   Unset: CF_ENABLED is false and nothing here runs, the sealed HighLevel Payments blocks stay in charge (the rollback state).
+   Production builds get it from .env.production (the production Worker); the preview build script passes the sandbox Worker.
    Set: the kit checkout takes the card ONCE (Square Web Payments SDK token -> Worker /v1/checkout), the Worker keeps the
    card on file, and every upsell is one POST with the signed session token (Worker /v1/upsell, idempotent per order and offer). */
+
+import { IS_PREVIEW } from "../../preview";
 
 export const CF_URL: string = ((import.meta.env["VITE_CF_WORKER_URL"] as string | undefined) ?? "").replace(/\/$/, "");
 export const CF_ENABLED = CF_URL !== "";
@@ -37,6 +40,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
   const j = (await res.json().catch(() => ({}))) as { error?: string; detail?: string } & Record<string, unknown>;
   if (!res.ok) {
     if (j.error === "square_error") throw new Error("Your card was declined. Please check the details or try another card.");
+    if (j.error === "in_progress") throw new Error("Your payment is already going through. Give it a moment, then refresh this page.");
     if (j.error === "forbidden") throw new Error("Your order session expired. Please start again from the kit page.");
     throw new Error("Something went wrong with the payment. You were not charged twice. Please try again.");
   }
@@ -56,21 +60,40 @@ export async function cfUpsell(offerId: OfferId): Promise<UpsellResult> {
   return post<UpsellResult>("/v1/upsell", { session: s.session, offerId });
 }
 
+export type PaidItem = { id: string; cents: number };
+/** What this order bought so far (thank-you page). Needs the signed session from the kit checkout. */
+export async function cfOrder(): Promise<{ ok: true; orderId: string; items: PaidItem[] }> {
+  const s = readCfSession();
+  if (!s) throw new Error("no session");
+  return post("/v1/order", { session: s.session });
+}
+
+export type CfMode = "sandbox" | "production";
+export type CfConfig = { applicationId: string; locationId: string; mode: CfMode };
+
+/* Which Square the build may use is decided by the build environment, never by anything in the URL:
+   a preview build (VITE_BF_PREVIEW=1) only works with a sandbox Worker, every other build only with the production Worker.
+   If the Worker behind VITE_CF_WORKER_URL does not match, the card field refuses to load, so a preview can never take a
+   real payment and the live site can never run on test cards. */
+export async function cfConfig(): Promise<CfConfig> {
+  const r = await fetch(`${CF_URL}/v1/config`);
+  const c = (await r.json()) as CfConfig;
+  const want: CfMode = IS_PREVIEW ? "sandbox" : "production";
+  if (!r.ok || c.mode !== want || !c.applicationId || !c.locationId) throw new Error("The card field could not load.");
+  return c;
+}
+
 let sdk: Promise<void> | null = null;
-export function loadSquareSdk(): Promise<void> {
+export function loadSquareSdk(mode: CfMode): Promise<void> {
   if (typeof window === "undefined") return Promise.reject(new Error("no window"));
   if ((window as unknown as { Square?: unknown }).Square) return Promise.resolve();
   sdk ??= new Promise<void>((ok, fail) => {
     const s = document.createElement("script");
-    s.src = "https://sandbox.web.squarecdn.com/v1/square.js"; // SANDBOX SDK. The live build swaps this for web.squarecdn.com.
+    s.src = mode === "production" ? "https://web.squarecdn.com/v1/square.js" : "https://sandbox.web.squarecdn.com/v1/square.js";
     s.async = true;
     s.onload = () => ok();
     s.onerror = () => fail(new Error("The card field could not load."));
     document.head.appendChild(s);
   });
   return sdk;
-}
-export async function cfConfig(): Promise<{ applicationId: string; locationId: string }> {
-  const r = await fetch(`${CF_URL}/v1/config`);
-  return r.json();
 }

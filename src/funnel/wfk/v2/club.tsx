@@ -683,10 +683,8 @@ export function ClubUpsellPage() {
 
       <footer className="v2co-foot">
         <p>Truly Authentic Marketing, Bethel, Connecticut.</p>
-        {CF_ENABLED ? (
-          <p className="v2-foot__preview">Preview build. Square SANDBOX payments only: test cards, no real charge.</p>
-        ) : IS_PREVIEW ? (
-          <p className="v2-foot__preview">Preview build. No payment is connected.</p>
+        {IS_PREVIEW ? (
+          <p className="v2-foot__preview">{CF_ENABLED ? "Preview build. Square SANDBOX payments only: test cards, no real charge." : "Preview build. No payment is connected."}</p>
         ) : null}
       </footer>
     </div>
