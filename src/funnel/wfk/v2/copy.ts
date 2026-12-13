@@ -468,7 +468,7 @@ export const COPY = {
         "after_price": "Goes to $50 at midnight ET, December 31, 2026.",
         "timer_label": "Price changes in",
         "micro_lines": [
-          "Delivered the moment you pay, inside your Business Growth Academy login.",
+          "Delivered the moment you pay, inside your client portal login.",
           "Add Local Pages for $17 at checkout: a page for each town and service you want to be found for."
         ]
       }
@@ -476,7 +476,7 @@ export const COPY = {
   },
   "after_you_pay": {
     "section_id": "after_you_pay",
-    "heading": "You pay once, and your kit is waiting in your Business Growth Academy login.",
+    "heading": "You pay once, and your kit is waiting in your client portal.",
     "body_lines": [
       "All sales are final, and I say that plainly so you know before you buy. Buy it because you are ready to build."
     ],
@@ -497,7 +497,7 @@ export const COPY = {
         },
         {
           "n": 3,
-          "title": "You log in to your Business Growth Academy.",
+          "title": "You log in to your client portal.",
           "line": "Your login lands in your email. Your kit for Hermes and your kit for Grok are inside."
         },
         {
@@ -559,7 +559,7 @@ export const COPY = {
         },
         {
           "q": "How do I get my kit?",
-          "a": "Right after you pay, you get an email with your Business Growth Academy login. Your kit is inside, ready to download."
+          "a": "Right after you pay, you get an email with your client portal login. Your kit is inside, ready to download."
         },
         {
           "q": "What happens at midnight ET on December 31, 2026?",
