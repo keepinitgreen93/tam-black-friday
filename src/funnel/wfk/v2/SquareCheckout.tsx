@@ -5,7 +5,8 @@ import { useEffect, useRef, useState } from "react";
 
 import { PaymentStyles, paymentTheme } from "../../theme";
 import { writeBuyer } from "./buyer";
-import { cfCheckout, cfConfig, checkoutId, loadSquareSdk, writeCfSession } from "./square";
+import { WFK } from "../config";
+import { CfError, cfCheckout, cfConfig, checkoutId, clearCheckoutId, loadSquareSdk, readCfSession, writeCfSession } from "./square";
 
 type SqCard = { attach: (sel: string) => Promise<void>; tokenize: (v?: unknown) => Promise<{ status: string; token?: string; errors?: { message: string }[] }>; destroy: () => Promise<void> };
 
@@ -74,6 +75,12 @@ export function SquareCheckout({ total, bump, onPaid }: { total: number; bump: b
       onPaid({ orderId: r.orderId, cents: r.cents, bump });
     } catch (x) {
       setErr((x as Error).message);
+      if (x instanceof CfError && x.code === "checkout_used") {
+        // This checkout id was already paid (a lost response, then a different email). Never ask to pay again: move on.
+        clearCheckoutId();
+        window.setTimeout(() => window.location.assign(readCfSession() ? WFK.PATHS.UPSELL : WFK.PATHS.THANK_YOU), 2500);
+        return; // keep the button disabled
+      }
       setBusy(false);
     }
   };

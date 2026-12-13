@@ -83,6 +83,7 @@ async function post<T>(path: string, body: unknown): Promise<T> {
     if (code === "in_progress") throw new CfError("Your payment is already going through. Give it a moment, then refresh this page.", code);
     if (code === "forbidden") throw new CfError("Your order session expired. Please start again from the kit page.", code);
     if (code === "price_changed") throw new CfError("The price on this page is out of date. We updated it. Please check your total and press Pay again.", code, j.cents);
+    if (code === "checkout_used") throw new CfError("This order is already paid. Taking you to your next step now.", code);
     if (code === "rate_limited") throw new CfError("Too many tries in a short time. Please wait 10 minutes, then try again.", code);
     // Unknown outcome (timeout, service error). The retry uses the same checkout id or offer key, so it cannot charge twice.
     throw new CfError("We could not confirm your payment. Please press the button again in a moment. A retry never charges you twice.", code);
