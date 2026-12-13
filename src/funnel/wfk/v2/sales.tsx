@@ -431,42 +431,43 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
           </p>
           {t(hc.price_chip_note) ? <p className="v2-hero__note">{tt(hc.price_chip_note)}</p> : null}
 
-          <div className="v2-hero__grid">
-            <figure className="v2-visual">
-              <div className="v2-visual__frame">
-                <HeroLoop />
-              </div>
-              <figcaption>{hc.visual_caption}</figcaption>
-            </figure>
-            <div className="v2-offer">
-              <p className="v2-offer__title">{oc.title}</p>
-              <p className="v2-offer__line">{oc.line}</p>
-              <p className="v2-offer__price">
-                <b>{tt(oc.price)}</b>
-                <span>{oc.price_note}</span>
-              </p>
-              {t(oc.after_price) ? <p className="v2-offer__after">{tt(oc.after_price)}</p> : null}
-              <Timer label={oc.timer_label} />
-              <Buy label={cta} price={price} className="v2-btn--block" where="hero" />
-              <ul className="v2-micro">
-                {oc.micro_lines.map((m) => (
-                  <li key={m}>{m}</li>
-                ))}
-              </ul>
-            </div>
+          <div className="v2-hero__cta">
+            <Buy label={cta} price={price} className="v2-btn--block v2-btn--shine" where="hero" />
           </div>
+          <div className="v2-offer">
+            <p className="v2-offer__title">{oc.title}</p>
+            <p className="v2-offer__line">{oc.line}</p>
+            <p className="v2-offer__price">
+              <b>{tt(oc.price)}</b>
+              <span>{oc.price_note}</span>
+            </p>
+            {t(oc.after_price) ? <p className="v2-offer__after">{tt(oc.after_price)}</p> : null}
+            <Timer label={oc.timer_label} />
+          </div>
+          <ul className="v2-micro">
+            {oc.micro_lines.map((m) => (
+              <li key={m}>{m}</li>
+            ))}
+          </ul>
           <p className="v2-credit">{hc.brand_credit}</p>
         </div>
       </header>
 
-      <div className="v2-ticker" aria-label="What you get" data-v2-anim>
+      {/* 1b. the hero animation gets its own full width band (Chris, 2026-12-12: side by side was too crowded) */}
+      <section className="v2-showcase v2-band--b" aria-labelledby="v2-showcase-cap">
+        <div className="v2-wrap">
+          <figure className="v2-visual">
+            <div className="v2-visual__frame">
+              <HeroLoop />
+            </div>
+            <figcaption id="v2-showcase-cap">{hc.visual_caption}</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <div className="v2-ticker" aria-label="What you get">
         <div className="v2-ticker__track">
           <ul className="v2-ticker__set">
-            {hc.ticker.map((x) => (
-              <li key={x}>{x}</li>
-            ))}
-          </ul>
-          <ul className="v2-ticker__set" aria-hidden="true">
             {hc.ticker.map((x) => (
               <li key={x}>{x}</li>
             ))}
