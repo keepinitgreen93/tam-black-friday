@@ -1,12 +1,12 @@
-/* ConvertFUSE for Square: browser side. Build flag VITE_CF_WORKER_URL (the ConvertFUSE-Square Worker).
-   Unset: CF_ENABLED is false and nothing here runs, the sealed HighLevel Payments blocks stay in charge (the rollback state).
-   Production builds get it from .env.production (the production Worker); the preview build script passes the sandbox Worker.
-   Set: the kit checkout takes the card ONCE (Square Web Payments SDK token -> Worker /v1/checkout), the Worker keeps the
+/* ConvertFUSE for Square: browser side. Worker URL and Square IDs come from cf-config.ts (committed, public), picked by
+   build mode: preview build = sandbox Worker, every other build = production Worker. VITE_CF_WORKER_URL=off is the kill
+   switch: CF_ENABLED is false, nothing here runs and the sealed HighLevel Payments blocks stay in charge (rollback state).
+   Enabled: the kit checkout takes the card ONCE (Square Web Payments SDK token -> Worker /v1/checkout), the Worker keeps the
    card on file, and every upsell is one POST with the signed session token (Worker /v1/upsell, idempotent per order and offer). */
 
-import { IS_PREVIEW } from "../../preview";
+import { CF_DISABLED, CF_ENV, onLiveHost, type CfMode } from "./cf-config";
 
-export const CF_URL: string = ((import.meta.env["VITE_CF_WORKER_URL"] as string | undefined) ?? "").replace(/\/$/, "");
+export const CF_URL: string = CF_DISABLED ? "" : CF_ENV.workerUrl.replace(/\/$/, "");
 export const CF_ENABLED = CF_URL !== "";
 
 const SESSION_KEY = "tam.cf.session.v1";
@@ -68,19 +68,24 @@ export async function cfOrder(): Promise<{ ok: true; orderId: string; items: Pai
   return post("/v1/order", { session: s.session });
 }
 
-export type CfMode = "sandbox" | "production";
+export type { CfMode };
 export type CfConfig = { applicationId: string; locationId: string; mode: CfMode };
 
-/* Which Square the build may use is decided by the build environment, never by anything in the URL:
-   a preview build (VITE_BF_PREVIEW=1) only works with a sandbox Worker, every other build only with the production Worker.
-   If the Worker behind VITE_CF_WORKER_URL does not match, the card field refuses to load, so a preview can never take a
-   real payment and the live site can never run on test cards. */
+/* Which Square the build may use is decided by the build mode (cf-config.ts), never by anything in the URL.
+   The Worker's /v1/config must report exactly the committed mode, application ID and location ID, and a live host
+   only ever accepts production. Any mismatch: the card field refuses to load, so a preview can never take a real
+   payment and the live site can never run on test cards. */
 export async function cfConfig(): Promise<CfConfig> {
   const r = await fetch(`${CF_URL}/v1/config`);
   const c = (await r.json()) as CfConfig;
-  const want: CfMode = IS_PREVIEW ? "sandbox" : "production";
-  if (!r.ok || c.mode !== want || !c.applicationId || !c.locationId) throw new Error("The card field could not load.");
-  return c;
+  const ok =
+    r.ok &&
+    c.mode === CF_ENV.mode &&
+    c.applicationId === CF_ENV.applicationId &&
+    c.locationId === CF_ENV.locationId &&
+    (!onLiveHost() || c.mode === "production");
+  if (!ok) throw new Error("The card field could not load.");
+  return { applicationId: CF_ENV.applicationId, locationId: CF_ENV.locationId, mode: CF_ENV.mode };
 }
 
 let sdk: Promise<void> | null = null;
