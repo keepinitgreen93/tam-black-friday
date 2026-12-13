@@ -1,7 +1,7 @@
 /* Approved sales page copy for the Instant Authority Website and Funnel Kit (Ryan Collins style rebuild).
-   GENERATED VERBATIM from TAM Deliverables/tam/higher-funnel-ryan-collins-swipe/05-funnel-copy/sales-page-copy.json
-   (19 sections, page order). Do not hand edit wording here: change the approved JSON and regenerate.
-   Internal notes from sales-page-copy.html are deliberately NOT included. */
+   GENERATED from TAM Deliverables/tam/higher-funnel-ryan-collins-swipe/10-copy-refresh/copy-refresh-draft.json
+   with Chris's 2026-12-12 edits (hero, CTA, verified proof, Setup Workshop status). 19 sections, page order.
+   Internal draft notes are deliberately NOT included. */
 /* eslint-disable */
 export const COPY = {
   "sticky_bar": {
@@ -11,7 +11,7 @@ export const COPY = {
       "Instant Authority Website and Funnel Kit",
       "by Chris Iglesia, Truly Authentic Marketing"
     ],
-    "cta_label": "Get My Website and Funnels for $27",
+    "cta_label": "Get My Website and Attract More Buyers for $27",
     "components": {
       "timer": {
         "label": "Price changes in",
@@ -28,35 +28,35 @@ export const COPY = {
   },
   "hero": {
     "section_id": "hero",
-    "heading": "Get your website and funnels built for $27 without drag and drop builders, developer bills, or page builder subscriptions.",
+    "heading": "Get a website that finds you clients. Google and AI assistants recommend you, and your funnels bring real buyers instead of price shoppers.",
     "body_lines": [
-      "A website that gets you found and three funnels that sell for you, set up within a day."
+      "Answer a few questions while you dry off by the pool, approve what you like, and your own AI agent builds the site that gets you recommended, without developer bills or page builder subscriptions."
     ],
-    "cta_label": "Get My Website and Funnels for $27",
-    "eyebrow": "FOR SERVICE BUSINESSES THAT ARE GREAT AT THE WORK AND TOO HARD TO FIND",
+    "cta_label": "Get My Website and Attract More Buyers for $27",
+    "eyebrow": "FOR LOCAL SERVICE BUSINESSES THAT ARE GREAT AT THE WORK AND HARD TO FIND",
     "heading_stack": [
       {
-        "text": "Get your",
+        "text": "Get a website that finds you",
         "scale": "small"
       },
       {
-        "text": "WEBSITE",
+        "text": "CLIENTS.",
         "scale": "giant"
       },
       {
-        "text": "AND FUNNELS",
+        "text": "Google and AI assistants",
         "scale": "large"
       },
       {
-        "text": "BUILT",
+        "text": "recommend you,",
         "scale": "large"
       },
       {
-        "text": "for $27",
+        "text": "and your funnels bring real buyers",
         "scale": "medium"
       },
       {
-        "text": "without drag and drop builders, developer bills, or page builder subscriptions.",
+        "text": "instead of price shoppers.",
         "scale": "small"
       }
     ],
@@ -66,7 +66,7 @@ export const COPY = {
       "visual_caption": "Your agent builds it while you answer a few questions.",
       "offer_card": {
         "title": "Instant Authority Website and Funnel Kit",
-        "line": "A website, a workshop funnel, a quiz funnel and a product funnel.",
+        "line": "A website built to be easy to find and recommend, plus a workshop funnel, a quiz funnel and a product funnel.",
         "price": "$27",
         "price_note": "one time",
         "after_price": "Goes to $50 at midnight ET, December 31, 2026.",
@@ -79,6 +79,7 @@ export const COPY = {
       "brand_credit": "Made by Chris Iglesia, Truly Authentic Marketing",
       "ticker": [
         "A WEBSITE YOU OWN",
+        "BUILT FOR GOOGLE AND AI ASSISTANTS",
         "THREE FUNNELS",
         "CRM CONNECTED",
         "SET UP WITHIN A DAY",
@@ -100,14 +101,13 @@ export const COPY = {
   },
   "problem": {
     "section_id": "problem",
-    "heading": "You are great at what you do, and still the best kept secret in town.",
+    "heading": "You are great at what you do, and people still call someone else.",
     "body_lines": [
-      "Someone near you needs exactly what you do. They pick up their phone and ask Google, or ask ChatGPT, who to call.",
-      "If your name does not come up, they call someone else... the business that was easier to find and easier to say yes to.",
-      "And if your name does come up, they land on a site that looks years old, or a form that goes nowhere. They leave, and you never know they were there.",
-      "Then there is the selling side. A workshop needs a registration page, a quiz needs results, a product needs a checkout.",
-      "Five tools, three logins, and nothing connected.",
-      "So you put it off, like everyone does... and the people who were ready to buy go to the business that made it easy."
+      "Someone near you needs what you do. They ask Google or an AI assistant who to call.",
+      "If your site is thin or confusing, there is little to recommend. They call the business that was easier to find and easier to understand.",
+      "If they do land on you, they see a site that looks years old or a form that goes nowhere. They compare prices, and you never know they were there.",
+      "The selling side is just as messy. A workshop needs a registration page, a quiz needs results, a product needs a checkout. Five tools, three logins, and nothing connected.",
+      "So you put it off... and the people who were ready to buy go to the business that made it easy."
     ],
     "cta_label": "",
     "label": "the problem.",
@@ -135,9 +135,10 @@ export const COPY = {
     "heading": "Your website and funnels can get built while you talk to your AI agent.",
     "body_lines": [
       "Pages, forms, funnels, even a banner change from your phone... an AI agent can do all of it today.",
-      "The catch is it only builds as well as the instructions you give it. Ask it to \"make me a website\" and you get the page every free generator hands out: a headline, a stock photo and a contact form that goes nowhere.",
-      "So I wrote down how I build sites and funnels for clients. What to ask, what to build first, how it should look, and how to keep every lead.",
-      "I tested those skills on my own business and on client sites, then packed them into this kit. You install them in your agent, and it follows my playbook."
+      "Picture yourself on vacation. Between beach days you answer a few questions and approve a preview on your phone, and your agent keeps building the site that gets you recommended and the funnels that bring real buyers instead of price shoppers.",
+      "It only builds as well as its instructions. Ask for \"a website\" and you get the page every free generator hands out: a headline, a stock photo and a contact form that goes nowhere.",
+      "So I wrote down how I build sites and funnels for clients. What to ask, what to build first, how it should look, how to keep every lead, and how to make the site clear to Google and AI assistants.",
+      "I tested these skills on my own business and on client sites. You install them in your agent, and it follows my playbook."
     ],
     "cta_label": "",
     "label": "the surprise."
@@ -147,7 +148,6 @@ export const COPY = {
     "heading": "You are renting a website you could own.",
     "body_lines": [
       "Page builders all work the same way. A monthly fee, then add ons for forms and funnels, then another fee for whatever comes next.",
-      "Cash rules everything around me, as Wu Tang said... and a monthly builder bill is that song on repeat.",
       "WordPress, Wix and Squarespace are good tools. They just ask more of you every month."
     ],
     "cta_label": "",
@@ -196,18 +196,18 @@ export const COPY = {
         {
           "n": 3,
           "title": "Talk to it.",
-          "line": "Your site takes shape while it works. Then tell it what to change from your phone."
+          "line": "Your site and funnels take shape while it works. Then tell it what to change from your phone."
         }
       ]
     }
   },
   "cta_band_1": {
     "section_id": "cta_band_1",
-    "heading": "Paste. Answer. Talk.",
+    "heading": "Make your business easy to find, recommend and choose.",
     "body_lines": [
       "Price goes to $50 at midnight ET, December 31, 2026."
     ],
-    "cta_label": "Get My Website and Funnels for $27",
+    "cta_label": "Get My Website and Attract More Buyers for $27",
     "components": {
       "timer": {
         "label": "Price changes in"
@@ -223,12 +223,12 @@ export const COPY = {
     "components": {
       "tiles": [
         {
-          "title": "Need a website?",
-          "line": "Pages written for your business and designed so people want to call."
+          "title": "Need to be found?",
+          "line": "Service pages, FAQ answers and structured data that help Google and AI assistants understand what you do and where."
         },
         {
           "title": "Hosting a workshop?",
-          "line": "Registration, thank you, reminders and a replay page."
+          "line": "Registration, thank you, reminders and a replay page, so people hear your expertise before they ask your price."
         },
         {
           "title": "Want to sort your buyers?",
@@ -278,10 +278,13 @@ export const COPY = {
   },
   "proof": {
     "section_id": "proof",
-    "heading": "A Connecticut roofing company told us this setup brought in two jobs.",
+    "heading": "The sites we build are getting found on Google and recommended by ChatGPT.",
     "body_lines": [
-      "We built their website on EmDash and host it on Cloudflare. They told us it brought in two jobs, and that ChatGPT found and recommended their business.",
-      "I used to build client sites on WordPress, and it works. Today I build on EmDash, a clean, modern site engine with fewer moving parts that your AI agent can edit directly.",
+      "A wellness product brand we built for is now getting found on Google local search.",
+      "A roofing company we built for is getting recommended by ChatGPT, and that recommendation brought them a client.",
+      "And a naturopath's quiz funnel took cost per lead from about $60 to $70 down to $13, with booked appointments landing around $30 to $60.",
+      "Those are their numbers. Results vary by business, market and budget.",
+      "I used to build client sites on WordPress, and it works. Today I build on EmDash, a site engine with fewer moving parts that your AI agent can edit directly.",
       "The kit puts that same setup in your agent's hands."
     ],
     "cta_label": "",
@@ -289,22 +292,22 @@ export const COPY = {
     "components": {
       "stat_tiles": [
         {
-          "value": "2",
-          "label": "jobs from the website, as the client told us"
+          "value": "Google",
+          "label": "local search is finding a wellness product brand we built for"
         },
         {
           "value": "ChatGPT",
-          "label": "found and recommended their business, as they told us"
+          "label": "recommended a roofing company we built for, and it brought them a client"
         },
         {
-          "value": "About $5",
-          "label": "a month to host a site like this on Cloudflare"
+          "value": "$13",
+          "label": "cost per lead on a naturopath's quiz funnel, down from about $60 to $70"
         }
       ],
       "frame_captions": [
         {
           "tag": "THE SITE",
-          "line": "A Connecticut roofing company site, built on EmDash."
+          "line": "A roofing company site we built, on EmDash."
         },
         {
           "tag": "ON A PHONE",
@@ -315,11 +318,11 @@ export const COPY = {
   },
   "cta_band_2": {
     "section_id": "cta_band_2",
-    "heading": "Your business is next.",
+    "heading": "Make it easy for them to choose you.",
     "body_lines": [
       "Price goes to $50 at midnight ET, December 31, 2026."
     ],
-    "cta_label": "Get My Website and Funnels for $27",
+    "cta_label": "Get My Website and Attract More Buyers for $27",
     "components": {
       "timer": {
         "label": "Price changes in"
@@ -330,11 +333,11 @@ export const COPY = {
     "section_id": "who_made_this",
     "heading": "Hi, I'm Chris.",
     "body_lines": [
-      "I'm Chris Iglesia, and my wife Toni and I run Truly Authentic Marketing, an AI growth agency for service businesses.",
-      "We started it in 2020 after we both got laid off, and it replaced our paychecks and grew to six figures.",
-      "Before that I spent about seven years in hip hop production. It taught me the best beat in the world does nothing if nobody hears it, and the best service in town does nothing if nobody finds it.",
+      "I'm Chris Iglesia. My wife Toni and I run Truly Authentic Marketing, an AI growth agency for service businesses.",
+      "We started it in 2020 after we both got laid off. It replaced our paychecks and grew to six figures.",
+      "Before that I spent about seven years in hip hop production. It taught me the best beat does nothing if nobody hears it, and the best service in town does nothing if nobody finds it.",
       "Since then I have built websites and funnels for service businesses, from wellness practices to roofing companies.",
-      "This kit is how I build them, written down so your AI agent can do it too. It asks what I would ask, and you give it notes the way you would give them to me."
+      "This kit is how I build them, written down so your AI agent can do it too."
     ],
     "cta_label": "",
     "label": "who made this.",
@@ -368,11 +371,11 @@ export const COPY = {
     "section_id": "why_this_price",
     "heading": "$27. Once.",
     "body_lines": [
-      "For real though, I want a real website and funnels in as many hands as possible.",
-      "Specialists can charge thousands to build a site and funnels, then bill you every month to keep it running. This is one payment, and hosting is about $5 a month when you launch.",
+      "I want a real website and funnels in as many hands as possible.",
+      "Specialists can charge thousands to build a site and funnels, then bill you every month to keep them running. This is one payment of $27, and hosting is about $5 a month when you launch.",
       "The price goes from $27 to $50 at midnight ET, December 31, 2026."
     ],
-    "cta_label": "Get My Website and Funnels for $27",
+    "cta_label": "Get My Website and Attract More Buyers for $27",
     "label": "why this price."
   },
   "who_its_for": {
@@ -384,8 +387,9 @@ export const COPY = {
     "components": {
       "for_you_label": "This is for you if",
       "for_you": [
-        "You run a service business and you are great at the work but hard to find",
+        "You run a service business, you are great at the work, and you are hard to find",
         "Your website looks older than your business",
+        "You want buyers who value your work, not just your price",
         "You have a workshop, a quiz idea or a product and no clean way to sell it",
         "You want to own your site instead of renting it"
       ],
@@ -401,15 +405,15 @@ export const COPY = {
     "section_id": "everything_you_get",
     "heading": "Everything you get for $27.",
     "body_lines": [],
-    "cta_label": "Get My Website and Funnels for $27",
+    "cta_label": "Get My Website and Attract More Buyers for $27",
     "label": "everything you get.",
     "components": {
       "stack": [
         {
           "n": 1,
-          "name": "On Demand Setup Workshop",
+          "name": "Setup Workshop",
           "headline": "Afraid you will get stuck? Watch me do it first.",
-          "line": "I set it up start to finish on video, so you see it done before you do it."
+          "line": "I set it up start to finish on video so you see it done before you do it. The video is coming soon and is included in your kit as it is released."
         },
         {
           "n": 2,
@@ -420,20 +424,20 @@ export const COPY = {
         {
           "n": 3,
           "name": "Website Builder",
-          "headline": "Does your site make you look smaller than you are?",
-          "line": "Pages written for you, so people see a business they want to call."
+          "headline": "Hard to find and easy to scroll past?",
+          "line": "Pages written for your business, with clear service pages, answers to the questions people ask, and the structure Google and AI assistants read."
         },
         {
           "n": 4,
           "name": "Workshop Funnel",
-          "headline": "Hosting a workshop to a half empty room?",
-          "line": "A registration page, a thank you page, reminders and a replay page."
+          "headline": "Want buyers who already trust you?",
+          "line": "A registration page, a thank you page, reminders and a replay page, so people hear your expertise before they ask your price."
         },
         {
           "n": 5,
           "name": "Quiz Funnel",
-          "headline": "Visitors leaving without a word?",
-          "line": "A short quiz sends each person to the result and next step that fits."
+          "headline": "Getting more price shoppers than buyers?",
+          "line": "A short quiz asks what each person needs, then sends them to the result and next step that fits."
         },
         {
           "n": 6,
@@ -451,7 +455,7 @@ export const COPY = {
       "recap_card": {
         "title": "Instant Authority Website and Funnel Kit",
         "items": [
-          "On Demand Setup Workshop",
+          "Setup Workshop (video coming soon)",
           "EmDash + Cloudflare Setup",
           "Website Builder",
           "Workshop Funnel",
@@ -464,19 +468,19 @@ export const COPY = {
         "after_price": "Goes to $50 at midnight ET, December 31, 2026.",
         "timer_label": "Price changes in",
         "micro_lines": [
-          "Delivered the moment you pay. One payment.",
-          "Add Local Pages for $17 at checkout for a page per town and service."
+          "Delivered the moment you pay, inside your Business Growth Academy login.",
+          "Add Local Pages for $17 at checkout: a page for each town and service you want to be found for."
         ]
       }
     }
   },
   "after_you_pay": {
     "section_id": "after_you_pay",
-    "heading": "You pay once, and your kit is in your hands the moment you do.",
+    "heading": "You pay once, and your kit is waiting in your Business Growth Academy login.",
     "body_lines": [
       "All sales are final, and I say that plainly so you know before you buy. Buy it because you are ready to build."
     ],
-    "cta_label": "Get My Website and Funnels for $27",
+    "cta_label": "Get My Website and Attract More Buyers for $27",
     "label": "after you pay.",
     "components": {
       "badge": "INSTANT",
@@ -488,13 +492,13 @@ export const COPY = {
         },
         {
           "n": 2,
-          "title": "You see one optional offer.",
+          "title": "You may see a few optional offers.",
           "line": "Say no thanks and your kit is still yours."
         },
         {
           "n": 3,
-          "title": "You download your kit.",
-          "line": "Your receipt lands in your email."
+          "title": "You log in to your Business Growth Academy.",
+          "line": "Your login lands in your email. Your kit for Hermes and your kit for Grok are inside."
         },
         {
           "n": 4,
@@ -523,7 +527,11 @@ export const COPY = {
         },
         {
           "q": "What do I need?",
-          "a": "A Cloudflare account to host your site, a GitHub account to store your code (free works), your own domain and an AI agent plan. The kit is written for Hermes running on your own Claude subscription."
+          "a": "A Cloudflare account to host your site, a GitHub account to store your code (free works), your own domain and an AI agent plan. Your kit has a version for Hermes and a version for Grok."
+        },
+        {
+          "q": "Will this get me recommended by Google and AI assistants?",
+          "a": "I will not promise a ranking, and nobody honestly can. What the kit does is build your site to be easy for Google and AI assistants to read, understand and recommend: clear service pages, real answers to the questions people ask, a sitemap and structured data."
         },
         {
           "q": "What does it cost after the $27?",
@@ -539,19 +547,19 @@ export const COPY = {
         },
         {
           "q": "Can't I just ask my AI agent to build me a website?",
-          "a": "You can, and the result is usually a generic page. The kit gives your agent the playbook I use for clients."
+          "a": "You can, and the result is usually a generic page. The kit gives your agent the playbook I use for clients, including how to make the site clear to Google and AI assistants."
         },
         {
           "q": "What if I get stuck?",
-          "a": "Ask your agent. It answers in plain words, and the On Demand Setup Workshop shows each step on video."
+          "a": "Ask your agent. It answers in plain words. The Setup Workshop video is coming soon and will show each step as it is released."
         },
         {
           "q": "Does it work with my CRM?",
           "a": "Yes, with any CRM that accepts a form post or a webhook. HighLevel and Product Champ are smoothest."
         },
         {
-          "q": "Do I get Product Champ?",
-          "a": "Product Champ access is included with your kit. The kit works without it."
+          "q": "How do I get my kit?",
+          "a": "Right after you pay, you get an email with your Business Growth Academy login. Your kit is inside, ready to download."
         },
         {
           "q": "What happens at midnight ET on December 31, 2026?",
@@ -568,10 +576,10 @@ export const COPY = {
     "section_id": "last_word",
     "heading": "Stop being the best kept secret in town.",
     "body_lines": [
-      "For real though, you could start tonight and watch your website take shape on your phone... let's go.",
+      "You could start tonight and watch your website take shape on your phone... let's go.",
       "It costs $27 until midnight ET, December 31, 2026, and $50 after that."
     ],
-    "cta_label": "Get My Website and Funnels for $27",
+    "cta_label": "Get My Website and Attract More Buyers for $27",
     "label": "last word.",
     "components": {
       "timer": {
@@ -580,8 +588,8 @@ export const COPY = {
       "micro_line": "Instant delivery. One payment. No page builder subscription. All sales final.",
       "ps_heading": "P.S. If you scrolled straight down here",
       "ps_lines": [
-        "A professional website and three funnels, set up by your AI agent within a day.",
-        "Yours for $27 once, with no developer bills and no page builder subscription.",
+        "A website built to be easy for Google and AI assistants to recommend, plus three funnels built for real buyers.",
+        "Set up by your own AI agent within a day, for $27 once, with no developer bills and no page builder subscription.",
         "The price goes to $50 at midnight ET, December 31, 2026."
       ]
     }
@@ -591,7 +599,7 @@ export const COPY = {
     "heading": "Truly Authentic Marketing, Bethel, Connecticut.",
     "body_lines": [
       "Truly Authentic Marketing is an AI growth agency for service businesses.",
-      "Claude, ChatGPT, Hermes, Cloudflare, GitHub, Google AI Studio and HighLevel are trademarks of their owners. This kit is made by Truly Authentic Marketing and is not affiliated with or endorsed by them."
+      "Claude, ChatGPT, Hermes, Grok, Google, Cloudflare, GitHub, Google AI Studio and HighLevel are trademarks of their owners. This kit is made by Truly Authentic Marketing and is not affiliated with or endorsed by them."
     ],
     "cta_label": "",
     "components": {
