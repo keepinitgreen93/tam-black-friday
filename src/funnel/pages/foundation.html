@@ -1,178 +1,211 @@
-<a class="skip" href="#main">Skip to content</a>
+<div class="v2 fd">
+<a class="v2-skip" href="#main">Skip to content</a>
 
-<p class="topbar">Your order is confirmed. One last thing, by application only.</p>
+<p class="fd-top">Your order is confirmed. One last thing, by application only.</p>
 
 <main id="main">
 
-<header class="hero hero--step">
-  <div class="wrap">
-    <div class="site-head"><img src="/static/img/tam-logo-white.png" alt="Truly Authentic Marketing" width="430" height="220"></div>
-    <ol class="progress" aria-label="Where you are">
+<header class="fd-hero">
+  <div class="v2-wrap fd-read">
+    <img class="fd-logo" src="/static/img/tam-logo-white.png" alt="Truly Authentic Marketing" width="430" height="220">
+    <ol class="fd-progress" aria-label="Where you are">
       <li class="done">Order confirmed</li>
       <li aria-current="step">By application</li>
       <li>Your access details</li>
     </ol>
-    <h1 class="display">
-      <span class="a">The AI Growth Foundation</span>
-      <span class="b">We clone your framework and SOPs into a working system</span>
-    </h1>
-    <p class="hero__sub">The AI Growth Foundation is TAM's done for you implementation. Apply below and book a call to see if it's a fit.</p>
-    <p class="hero__price">It starts at <em>$5,000</em>.</p>
-    <div class="cta-row">
-      <a class="btn" href="#apply">Apply and Book My Call</a>
-      <a class="no-link" href="/thank-you">No thanks, take me to my order details.</a>
+    <p class="v2-label">THE AI GROWTH FOUNDATION</p>
+    <h1 class="fd-h1">90 days working together on your website, your funnels and a <span class="v2-accent">real plan for your revenue.</span></h1>
+    <p class="fd-sub">For 90 days, my team and I work with you. We revamp your website and build your funnels for you. We sit down, get clear on the revenue you want to hit, make sure the number is realistic, and build the roadmap to get there.</p>
+
+    <!-- FOUNDATION VSL SLOT (Chris films it 2026-12-14). Stays hidden until a video URL is set:
+         FOUNDATION_VSL_URL in src/funnel/config.ts (a YouTube link or a direct .mp4 URL). src/funnel/foundation.ts fills it. -->
+    <div class="fd-vsl" id="fd-vsl" data-fd-vsl hidden></div>
+
+    <p class="fd-price"><span class="v2co-chip fd-chip">$5,000</span><span>90 days. By application.</span></p>
+    <div class="fd-cta">
+      <a class="v2-btn" href="#apply">Apply and Book My Call</a>
+      <a class="fd-no" href="/thank-you">No thanks, take me to my order details.</a>
     </div>
-    <figure class="frame">
-      <img src="/static/img/chris-maps-company-brain-800.webp" srcset="/static/img/chris-maps-company-brain-800.webp 800w, /static/img/chris-maps-company-brain-1400.webp 1400w" sizes="(min-width: 960px) 900px, 94vw" alt="Chris Iglesia at a glass wall arranging cards into a connected map of a business" width="1400" height="933" fetchpriority="high">
-      <figcaption class="frame__cap">We map how you already work, then we build it.</figcaption>
-    </figure>
   </div>
 </header>
 
-<!-- 1 -->
-<section class="band band--light">
-  <div class="wrap read">
-    <div class="card">
-      <h2 class="display head"><span class="a">Who this</span><span class="b">is for</span></h2>
-      <p>You already know how you do what you do. You have a framework, a process, a set of steps that gets results, and it all lives in your head or in scattered documents. You'd rather have it running as a system than keep doing every step yourself.</p>
-    </div>
+<!-- Client video: Briana and Ryan, Truly Medicinals (same cover and click to load embed as the kit page) -->
+<section class="v2-band v2-band--b fd-band" aria-labelledby="fd-tm-h">
+  <div class="v2-wrap">
+    <h2 class="fd-h2 v2-center" id="fd-tm-h">Hear it from a client</h2>
+    <figure class="v2-tm fd-tm" aria-label="Client video from Briana and Ryan, Truly Medicinals">
+      <div class="v2-yt" data-yt="GIH9xVqlXYk" data-yt-title="Truly Medicinals Client Testimonial">
+        <button type="button" class="v2-yt__btn" aria-label="Play the Truly Medicinals client video">
+          <img src="/static/wfk/v2/tm-briana-ryan-1280.webp" srcset="/static/wfk/v2/tm-briana-ryan-640.webp 640w, /static/wfk/v2/tm-briana-ryan-1280.webp 1280w" sizes="(min-width: 900px) 620px, 92vw" alt="" width="1280" height="720" loading="lazy" decoding="async">
+          <span class="v2-yt__play" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></span>
+          <span class="v2-yt__cta" aria-hidden="true">Watch their story</span>
+        </button>
+      </div>
+      <div class="v2-tm__body">
+        <p class="v2-tm__tag">CLIENT VIDEO</p>
+        <blockquote class="v2-tm__quote">
+          <p>&ldquo;It's taken so much of the work and mental load out of that side of the business, so that we have more energy... to focus on helping our patients.&rdquo;</p>
+        </blockquote>
+        <figcaption class="v2-tm__who">
+          <img src="/static/wfk/v2/tm-briana.webp" alt="" width="580" height="460" loading="lazy" decoding="async">
+          <span><b>Briana and Ryan, Truly Medicinals</b>Quote from Briana</span>
+        </figcaption>
+      </div>
+    </figure>
   </div>
 </section>
 
-<!-- 2 + 3 -->
-<section class="band band--brand">
-  <div class="wrap read">
-    <h2 class="display head center"><span class="a">What</span><span class="b">we build</span></h2>
-    <p class="lede power center">We take your framework and your standard operating procedures and turn them into a working system built around your business: your Company Brain, an AI employee or business assistant, and one defined first system that runs the way you do.</p>
-    <div class="card mt-30">
-      <h3 class="h-ui">The price, said plainly</h3>
-      <p class="mt-10">It starts at $5,000. We tell you now so nobody wastes a call. Final scope and price are set on the call after we understand your business.</p>
-    </div>
-  </div>
-</section>
-
-<!-- 4 -->
-<section class="band band--light">
-  <div class="wrap read">
-    <h2 class="display head center"><span class="a">How</span><span class="b">it works</span></h2>
-    <ol class="howsteps">
-      <li>Apply with a few short questions.</li>
-      <li>Book a call with the team.</li>
-      <li>On the call we map your framework and your SOPs and say whether the Foundation is a fit.</li>
-      <li>If it is, we scope the build. If it isn't, we'll say so and point you to the right next step.</li>
+<!-- What the 90 days include (Chris's scope, 2026-12-13) -->
+<section class="v2-band v2-band--a fd-band" aria-labelledby="fd-get-h">
+  <div class="v2-wrap fd-read">
+    <h2 class="fd-h2 v2-center" id="fd-get-h">What we do together in 90 days</h2>
+    <ol class="fd-list">
+      <li><b>Your website, done for you.</b> A complete revamp of your website. My team does the work.</li>
+      <li><b>Your funnels, built for you.</b> We build your funnels so you're not figuring them out alone.</li>
+      <li><b>A roadmap to your revenue.</b> We get on a call, talk through the revenue you want to hit, make it realistic, and build the roadmap to get there.</li>
+      <li><b>Maybe an app.</b> If an app makes sense for your business, we can build one together.</li>
+      <li><b>All my tools and resources.</b> For the full 90 days you get access to everything I use.</li>
     </ol>
   </div>
 </section>
 
-<!-- 5 + 6 -->
-<section class="band band--d3">
-  <div class="wrap">
-    <div class="fit mt-0">
-      <div class="card">
-        <h3 class="h-ui">This is for you if</h3>
-        <ul class="ticks">
-          <li>You run a business with a framework or process that already works.</li>
-          <li>You want a done for you build and you'll show up for the planning.</li>
-          <li>You're ready to invest $5,000 or more in a working system.</li>
+<!-- Price -->
+<section class="v2-band v2-band--b fd-band" aria-labelledby="fd-price-h">
+  <div class="v2-wrap fd-read">
+    <div class="v2-card fd-card fd-pricecard">
+      <h2 class="fd-h2" id="fd-price-h">The price, said plainly</h2>
+      <p class="fd-big">$5,000</p>
+      <p>That's for the full 90 days. It's by application, so we both know it's a fit before we start. If it isn't, I'll tell you on the call.</p>
+      <a class="v2-btn" href="#apply">Apply and Book My Call</a>
+    </div>
+  </div>
+</section>
+
+<!-- How it works -->
+<section class="v2-band v2-band--a fd-band" aria-labelledby="fd-how-h">
+  <div class="v2-wrap fd-read">
+    <h2 class="fd-h2 v2-center" id="fd-how-h">How it works</h2>
+    <ol class="fd-steps">
+      <li><span class="fd-steps__n">1</span><span>Apply with a few short questions.</span></li>
+      <li><span class="fd-steps__n">2</span><span>Book a call with my team.</span></li>
+      <li><span class="fd-steps__n">3</span><span>On the call we look at your business and tell you honestly whether the Foundation is a fit.</span></li>
+      <li><span class="fd-steps__n">4</span><span>If it is, our 90 days start. If it isn't, we'll point you to the right next step.</span></li>
+    </ol>
+  </div>
+</section>
+
+<!-- Fit -->
+<section class="v2-band v2-band--b fd-band" aria-label="Who this is for">
+  <div class="v2-wrap">
+    <div class="v2-fit">
+      <div class="v2-fit__col is-yes">
+        <h3>This is for you if</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>You want your website and funnels done for you.</span></li>
+          <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>You want a clear, realistic plan for the revenue you're after.</span></li>
+          <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>You'll show up and work with us for the 90 days.</span></li>
         </ul>
       </div>
-      <div class="card">
-        <h3 class="h-ui">This probably isn't for you if</h3>
-        <ul class="ticks ticks--x">
-          <li>You only want your Digital CGO and Product Champ set up. The 2027 Growth Accelerator installs your Digital CGO and Product Champ for you, and the Foundation builds your website, funnels and full system after we meet.</li>
-          <li>You're not ready to invest $5,000 or more right now.</li>
-          <li>You're looking for a guaranteed result. We don't promise results.</li>
+      <div class="v2-fit__col">
+        <h3>This probably isn't for you if</h3>
+        <ul>
+          <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>You only want your Digital CGO and Product Champ set up. That's what the 2027 Growth Accelerator is for.</span></li>
+          <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>You're not ready to invest $5,000 right now.</span></li>
+          <li><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span>You want a guaranteed result. I don't promise results.</span></li>
         </ul>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 7. Application -->
-<section class="band band--light" id="apply">
-  <div class="wrap read">
-    <h2 class="display head center"><span class="a">Apply and</span><span class="b">book my call</span></h2>
-    <div class="card" id="apply-card">
-      <form id="apply-form" novalidate>
-        <div class="grid2">
-          <div class="field"><label for="af-first">First name</label><input id="af-first" type="text" autocomplete="given-name"></div>
-          <div class="field"><label for="af-last">Last name</label><input id="af-last" type="text" autocomplete="family-name"></div>
+<!-- Application (fields and custom field IDs: src/funnel/foundation.ts) -->
+<section class="v2-band v2-band--a fd-band" id="apply" aria-labelledby="fd-apply-h">
+  <div class="v2-wrap fd-read">
+    <h2 class="fd-h2 v2-center" id="fd-apply-h">Apply and book your call</h2>
+    <div class="v2-card fd-card" id="apply-card">
+      <form id="apply-form" class="fd-form" novalidate>
+        <div class="fd-grid2">
+          <div class="fd-field"><label for="af-first">First name</label><input id="af-first" type="text" autocomplete="given-name"></div>
+          <div class="fd-field"><label for="af-last">Last name</label><input id="af-last" type="text" autocomplete="family-name"></div>
         </div>
-        <div class="field"><label for="af-email">Email</label><input id="af-email" type="email" autocomplete="email"></div>
-        <div class="field"><label for="af-phone">Mobile phone</label><input id="af-phone" type="tel" autocomplete="tel"></div>
-        <div class="field"><label for="af-q1">What does your business do, and who do you serve?</label><textarea id="af-q1" autocomplete="off"></textarea></div>
-        <div class="field"><label for="af-q2">What's the framework or process you want turned into a system?</label><textarea id="af-q2" autocomplete="off"></textarea></div>
-        <div class="field"><label for="af-q3">What takes the most time in your week right now?</label><textarea id="af-q3" autocomplete="off"></textarea></div>
-        <div class="field"><label for="af-q4">Where do your documents and SOPs live today?</label><textarea id="af-q4" autocomplete="off"></textarea></div>
-        <div class="field"><label for="af-q5">When would you like to start?</label><input id="af-q5" type="text" autocomplete="off"></div>
-        <p class="notice" data-apply-note role="status" hidden></p>
-        <p class="fine">Applications can be declined if it isn't a good fit.</p>
-        <div class="cta-row">
-          <button type="submit" class="btn">Apply and Book My Call</button>
-          <a class="no-link" href="/thank-you">No thanks, take me to my order details.</a>
+        <div class="fd-field"><label for="af-email">Email</label><input id="af-email" type="email" autocomplete="email"></div>
+        <div class="fd-field"><label for="af-phone">Mobile phone</label><input id="af-phone" type="tel" autocomplete="tel"></div>
+        <div class="fd-field"><label for="af-q1">What does your business do, and who do you serve?</label><textarea id="af-q1" autocomplete="off"></textarea></div>
+        <div class="fd-field"><label for="af-q2">What's the framework or process you want turned into a system?</label><textarea id="af-q2" autocomplete="off"></textarea></div>
+        <div class="fd-field"><label for="af-q3">What takes the most time in your week right now?</label><textarea id="af-q3" autocomplete="off"></textarea></div>
+        <div class="fd-field"><label for="af-q4">Where do your documents and SOPs live today?</label><textarea id="af-q4" autocomplete="off"></textarea></div>
+        <div class="fd-field"><label for="af-q5">When would you like to start?</label><input id="af-q5" type="text" autocomplete="off"></div>
+        <p class="fd-notice" data-apply-note role="status" hidden></p>
+        <p class="fd-fine">Applications can be declined if it isn't a good fit.</p>
+        <div class="fd-cta">
+          <button type="submit" class="v2-btn v2-btn--block">Apply and Book My Call</button>
+          <a class="fd-no" href="/thank-you">No thanks, take me to my order details.</a>
         </div>
       </form>
     </div>
   </div>
 </section>
 
-<!-- 7b. Booking calendar (revealed after application) -->
-<section class="band band--light" id="apply-calendar" hidden>
-  <div class="wrap read">
-    <h2 class="display head center"><span class="a">Book your</span><span class="b">30-minute call</span></h2>
-    <div class="card">
-      <div class="booker" id="booker">
-        <p class="booker__label" id="lbl-day">Pick a day</p>
-        <div class="chips" data-days role="group" aria-labelledby="lbl-day"></div>
-        <p class="booker__label" id="lbl-time">Pick a time</p>
-        <div class="chips" data-times role="group" aria-labelledby="lbl-time"></div>
-        <button type="button" class="btn" data-confirm>Book My Call</button>
-        <p class="notice" data-notice role="status" hidden></p>
+<!-- Booking calendar (revealed after the application) -->
+<section class="v2-band v2-band--a fd-band" id="apply-calendar" aria-labelledby="fd-book-h" hidden>
+  <div class="v2-wrap fd-read">
+    <h2 class="fd-h2 v2-center" id="fd-book-h">Book your 30 minute call</h2>
+    <div class="v2-card fd-card">
+      <div class="fd-booker" id="booker">
+        <p class="fd-booker__label" id="lbl-day">Pick a day</p>
+        <div class="fd-chips" data-days role="group" aria-labelledby="lbl-day"></div>
+        <p class="fd-booker__label" id="lbl-time">Pick a time</p>
+        <div class="fd-chips" data-times role="group" aria-labelledby="lbl-time"></div>
+        <button type="button" class="v2-btn v2-btn--block" data-confirm>Book My Call</button>
+        <p class="fd-notice" data-notice role="status" hidden></p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 8 -->
-<section class="band band--fall">
-  <div class="wrap read">
-    <h2 class="display center"><span class="a">Questions</span><span class="b">before you apply</span></h2>
-    <div class="faq">
+<!-- FAQ -->
+<section class="v2-band v2-band--b fd-band" aria-labelledby="fd-faq-h">
+  <div class="v2-wrap fd-read">
+    <h2 class="fd-h2 v2-center" id="fd-faq-h">Questions before you apply</h2>
+    <div class="v2-faq">
       <details>
         <summary>How much does it cost?</summary>
-        <p>It starts at $5,000. We set the final scope and price on the call.</p>
+        <p>$5,000 for the 90 days, by application.</p>
+      </details>
+      <details>
+        <summary>What do I get?</summary>
+        <p>90 days working together. A complete revamp of your website, done for you. Your funnels, built for you. A call to set a realistic revenue goal and build the roadmap to it. Possibly an app we build together. And access to all my tools and resources for the 90 days.</p>
       </details>
       <details>
         <summary>Do I need to buy the Accelerator first?</summary>
         <p>No. The Foundation is separate.</p>
       </details>
       <details>
-        <summary>What happens after the build?</summary>
-        <p>We cover that on the call. Support after the build is optional and separately authorized.</p>
+        <summary>Do you guarantee results?</summary>
+        <p>No. I don't promise results.</p>
       </details>
       <details>
         <summary>What if I'm not a fit?</summary>
         <p>We'll tell you on the call and point you to a better next step.</p>
       </details>
     </div>
-    <div class="cta-row">
-      <a class="btn" href="#apply">Apply and Book My Call</a>
-      <a class="no-link" href="/thank-you">No thanks, take me to my order details.</a>
+    <div class="fd-cta fd-cta--end">
+      <a class="v2-btn" href="#apply">Apply and Book My Call</a>
+      <a class="fd-no" href="/thank-you">No thanks, take me to my order details.</a>
     </div>
   </div>
 </section>
 
 </main>
 
-<div class="rule" aria-hidden="true"></div>
-<footer class="site-foot">
-  <div class="wrap">
+<footer class="v2-foot">
+  <div class="v2-wrap">
     <img src="/static/img/tam-logo-white.png" alt="Truly Authentic Marketing" width="430" height="220" loading="lazy">
     <p>Truly Authentic Marketing, Bethel, Connecticut.</p>
-    <nav aria-label="Legal">
+    <nav class="v2-foot__links" aria-label="Legal">
       <a href="https://trulyauthenticmarketing.com/terms-of-service" target="_blank" rel="noopener">Terms</a>
       <a href="https://trulyauthenticmarketing.com/privacy-policy" target="_blank" rel="noopener">Privacy</a>
     </nav>
-    <p class="preview-note">Scene images of Chris are illustrations made with AI.</p>
   </div>
 </footer>
+</div>

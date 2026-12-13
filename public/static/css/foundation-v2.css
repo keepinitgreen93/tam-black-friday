@@ -1,0 +1,77 @@
+/* /foundation in the kit v2 look (2026-12-13). Loads after wfk-v2.css (src/routes/foundation.tsx) and reuses its
+   tokens and blocks (v2-btn, v2-band, v2-fit, v2-faq, v2-tm, v2-yt). Classes here start with "fd-".
+   Impeccable rules: flat coral buttons, no glow shadows, no side tab borders, no marquee, body text max 65ch. */
+
+.fd { min-height: 100vh; }
+.fd-read { max-width: 820px; }
+.fd p, .fd li { max-width: 65ch; }
+
+.fd-top { margin: 0 !important; padding: 11px 16px; text-align: center; background: var(--v2-b); border-bottom: 1px solid var(--v2-line); color: var(--v2-text); font-weight: 700; font-size: 0.9375rem; line-height: 1.4; max-width: none !important; }
+
+/* Hero */
+.fd-hero { padding: 28px 0 56px; }
+.fd-logo { width: 150px; height: auto; margin: 0 auto 18px; }
+.fd-progress { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin: 0 0 36px !important; font-family: var(--v2-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.fd-progress li { color: var(--v2-faint); padding-bottom: 5px; border-bottom: 2px solid transparent; }
+.fd-progress li[aria-current] { color: var(--v2-text); border-bottom-color: var(--v2-coral); }
+.fd-hero .v2-label { text-align: center; }
+.fd-h1 { font-weight: 900; font-size: clamp(1.9rem, 1.1rem + 3.2vw, 3.4rem); line-height: 1.06; letter-spacing: -0.03em; text-align: center; margin: 0 auto 20px !important; max-width: 20ch; }
+.fd-sub { text-align: center; font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem); line-height: 1.55; color: var(--v2-dim); margin: 0 auto 28px !important; }
+.fd-price { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; margin: 0 auto 22px !important; color: var(--v2-text); font-weight: 800; font-size: 1.0625rem; }
+.fd-chip { font-size: 1.375rem; }
+.fd-cta { display: grid; justify-items: center; gap: 6px; }
+.fd-cta .v2-btn { width: 100%; max-width: 460px; }
+.fd-cta--end { margin-top: 32px; }
+.fd-no { display: inline-block; min-height: 44px; padding: 12px 8px; color: var(--v2-dim); font-size: 0.9375rem; text-decoration: underline; text-underline-offset: 3px; text-align: center; }
+.fd-no:hover { color: var(--v2-text); }
+
+/* Foundation VSL slot: hidden in the markup until FOUNDATION_VSL_URL is set (src/funnel/config.ts). */
+.fd-vsl { margin: 0 auto 28px; max-width: 760px; }
+.fd-vsl[hidden] { display: none; }
+.fd-vsl video { position: absolute; inset: 0; width: 100%; height: 100%; background: var(--v2-ink); }
+
+/* Sections */
+.fd-band { padding: 64px 0; }
+@media (min-width: 900px) { .fd-band { padding: 92px 0; } }
+.fd-h2 { font-weight: 800; font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem); line-height: 1.08; letter-spacing: -0.025em; margin: 0 0 24px !important; }
+.fd-tm { margin-top: 8px; }
+.fd .v2-tm__who b { font-size: 1rem; }
+
+.fd-list { counter-reset: fd; display: grid; gap: 12px; }
+.fd-list li { counter-increment: fd; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; padding: 18px 20px; border-radius: var(--v2-r-sm); background: var(--v2-card); border: 1px solid var(--v2-line); color: var(--v2-dim); line-height: 1.55; max-width: none; }
+.fd-list li::before { content: counter(fd); grid-row: span 2; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--v2-coral); color: var(--v2-ink); font-weight: 900; font-size: 1.0625rem; }
+.fd-list b { display: block; color: var(--v2-text); font-weight: 800; font-size: 1.125rem; margin-bottom: 2px; }
+
+.fd-card { padding: 26px 22px; }
+@media (min-width: 700px) { .fd-card { padding: 34px 36px; } }
+.fd-pricecard { text-align: center; }
+.fd-pricecard p { margin-left: auto; margin-right: auto; }
+.fd-big { font-weight: 900; font-size: clamp(3rem, 2rem + 4vw, 4.5rem); line-height: 1; letter-spacing: -0.03em; color: var(--v2-coral); margin: 0 auto 14px !important; }
+.fd-pricecard .v2-btn { margin-top: 22px; }
+
+.fd-steps { display: grid; gap: 14px; }
+.fd-steps li { display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 14px; align-items: start; color: var(--v2-text); font-size: 1.0625rem; line-height: 1.5; max-width: none; }
+.fd-steps__n { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--v2-coral); color: var(--v2-coral); font-family: var(--v2-mono); font-size: 0.9375rem; }
+
+/* Application form (dark fields on the card) */
+.fd-grid2 { display: grid; gap: 0 14px; }
+@media (min-width: 620px) { .fd-grid2 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.fd-field { display: grid; gap: 6px; margin-bottom: 16px; }
+.fd-field label { color: var(--v2-text); font-weight: 700; font-size: 0.9375rem; line-height: 1.4; }
+.fd-field input, .fd-field textarea { width: 100%; min-height: 50px; padding: 12px 14px; font: inherit; font-size: 1rem; color: var(--v2-text); background: rgba(6, 9, 20, 0.6); border: 1px solid var(--v2-line-2); border-radius: 12px; caret-color: var(--v2-coral); }
+.fd-field textarea { min-height: 100px; resize: vertical; }
+.fd-field input:focus-visible, .fd-field textarea:focus-visible { outline: 3px solid var(--v2-coral-soft); outline-offset: 2px; border-color: var(--v2-coral); }
+.fd-fine { font-size: 0.875rem; color: var(--v2-faint); margin: 4px 0 16px !important; }
+.fd-notice { margin: 4px 0 14px !important; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--v2-line-2); background: rgba(6, 9, 20, 0.5); color: var(--v2-text); font-size: 0.9375rem; }
+.fd-notice[hidden] { display: none; }
+
+/* Booking calendar */
+.fd-booker__label { color: var(--v2-text); font-weight: 800; margin: 4px 0 10px !important; }
+.fd-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+@media (min-width: 620px) { .fd-chips { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.fd-chips button { min-height: 48px; padding: 8px 6px; border-radius: 12px; border: 1px solid var(--v2-line-2); background: rgba(6, 9, 20, 0.6); color: var(--v2-text); font: inherit; font-weight: 600; font-size: 0.9375rem; cursor: pointer; }
+.fd-chips button[aria-pressed="true"] { background: var(--v2-coral); border-color: var(--v2-coral); color: var(--v2-ink); }
+.fd-chips button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+#apply, #apply-calendar { scroll-margin-top: 16px; }
+.fd section[hidden] { display: none; }
