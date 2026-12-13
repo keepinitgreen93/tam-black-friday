@@ -30,26 +30,78 @@ export function writeCfSession(s: CfSession | null) {
   }
 }
 
+/* One checkout id per checkout page, kept in sessionStorage. The Worker uses it as the order id and derives every Square
+   idempotency key of the kit charge from it, so pressing Pay again (or a reload) after a lost response can never charge
+   twice: the Worker returns the first payment. Only a real decline (card_declined) gets a new id, so the next try can pay. */
+const CHECKOUT_ID_KEY = "tam.cf.checkout-id.v1";
+const newId = () =>
+  typeof crypto !== "undefined" && "randomUUID" in crypto
+    ? crypto.randomUUID()
+    : `ck-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+let memoryId = "";
+export function checkoutId(rotate = false): string {
+  try {
+    const have = window.sessionStorage.getItem(CHECKOUT_ID_KEY);
+    if (have && !rotate) return have;
+    const id = newId();
+    window.sessionStorage.setItem(CHECKOUT_ID_KEY, id);
+    return id;
+  } catch {
+    return (memoryId = rotate || !memoryId ? newId() : memoryId);
+  }
+}
+export function clearCheckoutId() {
+  try {
+    window.sessionStorage.removeItem(CHECKOUT_ID_KEY);
+  } catch {
+    /* ignore */
+  }
+  memoryId = "";
+}
+
+export class CfError extends Error {
+  constructor(
+    message: string,
+    public code: string,
+    public cents?: number,
+  ) {
+    super(message);
+  }
+}
+
 async function post<T>(path: string, body: unknown): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`${CF_URL}${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
   } catch {
-    throw new Error("We could not reach the payment service. Check your connection and try again.");
+    throw new CfError("We could not reach the payment service. Check your connection, then press the button again. A retry never charges you twice.", "network");
   }
-  const j = (await res.json().catch(() => ({}))) as { error?: string; detail?: string } & Record<string, unknown>;
+  const j = (await res.json().catch(() => ({}))) as { error?: string; detail?: string; cents?: number } & Record<string, unknown>;
   if (!res.ok) {
-    if (j.error === "square_error") throw new Error("Your card was declined. Please check the details or try another card.");
-    if (j.error === "in_progress") throw new Error("Your payment is already going through. Give it a moment, then refresh this page.");
-    if (j.error === "forbidden") throw new Error("Your order session expired. Please start again from the kit page.");
-    throw new Error("Something went wrong with the payment. You were not charged twice. Please try again.");
+    const code = j.error ?? "unknown";
+    if (code === "card_declined") throw new CfError("Your card was declined. Please check the details or try another card.", code);
+    if (code === "in_progress") throw new CfError("Your payment is already going through. Give it a moment, then refresh this page.", code);
+    if (code === "forbidden") throw new CfError("Your order session expired. Please start again from the kit page.", code);
+    if (code === "price_changed") throw new CfError("The price on this page is out of date. We updated it. Please check your total and press Pay again.", code, j.cents);
+    if (code === "rate_limited") throw new CfError("Too many tries in a short time. Please wait 10 minutes, then try again.", code);
+    // Unknown outcome (timeout, service error). The retry uses the same checkout id or offer key, so it cannot charge twice.
+    throw new CfError("We could not confirm your payment. Please press the button again in a moment. A retry never charges you twice.", code);
   }
   return j as T;
 }
 
-export type CheckoutResult = { ok: true; orderId: string; session: string; cents: number; eventId: string };
-export const cfCheckout = (b: { email: string; name: string; phone: string; sourceId: string; bump: boolean }) =>
-  post<CheckoutResult>("/v1/checkout", { funnel: "wfk", ...b });
+export type CheckoutResult = { ok: true; orderId: string; session: string; cents: number; eventId: string; alreadyPaid?: boolean };
+/** expectedCents: the total this page showed. The Worker charges its own price and refuses a mismatch (price_changed). */
+export async function cfCheckout(b: { email: string; name: string; phone: string; sourceId: string; bump: boolean; expectedCents: number }) {
+  try {
+    const r = await post<CheckoutResult>("/v1/checkout", { funnel: "wfk", checkoutId: checkoutId(), ...b });
+    clearCheckoutId(); // paid: a new purchase later in this tab gets its own id
+    return r;
+  } catch (e) {
+    if (e instanceof CfError && e.code === "card_declined") checkoutId(true); // nothing was charged: the next try is a new attempt
+    throw e;
+  }
+}
 
 export type UpsellResult = { ok: true; alreadyPaid?: boolean; offerId: string; paymentId: string; eventId: string };
 export type OfferId = "academy" | "academy-downsell" | "accelerator" | "accelerator-split";

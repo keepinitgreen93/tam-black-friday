@@ -45,7 +45,7 @@ import {
   WFK,
 } from "../config";
 import { CLUB_COPY as C, CLUB_FAQ_LINE } from "./club-copy";
-import { startPixel, trackClubPurchaseOnce, trackPurchaseOnce } from "./pixel";
+import { flushKitPurchase, startPixel, trackClubPurchaseOnce, trackPurchaseOnce } from "./pixel";
 
 const UPSELL_TOKEN_KEY = "vibe.checkout.upsell.v1"; // written by the sealed checkout, read by the sealed upsell block
 const PREVIEW_NOTE =
@@ -343,6 +343,8 @@ export function ClubUpsellPage() {
         window.location.replace(`${WFK.PATHS.SALES}${window.location.search}`);
         return;
       }
+      startPixel();
+      flushKitPurchase(); // the kit Purchase parked by the checkout (same event id, deduped by Meta)
       setRestored(true);
       return;
     }

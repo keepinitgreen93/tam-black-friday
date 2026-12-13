@@ -5,11 +5,11 @@ import { useEffect, useRef, useState } from "react";
 
 import { PaymentStyles, paymentTheme } from "../../theme";
 import { writeBuyer } from "./buyer";
-import { cfCheckout, cfConfig, loadSquareSdk, writeCfSession } from "./square";
+import { cfCheckout, cfConfig, checkoutId, loadSquareSdk, writeCfSession } from "./square";
 
 type SqCard = { attach: (sel: string) => Promise<void>; tokenize: (v?: unknown) => Promise<{ status: string; token?: string; errors?: { message: string }[] }>; destroy: () => Promise<void> };
 
-export function SquareCheckout({ total, bump, onPaid }: { total: number; bump: boolean; onPaid: (r: { orderId: string; cents: number }) => void }) {
+export function SquareCheckout({ total, bump, onPaid }: { total: number; bump: boolean; onPaid: (r: { orderId: string; cents: number; bump: boolean }) => void }) {
   const card = useRef<SqCard | null>(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -17,6 +17,7 @@ export function SquareCheckout({ total, bump, onPaid }: { total: number; bump: b
   const [f, setF] = useState({ name: "", email: "", phone: "" });
 
   useEffect(() => {
+    checkoutId(); // one checkout id for this page, kept in sessionStorage: a retry reuses it, so it cannot charge twice
     let live = true;
     (async () => {
       try {
@@ -68,9 +69,9 @@ export function SquareCheckout({ total, bump, onPaid }: { total: number; bump: b
       });
       if (t.status !== "OK" || !t.token) throw new Error(t.errors?.[0]?.message || "Please check your card details.");
       writeBuyer({ fullName: f.name.trim(), email: f.email.trim(), phone: f.phone.trim() });
-      const r = await cfCheckout({ email: f.email.trim(), name: f.name.trim(), phone: f.phone.trim(), sourceId: t.token, bump });
+      const r = await cfCheckout({ email: f.email.trim(), name: f.name.trim(), phone: f.phone.trim(), sourceId: t.token, bump, expectedCents: Math.round(total * 100) });
       writeCfSession({ orderId: r.orderId, session: r.session });
-      onPaid({ orderId: r.orderId, cents: r.cents });
+      onPaid({ orderId: r.orderId, cents: r.cents, bump });
     } catch (x) {
       setErr((x as Error).message);
       setBusy(false);

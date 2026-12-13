@@ -44,7 +44,7 @@ import { GA_PLAN_PRICE_ID, GA_PLAN_VALUE, GA_PRICE_ID, GA_VALUE, WFK } from "../
 import { GA_COPY as C } from "./accelerator-copy";
 import { prefillBuyer } from "./buyer";
 import { TmQuote } from "./testimonial";
-import { flushClubPurchase, startPixel, trackGaPurchaseOnce, trackPurchaseOnce } from "./pixel";
+import { flushClubPurchase, flushKitPurchase, startPixel, trackGaPurchaseOnce, trackPurchaseOnce } from "./pixel";
 
 const UPSELL_TOKEN_KEY = "vibe.checkout.upsell.v1"; // the hosted script's one click token
 const ORDER_SUMMARY_KEY = "vibe.checkout.order-summary.v1"; // the hosted script's paid order (readCheckoutOrder)
@@ -321,6 +321,9 @@ export function AcceleratorPage() {
       setKitOrderId(cf.orderId);
       setHasKit(true);
       setMode("oneclick");
+      startPixel();
+      flushKitPurchase(); // the kit Purchase parked by the checkout (same event id, deduped by Meta)
+      flushClubPurchase(); // the Academy charge's parked Purchase
       return;
     }
     if (IS_PREVIEW) {
@@ -516,7 +519,7 @@ export function AcceleratorPage() {
     ) : null;
 
   const form =
-    mode === "form" && formOpen && !missing ? (
+    !CF_ENABLED && mode === "form" && formOpen && !missing ? (
       <div className="ga-form" data-ga-form>
         <p className="ga-form__note">{C.buy.card_note}</p>
         {preview ? (
@@ -631,9 +634,13 @@ export function AcceleratorPage() {
                       <p className="club-err" role="alert">
                         {oneClickError}
                       </p>
-                      <button type="button" className="club-no" onClick={toForm} data-ga-use-card>
-                        Pay with a card instead
-                      </button>
+                      {/* The old HighLevel card form. Never with ConvertFUSE-Square: the card is on file, and a second form could
+                          charge again while the first payment is still going through (in_progress). */}
+                      {!CF_ENABLED ? (
+                        <button type="button" className="club-no" onClick={toForm} data-ga-use-card>
+                          Pay with a card instead
+                        </button>
+                      ) : null}
                     </>
                   ) : null}
                   {form}

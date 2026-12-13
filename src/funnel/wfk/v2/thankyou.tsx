@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { readCheckoutOrder } from "../../../integrations/payments";
 import { IS_PREVIEW } from "../../preview";
 import { WFK } from "../config";
-import { flushClubPurchase, flushGaPurchase, startPixel, trackPurchaseOnce } from "./pixel";
+import { flushClubPurchase, flushGaPurchase, flushKitPurchase, startPixel, trackPurchaseOnce } from "./pixel";
 import { CF_ENABLED, cfOrder, readCfSession, type PaidItem } from "./square";
 
 type Line = { key: string; name: string; note: string };
@@ -59,6 +59,7 @@ export function ThankYouPageV2() {
     if (IS_PREVIEW) return;
     startPixel();
     if (!CF_ENABLED) trackPurchaseOnce(readCheckoutOrder());
+    else flushKitPurchase(); // ConvertFUSE kit Purchase parked by the checkout, same event id
     flushClubPurchase();
     flushGaPurchase();
   }, []);
@@ -168,7 +169,7 @@ export function ThankYouPageV2() {
               ) : null}
               {accelerator ? (
                 <p className="ty-note" data-ty-accelerator>
-                  <strong>2027 Growth Accelerator.</strong> Watch your inbox. We will email you with your next steps.
+                  <strong>2027 Growth Accelerator.</strong> We'll reach out within 1 business day to book your kickoff call.
                 </p>
               ) : null}
               <p className="ty-fine">You need two accounts you own: Cloudflare and GitHub. A free GitHub account works. Start Here walks you through each one.</p>

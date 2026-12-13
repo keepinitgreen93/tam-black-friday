@@ -281,3 +281,65 @@ export function flushGaPurchase() {
     storageSet(GA_PENDING, null);
   }
 }
+
+/* ---------- Kit Purchase on a ConvertFUSE-Square checkout ----------
+   Same pattern as the Academy and Accelerator events above, own keys: value = the kit charge (kit plus bump), USD,
+   event id purchase-<orderId> (the same id the HighLevel checkout used). The checkout page navigates the moment the
+   charge succeeds, so fbevents.js may never send it there. It is parked in localStorage, sent once on the checkout page,
+   and sent again with the SAME event id on the next page (Meta keeps one Purchase per event id), then confirmed. */
+const KIT_PENDING = "tam.wfk.kit.pending.v1";
+const kitConfirmedKey = (orderId: string) => `tam.wfk.purchase.${orderId}.kit`;
+const kitPageSentKey = (orderId: string) => `tam.wfk.purchase.${orderId}`; // the key trackPurchaseOnce uses
+
+export type KitPurchase = { orderId: string; value: number; bump: boolean };
+
+function fireKitPurchase(p: KitPurchase): boolean {
+  if (!window.fbq) return false;
+  window.fbq(
+    "track",
+    "Purchase",
+    {
+      value: p.value,
+      currency: "USD",
+      content_name: "Instant Authority Website and Funnel Kit",
+      content_type: "product",
+      num_items: p.bump ? 2 : 1,
+    },
+    { eventID: `purchase-${p.orderId}` },
+  );
+  return true;
+}
+
+/** Kit charge succeeded (ConvertFUSE checkout): park the event, send it once from this page, keep it parked. */
+export function trackKitPurchaseOnce(p: KitPurchase) {
+  if (IS_PREVIEW || !META_PIXEL_ID || typeof window === "undefined" || !p.orderId) return;
+  if (storageGet(kitConfirmedKey(p.orderId))) return;
+  storageSet(KIT_PENDING, JSON.stringify(p));
+  if (storageGet(kitPageSentKey(p.orderId))) return;
+  startPixel();
+  if (fireKitPurchase(p)) storageSet(kitPageSentKey(p.orderId), String(Date.now()));
+}
+
+/** Next page (Academy, Accelerator or thank-you): resend the parked kit Purchase with the same event id, then confirm it. */
+export function flushKitPurchase() {
+  if (IS_PREVIEW || !META_PIXEL_ID || typeof window === "undefined") return;
+  let p: KitPurchase | null = null;
+  try {
+    const raw = storageGet(KIT_PENDING);
+    const v = raw ? (JSON.parse(raw) as Partial<KitPurchase>) : null;
+    if (v && typeof v.orderId === "string" && v.orderId && typeof v.value === "number")
+      p = { orderId: v.orderId, value: v.value, bump: Boolean(v.bump) };
+  } catch {
+    p = null;
+  }
+  if (!p) return;
+  if (storageGet(kitConfirmedKey(p.orderId))) {
+    storageSet(KIT_PENDING, null);
+    return;
+  }
+  startPixel();
+  if (fireKitPurchase(p)) {
+    storageSet(kitConfirmedKey(p.orderId), String(Date.now()));
+    storageSet(KIT_PENDING, null);
+  }
+}
