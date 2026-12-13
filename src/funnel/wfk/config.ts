@@ -45,10 +45,14 @@ export const WFK = {
   UPSELL_PRICE_ID: "6b04af7f7fad07d6e6a60fe4",
   UPSELL_AMOUNT: 97,
 
-  // Kit delivery (2026-12-12): buyers get the Hermes and Grok Bot kits in the Business Growth Academy client area.
-  // A Product Champ workflow grants the "Instant Authority Website and Funnel Kit" course on payment and emails the login.
+  // Kit delivery (2026-12-13): kit buyers get ONLY the "Instant Authority Website and Funnel Kit" course in the client
+  // portal, never the Business Growth Academy community (premium, Academy and Product Champ members only).
+  // Product Champ workflows f1580dd7 and 9c5bd6c8 grant the course and email a client portal login link.
+  // Logged out, this URL lands on the portal login and returns to the kit course after sign in.
   // The old public Google Drive zip link was removed and that file is now restricted.
-  PORTAL_LOGIN_URL: "https://portal.productchamp.io/communities/groups/business-growth-academy/home",
+  PORTAL_LOGIN_URL: "https://portal.productchamp.io/courses/products/36a65019-5d68-48e7-b2fe-75ffeb6d843b",
+  // Business Growth Academy community home. Only the retired /thank-you redirect uses it (unchanged behavior).
+  ACADEMY_COMMUNITY_URL: "https://portal.productchamp.io/communities/groups/business-growth-academy/home",
   // Local Pages bonus zip (Google Drive). Thank-you page shows it only to $17 bump buyers.
   LOCAL_PAGES_DOWNLOAD_URL: "https://drive.google.com/uc?export=download&id=1faOtiL9jZOWD7ZoVrC4DYgErw4H6vPQD",
 

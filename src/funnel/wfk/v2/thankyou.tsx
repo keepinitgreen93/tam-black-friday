@@ -111,7 +111,7 @@ export function ThankYouPageV2() {
               </h1>
               <div className="v2-copy ty-lead">
                 <p data-wfk-portal-note>
-                  We sent your login for the Business Growth Academy client area to the email you used at checkout. Your kit is
+                  We sent your client portal login to the email you used at checkout. Your kit is
                   waiting for you there. Give it a few minutes, and look in spam or promotions if you do not see it.
                 </p>
               </div>
@@ -129,7 +129,7 @@ export function ThankYouPageV2() {
 
               <div className="club-cta ty-cta">
                 <a className="v2-btn v2-btn--block" href={WFK.PORTAL_LOGIN_URL} data-wfk-portal-login>
-                  Log in to Business Growth Academy
+                  Log in to your kit
                 </a>
                 {hasBump ? (
                   <a className="ty-link" href={WFK.LOCAL_PAGES_DOWNLOAD_URL} data-wfk-bonus-download>
@@ -147,7 +147,7 @@ export function ThankYouPageV2() {
               <ol className="ty-steps">
                 <li>
                   <h3>Open your login email</h3>
-                  <p>Use it to log in to the Business Growth Academy client area. Your kit and Start Here guide are inside.</p>
+                  <p>Use it to log in to your client portal. Open Instant Authority Website and Funnel Kit and start with Welcome: Start Here.</p>
                 </li>
                 <li>
                   <h3>Unzip the pack</h3>

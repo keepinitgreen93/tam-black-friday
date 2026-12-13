@@ -971,9 +971,9 @@ export function ThankYouPage() {
         <p className="hero__sub">Download the pack, then follow the three steps below. Your receipt is in your email.</p>
         <div className="cta-row">
           <p className="wfk-note wfk-note--dark" data-wfk-portal-note>
-            <strong>Check your email for your login to the Business Growth Academy client area.</strong> Your Hermes and Grok Bot kits are waiting for you there.
+            <strong>Check your email for your client portal login.</strong> Your Hermes and Grok Bot kits are waiting for you in your kit course.
           </p>
-          <a className="btn" href={WFK.PORTAL_LOGIN_URL} data-wfk-portal-login>Log in to Business Growth Academy</a>
+          <a className="btn" href={WFK.PORTAL_LOGIN_URL} data-wfk-portal-login>Log in to your kit</a>
           {hasBump ? (
             <>
               <p className="wfk-under">Local Pages is included in your download.</p>
