@@ -413,7 +413,7 @@ export const COPY = {
           "n": 1,
           "name": "Setup Workshop",
           "headline": "Afraid you will get stuck? Watch me do it first.",
-          "line": "I set it up start to finish on video so you see it done before you do it. The video is coming soon and is included in your kit as it is released."
+          "line": "I set it up start to finish on video so you see it done before you do it. It is included as 6 short on demand video lessons in your portal."
         },
         {
           "n": 2,
@@ -455,7 +455,7 @@ export const COPY = {
       "recap_card": {
         "title": "Instant Authority Website and Funnel Kit",
         "items": [
-          "Setup Workshop (video coming soon)",
+          "Setup Workshop (6 short on demand video lessons in your portal)",
           "EmDash + Cloudflare Setup",
           "Website Builder",
           "Workshop Funnel",
@@ -551,7 +551,7 @@ export const COPY = {
         },
         {
           "q": "What if I get stuck?",
-          "a": "Ask your agent. It answers in plain words. The Setup Workshop video is coming soon and will show each step as it is released."
+          "a": "Ask your agent. It answers in plain words. The Setup Workshop is included as 6 short on demand video lessons in your portal, so you can watch each step."
         },
         {
           "q": "Does it work with my CRM?",
