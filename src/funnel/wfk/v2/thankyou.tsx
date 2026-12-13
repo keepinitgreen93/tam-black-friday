@@ -146,7 +146,7 @@ export function ThankYouPageV2() {
               <ol className="ty-steps">
                 <li>
                   <h3>Open your login email</h3>
-                  <p>Set your password and log in to the Business Growth Academy client area. Your kit and Start Here guide are inside.</p>
+                  <p>Use it to log in to the Business Growth Academy client area. Your kit and Start Here guide are inside.</p>
                 </li>
                 <li>
                   <h3>Unzip the pack</h3>
