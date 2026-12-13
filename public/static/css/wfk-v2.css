@@ -832,3 +832,27 @@ body:has(.v2) { background: var(--v2-a); }
 .v2-tmq blockquote { margin: 0; }
 .v2-tmq blockquote p { margin: 0; color: var(--v2-text, #fff); font-weight: 600; font-size: 1.0625rem; line-height: 1.5; text-wrap: pretty; }
 .v2-tmq .v2-tm__who { margin-top: 14px; }
+
+/* ---------- Kit thank-you page (src/funnel/wfk/v2/thankyou.tsx), added 2026-12-13 ---------- */
+.ty-hero { padding: 8px 0 56px; }
+.ty-card + .ty-card { margin-top: 20px; }
+.ty-h1 { font-size: clamp(1.7rem, 1.1rem + 2.6vw, 2.6rem); margin-bottom: 14px !important; }
+.ty-lead p { margin-bottom: 0 !important; }
+.ty-h2 { font-family: var(--v2-mono); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: var(--v2-faint); margin: 28px 0 10px !important; }
+.ty-h2--big { font-family: var(--v2-font); font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem); font-weight: 800; letter-spacing: -0.02em; text-transform: none; color: var(--v2-text); margin: 0 0 18px !important; }
+.ty-items { list-style: none; margin: 0 !important; padding: 0 !important; border-top: 1px solid var(--v2-line); }
+.ty-items li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 18px; padding: 14px 0; border-bottom: 1px solid var(--v2-line); }
+.ty-items__name { color: var(--v2-text); font-weight: 700; }
+.ty-items__note { color: var(--v2-dim); font-size: 0.9375rem; }
+.ty-fine { margin: 12px 0 0 !important; font-size: 0.875rem; color: var(--v2-faint); }
+.ty-cta { margin-top: 24px; display: grid; gap: 14px; justify-items: center; }
+.ty-link { color: var(--v2-coral-soft); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+.ty-link:hover { color: var(--v2-coral-hover); }
+.ty-steps { list-style: none; counter-reset: ty; margin: 0 !important; padding: 0 !important; display: grid; gap: 18px; }
+.ty-steps li { counter-increment: ty; display: grid; grid-template-columns: 40px 1fr; column-gap: 14px; }
+.ty-steps li::before { content: counter(ty); grid-row: 1 / span 2; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: rgba(255, 122, 102, 0.14); color: var(--v2-coral); font-family: var(--v2-mono); font-weight: 700; }
+.ty-steps h3 { margin: 0 0 4px !important; font-size: 1.0625rem; font-weight: 800; color: var(--v2-text); }
+.ty-steps p { margin: 0 !important; color: var(--v2-dim); font-size: 1rem; }
+.ty-note { margin: 22px 0 0 !important; padding: 16px; border-radius: 14px; border: 1px solid var(--v2-line); background: rgba(6, 9, 20, 0.45); font-size: 0.9375rem; color: var(--v2-dim); }
+.ty-note strong { color: var(--v2-text); }
+@media (min-width: 760px) { .ty-card { padding: 36px 36px; } .ty-hero { padding: 20px 0 80px; } }

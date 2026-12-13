@@ -21,11 +21,13 @@ import {
 } from "../../../integrations/payments";
 import { IS_PREVIEW } from "../../preview";
 import { PaymentStyles, paymentTheme } from "../../theme";
-import { WFK, checkoutKit, kitPriceRisesAtMs } from "../config";
+import { WFK, checkoutKit, kitPriceId, kitPriceRisesAtMs, salesPhase, salesPrice, type CheckoutKit } from "../config";
 import { COPY } from "./copy";
 import { correctedNow, syncServerClock } from "./clock";
-import { startPixel, trackInitiateCheckoutOnce, trackPurchaseOnce } from "./pixel";
+import { startPixel, trackInitiateCheckoutOnce, trackKitPurchaseOnce, trackPurchaseOnce } from "./pixel";
 import { captureBuyer } from "./buyer";
+import { CF_ENABLED } from "./square";
+import { SquareCheckout } from "./SquareCheckout";
 
 const SELECTION_KEY = "vibe.checkout.selection.v1";
 const BUMP_PRICE = 17;
@@ -42,7 +44,7 @@ const PREVIEW_CATALOG: ReadonlySet<string> = new Set([
 function useCatalog(): CatalogState {
   const [state, setState] = useState<CatalogState>(null);
   useEffect(() => {
-    if (IS_PREVIEW) return;
+    if (IS_PREVIEW || CF_ENABLED) return; // ConvertFUSE-Square prices on the Worker, not the HighLevel catalog
     let live = true;
     listCatalogProducts({ limit: 100 })
       .then((page) => {
@@ -145,6 +147,12 @@ function Bump({ checked, onChange }: { checked: boolean; onChange: (v: boolean) 
 
 const money = (n: number) => `$${n}`;
 
+/** Kit price for a ConvertFUSE-Square checkout: $27, then $50 from Dec 31, 2026 11:59:59 PM ET (same rule as the Worker). */
+function cfKit(now: number): CheckoutKit {
+  const phase = salesPhase(now);
+  return { phase, priceId: kitPriceId(phase === "late" ? "regular" : "early"), price: salesPrice(phase), fallback: false };
+}
+
 /** serverNow: the route loader's { now } (server time of this render). */
 export function CheckoutPageV2({ serverNow }: { serverNow: number }) {
   const now = useNow(serverNow);
@@ -152,7 +160,8 @@ export function CheckoutPageV2({ serverNow }: { serverNow: number }) {
   // Unknown or failed catalog = $50 not confirmed attached: checkoutKit() keeps selling and showing $27.
   // Preview builds never load the catalog; they price as if the live catalog's kit prices are attached
   // ($27 and $50 both are, read from the public /items catalog on 2026-12-12), so the preview shows both phases.
-  const kit = checkoutKit(now, IS_PREVIEW ? PREVIEW_CATALOG : catalog?.ok ? catalog.prices : null);
+  // ConvertFUSE-Square: the price is the date rule only (the Worker charges the same rule and refuses a mismatch).
+  const kit = CF_ENABLED ? cfKit(now) : checkoutKit(now, IS_PREVIEW ? PREVIEW_CATALOG : catalog?.ok ? catalog.prices : null);
   const late = kit.phase === "late";
   const [bump, setBump] = useState(false);
   const [isReturn] = useState(() => (typeof window === "undefined" ? false : isCheckoutReturn()));
@@ -189,7 +198,7 @@ export function CheckoutPageV2({ serverNow }: { serverNow: number }) {
     startPixel();
   }, []);
   useEffect(() => {
-    if (catalog === null || icSent.current || isReturn) return;
+    if ((catalog === null && !CF_ENABLED) || icSent.current || isReturn) return;
     icSent.current = true;
     trackInitiateCheckoutOnce(kit.price);
   }, [catalog, kit.price, isReturn]);
@@ -319,7 +328,17 @@ export function CheckoutPageV2({ serverNow }: { serverNow: number }) {
           {bumpInCatalog || IS_PREVIEW ? <Bump checked={bump} onChange={setBump} /> : null}
 
           <div className="v2co-form">
-            {IS_PREVIEW ? (
+            {CF_ENABLED ? (
+              <SquareCheckout
+                total={total}
+                bump={useBump}
+                onPaid={(r) => {
+                  // Parked and re-sent on the next page with the same event id (the page navigates right away).
+                  trackKitPurchaseOnce({ orderId: r.orderId, value: r.cents / 100, bump: r.bump });
+                  window.location.assign(WFK.PATHS.UPSELL);
+                }}
+              />
+            ) : IS_PREVIEW ? (
               <p className="v2co-note">
                 <strong>Preview build.</strong> The order form is not connected on this preview
                 page, so no payment can be taken here.
@@ -377,7 +396,7 @@ export function CheckoutPageV2({ serverNow }: { serverNow: number }) {
       <footer className="v2co-foot">
         <p>Truly Authentic Marketing, Bethel, Connecticut.</p>
         {IS_PREVIEW ? (
-          <p className="v2-foot__preview">Preview build. No payment is connected.</p>
+          <p className="v2-foot__preview">{CF_ENABLED ? "Preview build. Square SANDBOX payments only: test cards, no real charge." : "Preview build. No payment is connected."}</p>
         ) : null}
       </footer>
     </div>

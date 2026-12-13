@@ -38,12 +38,13 @@ import {
   type CheckoutOrder,
 } from "../../../integrations/payments";
 import { IS_PREVIEW } from "../../preview";
+import { CF_ENABLED, cfUpsell, readCfSession } from "./square";
 import { PaymentStyles, paymentTheme } from "../../theme";
 import { GA_PLAN_PRICE_ID, GA_PLAN_VALUE, GA_PRICE_ID, GA_VALUE, WFK } from "../config";
 import { GA_COPY as C } from "./accelerator-copy";
 import { prefillBuyer } from "./buyer";
 import { TmQuote } from "./testimonial";
-import { flushClubPurchase, startPixel, trackGaPurchaseOnce, trackPurchaseOnce } from "./pixel";
+import { flushClubPurchase, flushKitPurchase, startPixel, trackGaPurchaseOnce, trackPurchaseOnce } from "./pixel";
 
 const UPSELL_TOKEN_KEY = "vibe.checkout.upsell.v1"; // the hosted script's one click token
 const ORDER_SUMMARY_KEY = "vibe.checkout.order-summary.v1"; // the hosted script's paid order (readCheckoutOrder)
@@ -310,6 +311,21 @@ export function AcceleratorPage() {
 
   // Restore: kit order snapshot, pixel, and after a bank redirect the same mode and plan.
   useEffect(() => {
+    if (CF_ENABLED) {
+      // ConvertFUSE-Square: the kit checkout left a signed session; the charge is one click, no card form.
+      const cf = readCfSession();
+      if (!cf) {
+        window.location.replace(WFK.PATHS.SALES);
+        return;
+      }
+      setKitOrderId(cf.orderId);
+      setHasKit(true);
+      setMode("oneclick");
+      startPixel();
+      flushKitPurchase(); // the kit Purchase parked by the checkout (same event id, deduped by Meta)
+      flushClubPurchase(); // the Academy charge's parked Purchase
+      return;
+    }
     if (IS_PREVIEW) {
       setHasKit(true);
       const m = previewMode();
@@ -368,10 +384,12 @@ export function AcceleratorPage() {
     return prefillBuyer(el);
   }, [mode, formOpen, plan, catalog]);
 
-  const preview = IS_PREVIEW;
+  const preview = IS_PREVIEW && !CF_ENABLED;
+  const [cfBusy, setCfBusy] = useState(false);
+  const [cfErr, setCfErr] = useState("");
   const missing = catalog !== null && !ref; // price not in the catalog (or catalog failed)
-  const busy = !preview && mode === "oneclick" && oneClick.state.busy;
-  const ready = preview || mode === "form" || oneClick.state.ready;
+  const busy = CF_ENABLED ? cfBusy : !preview && mode === "oneclick" && oneClick.state.busy;
+  const ready = preview || CF_ENABLED || mode === "form" || oneClick.state.ready;
   const label = C.buy[plan].cta;
 
   const scrollToBuy = () => {
@@ -379,8 +397,29 @@ export function AcceleratorPage() {
     buyRef.current?.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
   };
 
+  const cfAccept = async () => {
+    if (cfBusy) return;
+    setCfBusy(true);
+    setCfErr("");
+    try {
+      const r = await cfUpsell(plan === "full" ? "accelerator" : "accelerator-split");
+      const paid: Plan = r.offerId === "accelerator-split" ? "plan" : "full";
+      const orderId = readCfSession()?.orderId ?? "";
+      if (orderId) trackGaPurchaseOnce({ orderId, value: valueOf(paid), plan: paid });
+      storeState(null);
+      window.location.assign(WFK.PATHS.THANK_YOU);
+    } catch (e) {
+      setCfErr((e as Error).message);
+      setCfBusy(false);
+    }
+  };
+
   const onAccept = () => {
     if (busy) return;
+    if (CF_ENABLED) {
+      void cfAccept();
+      return;
+    }
     if (preview && mode !== "form") {
       setPreviewAsked(true);
       return;
@@ -467,7 +506,7 @@ export function AcceleratorPage() {
     );
 
   const engine =
-    !preview && mode === "oneclick" && ref ? (
+    !preview && !CF_ENABLED && mode === "oneclick" && ref ? (
       <div
         className={`tam-checkout tam-checkout--offer club-engine${oneClick.state.needsPayment ? " club-engine--pay" : ""}`}
         style={paymentTheme}
@@ -480,7 +519,7 @@ export function AcceleratorPage() {
     ) : null;
 
   const form =
-    mode === "form" && formOpen && !missing ? (
+    !CF_ENABLED && mode === "form" && formOpen && !missing ? (
       <div className="ga-form" data-ga-form>
         <p className="ga-form__note">{C.buy.card_note}</p>
         {preview ? (
@@ -501,7 +540,7 @@ export function AcceleratorPage() {
       </div>
     ) : null;
 
-  const oneClickError = mode === "oneclick" && oneClick.state.error;
+  const oneClickError = CF_ENABLED ? cfErr : mode === "oneclick" && oneClick.state.error;
 
   return (
     <div className="v2 v2co club ga" id="main">
@@ -593,11 +632,15 @@ export function AcceleratorPage() {
                   {oneClickError ? (
                     <>
                       <p className="club-err" role="alert">
-                        {oneClick.state.error}
+                        {oneClickError}
                       </p>
-                      <button type="button" className="club-no" onClick={toForm} data-ga-use-card>
-                        Pay with a card instead
-                      </button>
+                      {/* The old HighLevel card form. Never with ConvertFUSE-Square: the card is on file, and a second form could
+                          charge again while the first payment is still going through (in_progress). */}
+                      {!CF_ENABLED ? (
+                        <button type="button" className="club-no" onClick={toForm} data-ga-use-card>
+                          Pay with a card instead
+                        </button>
+                      ) : null}
                     </>
                   ) : null}
                   {form}
@@ -699,7 +742,9 @@ export function AcceleratorPage() {
 
       <footer className="v2co-foot">
         <p>Truly Authentic Marketing, Bethel, Connecticut.</p>
-        {IS_PREVIEW ? <p className="v2-foot__preview">Preview build. No payment is connected.</p> : null}
+        {IS_PREVIEW ? (
+          <p className="v2-foot__preview">{CF_ENABLED ? "Preview build. Square SANDBOX payments only: test cards, no real charge." : "Preview build. No payment is connected."}</p>
+        ) : null}
       </footer>
     </div>
   );
