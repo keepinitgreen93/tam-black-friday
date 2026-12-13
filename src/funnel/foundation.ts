@@ -38,7 +38,7 @@ function wireKitFunnel(form: HTMLFormElement) {
 // Custom field IDs registered for the 5 application questions.
 const FIELD_IDS = {
   q1: { id: "tUf1i14Gl2wwCGlWvZTW", label: "What does your business do, and who do you serve?" },
-  q2: { id: "HKNiujPZzxF0DXeDwB0s", label: "Framework or process to turn into a system" },
+  q2: { id: "HKNiujPZzxF0DXeDwB0s", label: "What revenue do you want to hit in the next 90 days?" },
   q3: { id: "bEyPAN6yjZuoiiXLg74W", label: "What takes the most time in your week right now?" },
   q4: { id: "VT7CFHJMF068hPUwddAd", label: "Where do your documents and SOPs live today?" },
   q5: { id: "T3emr8bmKRTyx1j5rKMk", label: "When would you like to start?" },
