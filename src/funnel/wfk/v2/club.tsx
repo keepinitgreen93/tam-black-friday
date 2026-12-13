@@ -35,6 +35,7 @@ import {
   readCheckoutOrder,
 } from "../../../integrations/payments";
 import { IS_PREVIEW } from "../../preview";
+import { CF_ENABLED, cfUpsell, readCfSession } from "./square";
 import { PaymentStyles, paymentTheme } from "../../theme";
 import {
   CLUB_DOWNSELL_PRICE_ID,
@@ -329,10 +330,22 @@ export function ClubUpsellPage() {
 
   const clubRef = catalog && catalog.club ? catalog.club : null;
   const downRef = catalog && catalog.downsell ? catalog.downsell : null;
-  const club = useSealedBlock("club", restored && Boolean(clubRef) && stage === "club");
-  const down = useSealedBlock("downsell", restored && Boolean(downRef) && stage === "downsell");
+  const club = useSealedBlock("club", !CF_ENABLED && restored && Boolean(clubRef) && stage === "club");
+  const down = useSealedBlock("downsell", !CF_ENABLED && restored && Boolean(downRef) && stage === "downsell");
+  // ConvertFUSE-Square: one click straight to the Worker, which charges the card on file (no sealed block).
+  const [cfBusy, setCfBusy] = useState(false);
+  const [cfErr, setCfErr] = useState("");
 
   useEffect(() => {
+    if (CF_ENABLED) {
+      // No kit order in this tab (direct visit): back to the kit page. Otherwise the one click offer is live.
+      if (!readCfSession()) {
+        window.location.replace(`${WFK.PATHS.SALES}${window.location.search}`);
+        return;
+      }
+      setRestored(true);
+      return;
+    }
     if (IS_PREVIEW) {
       setRestored(true);
       return;
@@ -355,16 +368,37 @@ export function ClubUpsellPage() {
 
   const active = stage === "club" ? club : down;
   const ref = stage === "club" ? clubRef : downRef;
-  const preview = IS_PREVIEW;
+  const preview = IS_PREVIEW && !CF_ENABLED;
   // Buy buttons show (disabled until the block is live) while the catalog loads and whenever the price resolved
   // and the block has a live offer. Price missing, or the block says the offer is unavailable: quiet link instead.
   const showBuy =
     preview || catalog === null || (Boolean(ref) && active.state.status !== "unavailable");
   const fallback = !showBuy;
-  const ready = preview || active.state.ready;
-  const busy = !preview && active.state.busy;
+  const ready = preview || CF_ENABLED || active.state.ready;
+  const busy = CF_ENABLED ? cfBusy : !preview && active.state.busy;
+
+  const cfAccept = async () => {
+    if (cfBusy) return;
+    setCfBusy(true);
+    setCfErr("");
+    try {
+      const r = await cfUpsell(stage === "club" ? "academy" : "academy-downsell");
+      const s = readCfSession();
+      const bought: Offer = r.offerId === "academy-downsell" ? "downsell" : "club";
+      if (s) trackClubPurchaseOnce({ orderId: s.orderId, value: bought === "downsell" ? 48.5 : 97, offer: bought });
+      storeOffer(null);
+      window.location.assign(WFK.PATHS.ACCELERATOR);
+    } catch (e) {
+      setCfErr((e as Error).message);
+      setCfBusy(false);
+    }
+  };
 
   const onAccept = () => {
+    if (CF_ENABLED) {
+      void cfAccept();
+      return;
+    }
     if (preview) {
       setPreviewAsked(true);
       return;
@@ -425,7 +459,7 @@ export function ClubUpsellPage() {
         show={showBuy}
         busy={busy}
         ready={ready}
-        error={active.state.error}
+        error={CF_ENABLED ? cfErr : active.state.error}
         onAccept={onAccept}
         decline={withDecline ? clubDecline : undefined}
         note={preview && previewAsked ? PREVIEW_NOTE : undefined}
@@ -437,7 +471,7 @@ export function ClubUpsellPage() {
   // The sealed block itself: our buttons drive it. Its own UI only shows for errors, a security check, or a
   // card step. It lives in one place on the page, in the first offer card.
   const engine =
-    !preview && restored && ref ? (
+    !preview && !CF_ENABLED && restored && ref ? (
       <div
         className={`tam-checkout tam-checkout--offer club-engine${active.state.needsPayment ? " club-engine--pay" : ""}`}
         style={paymentTheme}
@@ -617,7 +651,7 @@ export function ClubUpsellPage() {
                   show={showBuy}
                   busy={busy}
                   ready={ready}
-                  error={active.state.error}
+                  error={CF_ENABLED ? cfErr : active.state.error}
                   onAccept={onAccept}
                   note={preview && previewAsked ? PREVIEW_NOTE : undefined}
                   decline={
@@ -649,7 +683,9 @@ export function ClubUpsellPage() {
 
       <footer className="v2co-foot">
         <p>Truly Authentic Marketing, Bethel, Connecticut.</p>
-        {IS_PREVIEW ? (
+        {CF_ENABLED ? (
+          <p className="v2-foot__preview">Preview build. Square SANDBOX payments only: test cards, no real charge.</p>
+        ) : IS_PREVIEW ? (
           <p className="v2-foot__preview">Preview build. No payment is connected.</p>
         ) : null}
       </footer>

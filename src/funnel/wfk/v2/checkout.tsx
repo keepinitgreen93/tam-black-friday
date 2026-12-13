@@ -26,6 +26,8 @@ import { COPY } from "./copy";
 import { correctedNow, syncServerClock } from "./clock";
 import { startPixel, trackInitiateCheckoutOnce, trackPurchaseOnce } from "./pixel";
 import { captureBuyer } from "./buyer";
+import { CF_ENABLED } from "./square";
+import { SquareCheckout } from "./SquareCheckout";
 
 const SELECTION_KEY = "vibe.checkout.selection.v1";
 const BUMP_PRICE = 17;
@@ -319,7 +321,17 @@ export function CheckoutPageV2({ serverNow }: { serverNow: number }) {
           {bumpInCatalog || IS_PREVIEW ? <Bump checked={bump} onChange={setBump} /> : null}
 
           <div className="v2co-form">
-            {IS_PREVIEW ? (
+            {CF_ENABLED ? (
+              <SquareCheckout
+                key={String(useBump)}
+                total={total}
+                bump={useBump}
+                onPaid={(r) => {
+                  trackPurchaseOnce({ orderId: r.orderId, amount: r.cents / 100, currency: "USD" });
+                  window.location.assign(WFK.PATHS.UPSELL);
+                }}
+              />
+            ) : IS_PREVIEW ? (
               <p className="v2co-note">
                 <strong>Preview build.</strong> The order form is not connected on this preview
                 page, so no payment can be taken here.
@@ -376,7 +388,9 @@ export function CheckoutPageV2({ serverNow }: { serverNow: number }) {
 
       <footer className="v2co-foot">
         <p>Truly Authentic Marketing, Bethel, Connecticut.</p>
-        {IS_PREVIEW ? (
+        {CF_ENABLED ? (
+          <p className="v2-foot__preview">Preview build. Square SANDBOX payments only: test cards, no real charge.</p>
+        ) : IS_PREVIEW ? (
           <p className="v2-foot__preview">Preview build. No payment is connected.</p>
         ) : null}
       </footer>

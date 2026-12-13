@@ -25,7 +25,7 @@ export function readBuyer(): Buyer | null {
   }
 }
 
-function writeBuyer(patch: Partial<Buyer>) {
+export function writeBuyer(patch: Partial<Buyer>) {
   try {
     const cur = readBuyer() ?? { fullName: "", email: "", phone: "" };
     window.sessionStorage.setItem(KEY, JSON.stringify({ ...cur, ...patch }));
