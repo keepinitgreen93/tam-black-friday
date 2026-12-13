@@ -44,10 +44,63 @@ const FIELD_IDS = {
   q5: { id: "T3emr8bmKRTyx1j5rKMk", label: "When would you like to start?" },
 } as const;
 
+/* Click to load YouTube (same behaviour as the kit page LiteYouTube): nothing loads from YouTube until the click. */
+function ytEmbed(id: string, title: string, autoplay = true): HTMLIFrameElement {
+  const f = document.createElement("iframe");
+  f.src = `https://www.youtube-nocookie.com/embed/${id}?${autoplay ? "autoplay=1&" : ""}rel=0&playsinline=1`;
+  f.title = title;
+  f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+  f.allowFullscreen = true;
+  f.referrerPolicy = "strict-origin-when-cross-origin";
+  return f;
+}
+
+function wireLiteYouTube(root: ParentNode) {
+  for (const box of root.querySelectorAll<HTMLElement>("[data-yt]")) {
+    const btn = box.querySelector<HTMLButtonElement>(".v2-yt__btn");
+    const id = box.dataset["yt"];
+    if (!btn || !id) continue;
+    btn.addEventListener(
+      "click",
+      () => box.replaceChildren(ytEmbed(id, box.dataset["ytTitle"] || "Video")),
+      { once: true },
+    );
+  }
+}
+
+function youTubeId(url: string): string | null {
+  const m = url.match(/(?:youtu\.be\/|[?&]v=|\/embed\/|\/shorts\/)([\w-]{11})/);
+  return m?.[1] ?? null;
+}
+
+/* Foundation VSL slot: hidden until cfg.FOUNDATION_VSL_URL is set (YouTube link or direct video file). */
+function wireVsl(root: ParentNode) {
+  const slot = root.querySelector<HTMLElement>("[data-fd-vsl]");
+  const url = cfg.FOUNDATION_VSL_URL;
+  if (!slot || !url) return;
+  const frame = document.createElement("div");
+  frame.className = "v2-yt";
+  const id = youTubeId(url);
+  if (id) {
+    frame.append(ytEmbed(id, "The AI Growth Foundation, from Chris", false));
+  } else {
+    const v = document.createElement("video");
+    v.src = url;
+    v.controls = true;
+    v.playsInline = true;
+    v.preload = "metadata";
+    frame.append(v);
+  }
+  slot.replaceChildren(frame);
+  slot.hidden = false;
+}
+
 const val = (root: ParentNode, sel: string) =>
   root.querySelector<HTMLInputElement | HTMLTextAreaElement>(sel)?.value?.trim() || "";
 
 export function initFoundation() {
+  wireLiteYouTube(document);
+  wireVsl(document);
   const form = document.getElementById("apply-form") as HTMLFormElement | null;
   const formCard = document.getElementById("apply-card");
   const calendarSection = document.getElementById("apply-calendar");

@@ -624,7 +624,7 @@ export const TM_TESTIMONIAL = {
   video_id: "GIH9xVqlXYk",
   video_title: "Truly Medicinals Client Testimonial",
   play_label: "Play the Truly Medicinals client video",
-  play_cta: "Watch her story",
+  play_cta: "Watch their story",
 } as const;
 
 export const SECTION_ORDER = ["sticky_bar", "hero", "problem", "surprise", "enemy", "three_steps", "cta_band_1", "what_it_does", "your_style", "proof", "cta_band_2", "who_made_this", "why_this_price", "who_its_for", "everything_you_get", "after_you_pay", "faq", "last_word", "footer"] as const;

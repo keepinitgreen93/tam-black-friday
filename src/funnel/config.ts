@@ -52,6 +52,10 @@ export const TAM_FUNNEL = {
   CALENDAR_ID: "VtxwSb5hWcA0kqXQJIP3",
   LOCATION_ID: "1YuXNjATfxW5vhLfX1pq",
 
+  // Foundation VSL (/foundation hero). Empty = the slot stays hidden. Paste a YouTube link
+  // (https://www.youtube.com/watch?v=...) or a direct .mp4 URL, or set VITE_FOUNDATION_VSL_URL.
+  FOUNDATION_VSL_URL: pick(import.meta.env["VITE_FOUNDATION_VSL_URL"], ""),
+
   // Form tracking (foundation application).
   TRACKING_ID: "tk_319b928ae52d420c9c8f636580f71ac3",
   PROJECT_ID: "1794979071005660821",

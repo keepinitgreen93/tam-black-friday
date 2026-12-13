@@ -7,7 +7,13 @@
 import { useState } from "react";
 import { TM_TESTIMONIAL as T } from "./copy";
 
+/* FRAME: Briana's round avatar beside her quote. COVER: the video poster, a 16:9 two shot of Briana and Ryan
+   (frame 2:30 of the video, caption band blurred out), 1280w plus a 640w srcset. */
 const FRAME = "/static/wfk/v2/tm-briana.webp";
+export const TM_COVER = "/static/wfk/v2/tm-briana-ryan-1280.webp";
+export const TM_COVER_SRCSET =
+  "/static/wfk/v2/tm-briana-ryan-640.webp 640w, /static/wfk/v2/tm-briana-ryan-1280.webp 1280w";
+export const TM_COVER_SIZES = "(min-width: 900px) 620px, 92vw";
 
 export function LiteYouTube({ id, title, label }: { id: string; title: string; label: string }) {
   const [on, setOn] = useState(false);
@@ -23,7 +29,16 @@ export function LiteYouTube({ id, title, label }: { id: string; title: string; l
         />
       ) : (
         <button type="button" className="v2-yt__btn" onClick={() => setOn(true)} aria-label={label}>
-          <img src={FRAME} alt="" width={580} height={460} loading="lazy" decoding="async" />
+          <img
+            src={TM_COVER}
+            srcSet={TM_COVER_SRCSET}
+            sizes={TM_COVER_SIZES}
+            alt=""
+            width={1280}
+            height={720}
+            loading="lazy"
+            decoding="async"
+          />
           <span className="v2-yt__play" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="28" height="28">
               <path d="M8 5.5v13l11-6.5z" fill="currentColor" />
