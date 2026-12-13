@@ -603,4 +603,20 @@ export const COPY = {
   }
 } as const;
 
+/* Client testimonial, added by hand 2026-12-12 (not part of the generated JSON above).
+   Quote is verbatim from the captions of https://www.youtube.com/watch?v=GIH9xVqlXYk at 05:53
+   (one light trim, marked with an ellipsis). Name and business as stated in the video description. */
+export const TM_TESTIMONIAL = {
+  tag: "A CLIENT, IN HER WORDS",
+  quote:
+    "\u201CIt's taken so much of the work and mental load out of that side of the business, so that we have more energy... to focus on helping our patients.\u201D",
+  name: "Briana",
+  role: "Truly Medicinals",
+  aria: "Testimonial from Briana, Truly Medicinals",
+  video_id: "GIH9xVqlXYk",
+  video_title: "Truly Medicinals Client Testimonial",
+  play_label: "Play the Truly Medicinals client video",
+  play_cta: "Watch her story",
+} as const;
+
 export const SECTION_ORDER = ["sticky_bar", "hero", "problem", "surprise", "enemy", "three_steps", "cta_band_1", "what_it_does", "your_style", "proof", "cta_band_2", "who_made_this", "why_this_price", "who_its_for", "everything_you_get", "after_you_pay", "faq", "last_word", "footer"] as const;
