@@ -42,6 +42,7 @@ import { PaymentStyles, paymentTheme } from "../../theme";
 import { GA_PLAN_PRICE_ID, GA_PLAN_VALUE, GA_PRICE_ID, GA_VALUE, WFK } from "../config";
 import { GA_COPY as C } from "./accelerator-copy";
 import { prefillBuyer } from "./buyer";
+import { TmQuote } from "./testimonial";
 import { flushClubPurchase, startPixel, trackGaPurchaseOnce, trackPurchaseOnce } from "./pixel";
 
 const UPSELL_TOKEN_KEY = "vibe.checkout.upsell.v1"; // the hosted script's one click token
@@ -657,6 +658,7 @@ export function AcceleratorPage() {
                 ))}
               </ul>
               <p className="club-proof__close">{C.math.close}</p>
+              <TmQuote quote={C.testimonial} />
             </div>
             <div className="v2co-card v2co-pay club-pricecard">
               <h2 className="club-h2 club-h2--sm">{C.price.heading}</h2>

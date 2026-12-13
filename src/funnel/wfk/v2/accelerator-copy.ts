@@ -70,6 +70,10 @@ export const GA_COPY = {
     close: "We won't add up a giant total value. The price is $997, the math is yours.",
   },
 
+  // Verbatim from https://www.youtube.com/watch?v=GIH9xVqlXYk at 05:27 (Briana, Truly Medicinals).
+  testimonial:
+    "\u201CI never would've been able to prompt the employee and set up the certain skills that Chris and Toni have set up for our employee...\u201D",
+
   price: {
     heading: "The price and the payment plan",
     lines: [

@@ -12,6 +12,7 @@ import { HERO_MEDIA } from "./hero-media";
 import { Builds, FxBook, FxEdit, FxLead, FxNotify, useFx } from "./motion";
 import { correctedNow, syncServerClock } from "./clock";
 import { startPixel, trackInitiateCheckout } from "./pixel";
+import { TmTestimonial } from "./testimonial";
 
 const IMG = "/static/wfk";
 const STACK = "/static/wfk/stack";
@@ -718,6 +719,7 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
               </li>
             ))}
           </ul>
+          <TmTestimonial />
         </div>
       </section>
 
