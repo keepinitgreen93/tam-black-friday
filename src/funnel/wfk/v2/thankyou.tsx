@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { readCheckoutOrder } from "../../../integrations/payments";
 import { IS_PREVIEW } from "../../preview";
 import { WFK } from "../config";
+import { KitVideo } from "./KitVideo";
 import { flushClubPurchase, flushGaPurchase, flushKitPurchase, startPixel, trackPurchaseOnce } from "./pixel";
 import { CF_ENABLED, cfOrder, readCfSession, type PaidItem } from "./square";
 
@@ -109,6 +110,7 @@ export function ThankYouPageV2() {
               <h1 className="club-h1 ty-h1" id="ty-h">
                 You are in. Check your email for your login.
               </h1>
+              <KitVideo slug="iak-thank-you" label="Watch: what to do next with your kit" />
               <div className="v2-copy ty-lead">
                 <p data-wfk-portal-note>
                   We sent your client portal login to the email you used at checkout. Your kit is

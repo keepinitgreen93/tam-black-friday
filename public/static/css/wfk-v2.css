@@ -856,3 +856,16 @@ body:has(.v2) { background: var(--v2-a); }
 .ty-note { margin: 22px 0 0 !important; padding: 16px; border-radius: 14px; border: 1px solid var(--v2-line); background: rgba(6, 9, 20, 0.45); font-size: 0.9375rem; color: var(--v2-dim); }
 .ty-note strong { color: var(--v2-text); }
 @media (min-width: 760px) { .ty-card { padding: 36px 36px; } .ty-hero { padding: 20px 0 80px; } }
+
+/* Kit page video (src/funnel/wfk/v2/KitVideo.tsx): the shared branded player (.bfp, styles.css), sized and spaced for the v2 pages.
+   The slot is an empty 16:9 box in the server HTML, so nothing shifts when the player mounts. */
+.v2 .kit-vsl { max-width: 880px; margin: 22px auto 24px !important; border-radius: var(--v2-r-sm); border-color: var(--v2-line-2); }
+.v2 .club-hero__in > .kit-vsl, .v2 .club-down > .kit-vsl, .v2 .ty-card > .kit-vsl { max-width: none; margin: 14px 0 18px !important; }
+@media (max-width: 599px) { .v2 .kit-vsl { margin: 16px auto 18px !important; } }
+@media (min-width: 900px) {
+  /* Academy upsell: the headline spans the top, the video sits right under it, then the lede and the buy card (video above the button). */
+  .club-hero__in > .club-h1 { grid-column: 1 / -1; }
+  .v2 .club-hero__in > .kit-vsl { grid-column: 1 / -1; grid-row: 3; width: 100%; max-width: 880px; margin: 6px 0 10px !important; justify-self: start; }
+  .club-hero__in > .club-lede { grid-row: 4; }
+  .club-hero__in > .club-buy { grid-row: 4 / span 2; }
+}

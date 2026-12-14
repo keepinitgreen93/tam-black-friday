@@ -45,6 +45,7 @@ import {
   WFK,
 } from "../config";
 import { CLUB_COPY as C, CLUB_FAQ_LINE } from "./club-copy";
+import { KitVideo } from "./KitVideo";
 import { flushKitPurchase, startPixel, trackClubPurchaseOnce, trackPurchaseOnce } from "./pixel";
 
 const UPSELL_TOKEN_KEY = "vibe.checkout.upsell.v1"; // written by the sealed checkout, read by the sealed upsell block
@@ -506,6 +507,7 @@ export function ClubUpsellPage() {
                 </span>
               </p>
               <h1 className="club-h1">{C.hero.heading}</h1>
+              <KitVideo slug="iak-upsell-academy" label="Watch: the Business Growth Academy" />
               <div className="club-buy v2co-card v2co-pay">
                 <p className="club-price">
                   <span className="v2co-chip">$97</span>
@@ -641,6 +643,7 @@ export function ClubUpsellPage() {
                 <h1 className="club-h1 club-h1--down" id="club-down-h">
                   {C.downsell.heading}
                 </h1>
+                <KitVideo slug="iak-downsell-academy" label="Watch: the Business Growth Academy at half off" />
                 <p className="club-price">
                   <span className="v2co-chip">$48.50</span>
                   <span className="club-price__txt">{C.downsell.body_lines[1]}</span>

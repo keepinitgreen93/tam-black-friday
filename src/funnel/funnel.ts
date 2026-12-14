@@ -2,7 +2,7 @@
    popups, order buttons, share link). Ported 1:1 from assets/js/funnel.js;
    runs once per page after the markup is in the document. */
 import { TAM_FUNNEL } from "./config";
-import { videoUrl } from "./media";
+import { probeVideoFile, videoUrl } from "./media";
 import { mountPlayer } from "./player";
 
 let lastFocus: Element | null = null;
@@ -30,21 +30,6 @@ export function closeModal(modal: HTMLElement) {
     history.replaceState(history.state, "", location.pathname + location.search);
   }
   if (lastFocus instanceof HTMLElement) lastFocus.focus();
-}
-
-/** Called only after the video element reports a load error. The files are known to exist, so
-    this never gates showing the player. "no" means the host answered 404/410 for the file, which
-    is a real, permanent miss: the section is hidden. Anything else (network, 5xx, blocked) is
-    "unknown", and the player shows its error panel with a retry button instead. */
-async function probeVideoFile(src: string): Promise<"yes" | "no" | "unknown"> {
-  try {
-    const res = await fetch(src, { headers: { Range: "bytes=0-0" }, cache: "no-store" });
-    void res.body?.cancel();
-    if (res.status === 404 || res.status === 410) return "no";
-    return res.ok ? "yes" : "unknown";
-  } catch {
-    return "unknown";
-  }
 }
 
 /* Video slots: <div class="vsl" data-vsl> sits inside the hero, right under the headline, with
