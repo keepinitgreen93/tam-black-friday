@@ -9,6 +9,7 @@ import { IS_PREVIEW } from "../../preview";
 import { WFK, WFK_SALES, kitPriceRisesAtMs, salesPhase, salesPrice, type WfkSalesPhase } from "../config";
 import { COPY } from "./copy";
 import { HERO_MEDIA } from "./hero-media";
+import { KitVideo } from "./KitVideo";
 import { Builds, FxBook, FxEdit, FxLead, FxNotify, useFx } from "./motion";
 import { correctedNow, syncServerClock } from "./clock";
 import { startPixel, trackInitiateCheckout } from "./pixel";
@@ -426,6 +427,7 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
             <span className="v2-h1__m">{tt(stack[4]!.text)}</span>{" "}
             <span className="v2-h1__tail">{stack[5]!.text}</span>
           </h1>
+          <KitVideo slug="iak-sales-vsl" label="Watch: the Instant Authority Website and Funnel Kit" mini />
           <p className="v2-hero__sub">
             {h.body_lines[0]} <span className="v2-chip">{tt(hc.price_chip)}</span>
           </p>

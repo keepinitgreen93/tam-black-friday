@@ -51,3 +51,18 @@ export function videoUrl(path: string): string {
   if (mapped) return mapped;
   return path.startsWith("/v/") ? videoBase() + path.slice(3) : path;
 }
+
+/** Called only after the video element reports a load error. The files are known to exist, so
+    this never gates showing the player. "no" means the host answered 404/410 for the file, which
+    is a real, permanent miss: the section is hidden. Anything else (network, 5xx, blocked) is
+    "unknown", and the player shows its error panel with a retry button instead. */
+export async function probeVideoFile(src: string): Promise<"yes" | "no" | "unknown"> {
+  try {
+    const res = await fetch(src, { headers: { Range: "bytes=0-0" }, cache: "no-store" });
+    void res.body?.cancel();
+    if (res.status === 404 || res.status === 410) return "no";
+    return res.ok ? "yes" : "unknown";
+  } catch {
+    return "unknown";
+  }
+}

@@ -26,6 +26,10 @@ export type PlayerOptions = {
   onMissing: () => void;
   /** Resolves "no" only when the bucket says the file is not there. */
   probe: (src: string) => Promise<"yes" | "no" | "unknown">;
+  /** The files carry no burned-in captions: show the <track> (English) instead of forcing it off. Default false. */
+  captions?: boolean;
+  /** Float the player as a mini player when it scrolls away while playing. Default true. */
+  mini?: boolean;
 };
 
 /* Lucide glyphs (lucide-react is already a dependency of this project); one icon family. */
@@ -110,12 +114,14 @@ export function mountPlayer(
   video.controls = false;
 
   // Burned-in captions: keep the track for assistive tech, never turn it on.
+  // (opts.captions: the file has none burned in, so the track is shown instead.)
   const track = video.querySelector("track");
-  track?.removeAttribute("default");
+  if (!opts.captions) track?.removeAttribute("default");
   const silenceTracks = () => {
+    const want = opts.captions ? "showing" : "disabled";
     for (let i = 0; i < video.textTracks.length; i++) {
       const t = video.textTracks[i];
-      if (t && t.mode !== "disabled") t.mode = "disabled";
+      if (t && t.mode !== want) t.mode = want;
     }
   };
   video.textTracks.addEventListener?.("addtrack", silenceTracks);
@@ -844,6 +850,7 @@ export function mountPlayer(
         if (dock === "main") {
           // Out of view and playing (muted autoplay counts): float it. A paused video stays put.
           if (
+            opts.mini !== false &&
             ratio < 0.08 &&
             !video.paused &&
             !video.ended &&
