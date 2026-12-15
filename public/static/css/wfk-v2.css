@@ -869,3 +869,68 @@ body:has(.v2) { background: var(--v2-a); }
   .club-hero__in > .club-lede { grid-row: 4; }
   .club-hero__in > .club-buy { grid-row: 4 / span 2; }
 }
+
+/* ---------- Hero fits the first screen (Chris, 2026-12-14) ----------
+   Sales page only (.v2-hero exists nowhere else). The H1, the 16:9 video and the main button must all sit inside the first
+   viewport, no scrolling, at 1366x768 up to 1920x1080 and on phones (390x844, 375x667).
+   How: (1) every size in the H1 follows a hero unit --hf = the smaller of 1vw and 1.45% of the screen height, so the headline
+   gets shorter on short screens; (2) the video width is the screen height left after the bars, headline and button, times 16/9,
+   never above 880px; (3) the hero is a flex column so the eyebrow, the sub line and the price note can sit BELOW the button
+   (reordered with `order`, copy unchanged). The eyebrow stays above the headline on tall desktops (1000px+).
+   --vh uses svh where supported so a phone's browser bar never hides the button. */
+.v2-hero { --vh: 1vh; --hero-chrome: 104px; --hero-pt: 12px; --hero-btn: 56px; --hero-gap: clamp(10px, calc(var(--vh) * 1.6), 18px); --hero-eb: 0px; --hf: min(1vw, calc(var(--vh) * 1.45)); }
+@supports (height: 1svh) { .v2-hero { --vh: 1svh; } }
+.v2-hero > .v2-wrap { display: flex; flex-direction: column; align-items: center; }
+.v2-hero > .v2-wrap > * { width: 100%; }
+.v2-hero .v2-h1 { order: 1; }
+.v2-hero .kit-vsl { order: 2; }
+.v2-hero .v2-hero__cta { order: 3; }
+.v2-hero .v2-eyebrow { order: 4; }
+.v2-hero .v2-hero__sub { order: 5; }
+.v2-hero .v2-hero__note { order: 6; }
+.v2-hero .v2-offer { order: 7; }
+.v2-hero .v2-micro { order: 8; }
+.v2-hero .v2-credit { order: 9; }
+.v2-hero .v2-eyebrow { margin: 22px auto 0 !important; }
+.v2-hero .v2-hero__sub { margin: 14px auto 8px !important; }
+.v2-hero .v2-hero__cta { margin: 0 auto; }
+
+/* Phones and small tablets */
+@media (max-width: 759px) {
+  .v2-hero { --hero-chrome: 96px; --hero-pt: 12px; --hf: min(1vw, calc(var(--vh) * 1.4)); padding: var(--hero-pt) 0 44px; }
+  .v2-hero .v2-h1__s { font-size: calc(var(--hf) * 5.9); line-height: 1.05; margin-bottom: 0.04em; }
+  .v2-hero .v2-h1__giant { font-size: calc(var(--hf) * 16.5); line-height: 0.86; }
+  .v2-hero .v2-h1__row { font-size: calc(var(--hf) * 7.2); line-height: 0.96; margin-top: 0.08em; }
+  .v2-hero .v2-h1__m { font-size: calc(var(--hf) * 6.6); line-height: 1.08; margin-top: 0.1em; padding-bottom: 0.02em; }
+  .v2-hero .v2-h1__tail { font-size: calc(var(--hf) * 4.3); line-height: 1.25; margin: 6px auto 0; }
+  .v2-hero .kit-vsl { max-width: min(100%, max(240px, calc((100 * var(--vh) - var(--hero-chrome) - var(--hero-pt) - var(--hf) * 52 - var(--hero-btn) - 2 * var(--hero-gap) - 14px) * 16 / 9))); margin: var(--hero-gap) auto var(--hero-gap) !important; }
+  .v2-hero .v2-hero__cta .v2-btn { min-height: 52px; padding: 10px 14px; font-size: 1rem; }
+  .v2-hero { --hero-btn: 52px; }
+  .v2-hero .v2-eyebrow { margin-top: 18px !important; }
+}
+
+/* Desktop and tablets */
+@media (min-width: 760px) {
+  .v2-hero { --hero-pt: 12px; --hf: min(1vw, calc(var(--vh) * 1.45)); padding: var(--hero-pt) 0 72px; }
+  .v2-hero .v2-h1__s { font-size: clamp(1.15rem, calc(var(--hf) * 3.1), 2.75rem); line-height: 1.04; margin-bottom: 0.04em; }
+  .v2-hero .v2-h1__giant { font-size: clamp(2.6rem, calc(var(--hf) * 8), 9rem); line-height: 0.86; }
+  .v2-hero .v2-h1__row { font-size: clamp(1.35rem, calc(var(--hf) * 4.1), 4.5rem); line-height: 0.98; margin-top: 0.1em; }
+  .v2-hero .v2-h1__m { font-size: clamp(1.25rem, calc(var(--hf) * 3.4), 3.75rem); line-height: 1.1; margin-top: 0.12em; padding-bottom: 0.03em; }
+  .v2-hero .v2-h1__tail { font-size: clamp(1rem, calc(var(--hf) * 1.9), 1.625rem); line-height: 1.25; margin: calc(var(--hf) * 0.7) auto 0; }
+  .v2-hero .kit-vsl { max-width: min(880px, max(300px, calc((100 * var(--vh) - var(--hero-chrome) - var(--hero-pt) - var(--hero-eb) - var(--hf) * 22.8 - var(--hero-btn) - 2 * var(--hero-gap) - 14px) * 16 / 9))); margin: var(--hero-gap) auto var(--hero-gap) !important; }
+}
+@media (min-width: 1000px) {
+  .v2-hero .v2-h1__row { white-space: nowrap; }
+}
+/* Narrow phones (375, 360): the countdown strip stays on ONE line so the bars take 96px, not 119px. */
+@media (max-width: 399px) {
+  .v2-top .v2-timer--coral { gap: 3px 5px; flex-wrap: nowrap; }
+  .v2-top .v2-timer--coral .v2-timer__lbl { font-size: 0.6875rem; white-space: nowrap; }
+  .v2-top .v2-timer--coral .v2-timer__clock { gap: 3px; }
+  .v2-top .v2-timer--coral .v2-timer__u { padding: 3px 4px; gap: 2px; }
+}
+/* Tall desktops: the eyebrow keeps its place above the headline. */
+@media (min-width: 900px) and (min-height: 1000px) {
+  .v2-hero { --hero-eb: 42px; }
+  .v2-hero .v2-eyebrow { order: 0; margin: 0 auto 14px !important; }
+}
