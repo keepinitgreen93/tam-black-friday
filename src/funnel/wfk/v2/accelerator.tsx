@@ -644,6 +644,7 @@ export function AcceleratorPage() {
                         {busy ? "Processing..." : label}
                       </button>
                     ) : null}
+                    {!(mode === "form" && formOpen) ? <p className="ga-acad" data-ga-academy-note>{C.buy.academy_note}</p> : null}
                     {oneClickError ? (
                       <>
                         <p className="club-err" role="alert">
@@ -703,6 +704,7 @@ export function AcceleratorPage() {
                       {busy ? "Processing..." : label}
                     </button>
                   ) : null}
+                  {!(mode === "form" && formOpen) ? <p className="ga-acad" data-ga-academy-note>{C.buy.academy_note}</p> : null}
                   {oneClickError ? (
                     <>
                       <p className="club-err" role="alert">

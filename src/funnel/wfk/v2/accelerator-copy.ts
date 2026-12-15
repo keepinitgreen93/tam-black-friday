@@ -30,6 +30,9 @@ export const GA_COPY = {
     choose: "Choose how you pay",
     decline: "No thanks, I'll pass on the Accelerator",
     fine: "All sales final.",
+    // Approved by Chris 2026-12-15: small text directly under the main button of the offer view and of the split pay downsell.
+    academy_note:
+      "Already in the Academy? We refund that payment and pause it for 90 days. After that, you keep going on whichever plan fits you.",
     card_note: "Your card details, one time. Your name and email are already filled in from your order.",
   },
 
