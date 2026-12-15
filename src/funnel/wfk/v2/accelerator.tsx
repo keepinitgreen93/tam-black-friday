@@ -11,11 +11,15 @@
      the chosen price, name and email prefilled from the kit checkout (./buyer.ts), one page, no phone or address.
    If the one click block reports the offer unavailable, or fails, the page falls back to the card form.
 
-   FLOW
-   - Yes (either way) -> the kit thank-you page (one click: the block's nextPath; form: onSuccess).
-   - "No thanks, I'll pass on the Accelerator" -> the Foundation bridge on this page ("Want us to build the whole thing?")
+   FLOW (2026-12-15: video on the offer, plan moved to its own downsell view)
+   - Offer view: headline, video (iak-upsell-accelerator), the $997 button. No plan choice here any more.
+   - "No thanks, I'll pass on the Accelerator" -> the SPLIT PAY DOWNSELL view on this page (same pattern as the Academy
+     $48.50 downsell: no navigation, the same one click token): headline, video (iak-downsell-accelerator), the 3 x $347
+     plan and its button. Same charge code as before (plan "plan": GA_PLAN_PRICE_ID, ConvertFUSE offer accelerator-split).
+   - Yes (either view) -> the kit thank-you page (one click: the block's nextPath; form: onSuccess).
+   - "No thanks" on the downsell -> the Foundation bridge on this page ("Want us to build the whole thing?")
      -> "Apply" goes to /foundation, "No thanks, take me to my kit" goes to the kit thank-you page.
-     The offer stays mounted (hidden) under the bridge, so a charge already in flight still finishes and navigates.
+     The sealed block and the card form mount only in the view on screen; a decline is disabled while a charge runs.
    - Direct visit with no kit order: the page still works on the card form.
 
    KIT ORDER KEPT SAFE
@@ -43,6 +47,7 @@ import { PaymentStyles, paymentTheme } from "../../theme";
 import { GA_PLAN_PRICE_ID, GA_PLAN_VALUE, GA_PRICE_ID, GA_VALUE, WFK } from "../config";
 import { GA_COPY as C } from "./accelerator-copy";
 import { prefillBuyer } from "./buyer";
+import { KitVideo } from "./KitVideo";
 import { TmQuote } from "./testimonial";
 import { flushClubPurchase, flushKitPurchase, startPixel, trackGaPurchaseOnce, trackPurchaseOnce } from "./pixel";
 
@@ -272,34 +277,14 @@ function Top() {
   );
 }
 
-function PlanPick({ plan, onPick, disabled }: { plan: Plan; onPick: (p: Plan) => void; disabled: boolean }) {
-  return (
-    <fieldset className="ga-plans" disabled={disabled}>
-      <legend className="ga-plans__lbl">{C.buy.choose}</legend>
-      {(["full", "plan"] as const).map((p) => {
-        const o = C.buy[p];
-        return (
-          <label key={p} className={`ga-plan${plan === p ? " is-on" : ""}`} data-ga-plan={p}>
-            <input type="radio" name="ga-plan" value={p} checked={plan === p} onChange={() => onPick(p)} />
-            <span className="ga-plan__txt">
-              <strong>{o.title}</strong>
-              <span>{o.sub}</span>
-            </span>
-            <span className="v2co-chip ga-plan__chip">{o.chip}</span>
-          </label>
-        );
-      })}
-    </fieldset>
-  );
-}
-
 /* ---------- page ---------- */
 
 export function AcceleratorPage() {
   const catalog = useGaCatalog();
+  // plan "full" = the $997 offer view; plan "plan" = the 3 x $347 split pay downsell view (and the bridge after it).
   const [plan, setPlan] = useState<Plan>("full");
   const [mode, setMode] = useState<Mode | null>(null);
-  const [stage, setStage] = useState<"offer" | "foundation">("offer");
+  const [stage, setStage] = useState<"offer" | "downsell" | "foundation">("offer");
   const [formOpen, setFormOpen] = useState(false);
   const [kitOrderId, setKitOrderId] = useState("");
   const [hasKit, setHasKit] = useState(false);
@@ -307,6 +292,7 @@ export function AcceleratorPage() {
   const [previewAsked, setPreviewAsked] = useState(false);
   const buyRef = useRef<HTMLDivElement | null>(null);
   const bridgeRef = useRef<HTMLElement | null>(null);
+  const downsellRef = useRef<HTMLElement | null>(null);
   const formHost = useRef<HTMLDivElement | null>(null);
 
   // Restore: kit order snapshot, pixel, and after a bank redirect the same mode and plan.
@@ -351,6 +337,7 @@ export function AcceleratorPage() {
     const saved = ret ? readState() : null;
     if (saved) {
       setPlan(saved.plan);
+      if (saved.plan === "plan") setStage("downsell"); // back from a bank redirect on the downsell
       setMode(saved.mode);
       if (saved.mode === "form") setFormOpen(true);
       return;
@@ -432,12 +419,6 @@ export function AcceleratorPage() {
     if (oneClick.accept()) storeState({ mode: "oneclick", plan });
   };
 
-  const pick = (p: Plan) => {
-    if (busy) return;
-    setPreviewAsked(false);
-    setPlan(p);
-  };
-
   const toForm = () => {
     setMode("form");
     setFormOpen(true);
@@ -451,6 +432,25 @@ export function AcceleratorPage() {
     window.setTimeout(() => window.location.assign(WFK.PATHS.THANK_YOU), 1500);
   };
 
+  // "No thanks" on the offer: slide in the split pay downsell on this page (never a navigation, the one click token
+  // stays unspent). No 3 x $347 price in the catalog (rare)? Then straight to the Foundation bridge as before.
+  const declineOffer = () => {
+    if (busy) return;
+    setPreviewAsked(false);
+    if (catalog && !catalog.plan) {
+      decline();
+      return;
+    }
+    setPlan("plan");
+    setStage("downsell");
+    window.requestAnimationFrame(() => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+      downsellRef.current?.focus({ preventScroll: true });
+    });
+  };
+
+  // "No thanks" on the downsell (or the offer without a plan price): the Foundation bridge.
   const decline = () => {
     if (busy) return;
     setPreviewAsked(false);
@@ -472,7 +472,13 @@ export function AcceleratorPage() {
   };
 
   const declineBtn = (
-    <button type="button" className="club-no" onClick={decline} disabled={busy} data-ga-decline>
+    <button
+      type="button"
+      className="club-no"
+      onClick={stage === "downsell" ? decline : declineOffer}
+      disabled={busy}
+      data-ga-decline
+    >
       {C.buy.decline}
     </button>
   );
@@ -505,7 +511,7 @@ export function AcceleratorPage() {
       </div>
     );
 
-  const engine =
+  const engineEl =
     !preview && !CF_ENABLED && mode === "oneclick" && ref ? (
       <div
         className={`tam-checkout tam-checkout--offer club-engine${oneClick.state.needsPayment ? " club-engine--pay" : ""}`}
@@ -518,7 +524,7 @@ export function AcceleratorPage() {
       </div>
     ) : null;
 
-  const form =
+  const formEl =
     !CF_ENABLED && mode === "form" && formOpen && !missing ? (
       <div className="ga-form" data-ga-form>
         <p className="ga-form__note">{C.buy.card_note}</p>
@@ -540,6 +546,9 @@ export function AcceleratorPage() {
       </div>
     ) : null;
 
+  // The sealed block and the card form live in the view on screen (offer, or the downsell card), never both.
+  const engine = engineEl;
+  const form = formEl;
   const oneClickError = CF_ENABLED ? cfErr : mode === "oneclick" && oneClick.state.error;
 
   return (
@@ -597,6 +606,69 @@ export function AcceleratorPage() {
         </main>
       ) : null}
 
+      {/* SPLIT PAY DOWNSELL (after "No thanks" on the offer): same page, own video, the 3 x $347 plan. */}
+      {stage === "downsell" ? (
+        <main>
+          <section className="club-hero club-hero--down ga-hero--down">
+            <div className="v2co-wrap club-narrow">
+              <section
+                className="v2co-card v2co-pay club-down ga-down"
+                aria-labelledby="ga-down-h"
+                tabIndex={-1}
+                ref={downsellRef}
+                data-ga-downsell
+              >
+                <p className="v2co-eyebrow">{C.eyebrow}</p>
+                <h1 className="club-h1 club-h1--down" id="ga-down-h">
+                  {C.downsell.heading}
+                </h1>
+                <KitVideo slug="iak-downsell-accelerator" label="Watch: split the Growth Accelerator into 3 payments" />
+                <p className="club-price">
+                  <span className="v2co-chip">{C.buy.plan.chip}</span>
+                  <span className="club-price__txt">{C.buy.plan.title}</span>
+                </p>
+                <p className="club-terms">{C.buy.plan.sub}</p>
+                {missing ? (
+                  quiet
+                ) : (
+                  <div className="club-cta">
+                    {!(mode === "form" && formOpen) ? (
+                      <button
+                        type="button"
+                        className="v2-btn v2-btn--block club-btn"
+                        onClick={onAccept}
+                        disabled={busy || !ready}
+                        aria-busy={busy || undefined}
+                        data-ga-accept
+                      >
+                        {busy ? "Processing..." : label}
+                      </button>
+                    ) : null}
+                    {oneClickError ? (
+                      <>
+                        <p className="club-err" role="alert">
+                          {oneClickError}
+                        </p>
+                        {!CF_ENABLED ? (
+                          <button type="button" className="club-no" onClick={toForm} data-ga-use-card>
+                            Pay with a card instead
+                          </button>
+                        ) : null}
+                      </>
+                    ) : null}
+                    {form}
+                    {preview && previewAsked ? <p className="club-note">{C.preview_note}</p> : null}
+                    {declineBtn}
+                  </div>
+                )}
+                {engine}
+                <p className="club-fine">{C.buy.fine}</p>
+              </section>
+            </div>
+          </section>
+        </main>
+      ) : null}
+
       <main hidden={stage !== "offer"}>
         {/* HERO: headline, plan choice, buy button above the fold on a phone */}
         <section className="club-hero">
@@ -610,9 +682,11 @@ export function AcceleratorPage() {
               </p>
             ) : null}
             <h1 className="club-h1">{C.h1}</h1>
+            {stage === "offer" ? (
+              <KitVideo slug="iak-upsell-accelerator" label="Watch: the 2027 Growth Accelerator" />
+            ) : null}
             <div className="club-buy v2co-card v2co-pay ga-buy" ref={buyRef} id="ga-buy">
               <p className="v2co-eyebrow">{C.eyebrow}</p>
-              <PlanPick plan={plan} onPick={pick} disabled={busy || (mode === "form" && formOpen && isReturn)} />
               {missing ? (
                 quiet
               ) : (
@@ -643,12 +717,12 @@ export function AcceleratorPage() {
                       ) : null}
                     </>
                   ) : null}
-                  {form}
+                  {stage === "offer" ? form : null}
                   {preview && previewAsked ? <p className="club-note">{C.preview_note}</p> : null}
                   {declineBtn}
                 </div>
               )}
-              {engine}
+              {stage === "offer" ? engine : null}
               <p className="club-fine">{C.buy.fine}</p>
             </div>
             <p className="club-lede">{C.lede}</p>
