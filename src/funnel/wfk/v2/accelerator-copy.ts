@@ -30,6 +30,9 @@ export const GA_COPY = {
     choose: "Choose how you pay",
     decline: "No thanks, I'll pass on the Accelerator",
     fine: "All sales final.",
+    // Approved by Chris 2026-12-15: small text directly under the main button of the offer view and of the split pay downsell.
+    academy_note:
+      "Already in the Academy? We refund that payment and pause it for 90 days. After that, you keep going on whichever plan fits you.",
     card_note: "Your card details, one time. Your name and email are already filled in from your order.",
   },
 
@@ -78,7 +81,6 @@ export const GA_COPY = {
     heading: "The price and the payment plan",
     lines: [
       "$997 one time.",
-      "Prefer to spread it out? Pick 3 payments of $347. That's $1,041 in total, $44 more than paying in full. You get the same install, the same Product Champ setup and the same kickoff call either way.",
       "All sales are final.",
     ],
   },
@@ -106,6 +108,11 @@ export const GA_COPY = {
   last: {
     heading: "Want my team to set it up for you?",
     sub: "Say yes and we install your Digital CGO, set up your Product Champ account and get on a kickoff call with you.",
+  },
+
+  // After "No thanks" on the offer: the split pay downsell view (same page). The plan copy is C.buy.plan.
+  downsell: {
+    heading: "Prefer to split it up?",
   },
 
   // After "No thanks": a short bridge to the AI Growth Foundation application (/foundation).

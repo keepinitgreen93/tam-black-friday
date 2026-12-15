@@ -1,5 +1,5 @@
 // Real-Chrome QA for the Instant Authority Kit page videos (KitVideo.tsx).
-// Usage: node scripts/qa/iak-videos.mjs <baseUrl> <outDir> <width> [mobile] [pages=sales,upsell,downsell,thankyou]
+// Usage: node scripts/qa/iak-videos.mjs <baseUrl> <outDir> <width> [mobile] [pages=sales,upsell,downsell,thankyou,accelerator,accelerator_downsell]
 // Drives real Chrome over CDP: muted autoplay, the sound overlay, captions, mini player (sales), layout order
 // (video under the headline and above the button), console errors, media requests, screenshots.
 // It NEVER clicks a buy or Yes button and blocks the Meta pixel. The upsell page needs an order in the tab, so it
@@ -18,6 +18,9 @@ const DEFS = {
   upsell: { path: '/digital-cgo', slug: 'iak-upsell-academy', mini: false, session: true },
   downsell: { path: '/digital-cgo', slug: 'iak-downsell-academy', mini: false, session: true, toDownsell: true },
   thankyou: { path: '/website-funnel-kit/thank-you', slug: 'iak-thank-you', mini: false, session: false },
+  // Growth Accelerator (2026-12-15): the $997 offer, and the split pay downsell after its "No thanks".
+  accelerator: { path: '/growth-accelerator', slug: 'iak-upsell-accelerator', mini: false, session: true },
+  accelerator_downsell: { path: '/growth-accelerator', slug: 'iak-downsell-accelerator', mini: false, session: true, toDownsell: true, downSel: '[data-ga-downsell] .bfp' },
 };
 
 const out = [];
@@ -60,7 +63,7 @@ for (const key of PAGES.split(',')) {
     await sleep(800);
     const ok = await b.evalJS(`(()=>{const x=[...document.querySelectorAll('button.club-no')].find(b=>/no thanks/i.test(b.textContent));if(!x)return false;x.click();return true})()`);
     res.checks.reachedDownsellViaNoThanks = ok;
-    for (let i = 0; i < 60; i++) { if (await J(`!!document.querySelector('[data-club-downsell] .bfp')`)) break; await sleep(250); }
+    for (let i = 0; i < 60; i++) { if (await J(`!!document.querySelector('${d.downSel || '[data-club-downsell] .bfp'}')`)) break; await sleep(250); }
   }
   res.checks.finalPath = await J(`location.pathname`);
   res.checks.playerMounted = await J(`!!document.querySelector('.bfp')`);
