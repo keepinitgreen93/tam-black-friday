@@ -2,12 +2,14 @@
    Copy: ./copy.ts, generated verbatim from the approved sales-page-copy.json. Styles: public/static/css/wfk-v2.css.
    Every buy button goes to WFK.PATHS.CHECKOUT with the visitor's query string passed through, fires the Meta Pixel
    InitiateCheckout event, then continues. The price is KIT_PRICE in ../config.ts. */
-import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
-import { Check, X } from "lucide-react";
+import { Fragment, useEffect, useRef, type MouseEvent, type ReactNode } from "react";
+import { Check, Plus, X } from "lucide-react";
 
 import { IS_PREVIEW } from "../../preview";
 import { KIT_PRICE, WFK } from "../config";
+import { captureAttribution } from "./attribution";
 import { COPY } from "./copy";
+import { HEADLINE, SUBHEADLINE } from "./headline";
 import { HERO_MEDIA } from "./hero-media";
 import { KitVideo } from "./KitVideo";
 import { Builds, FxBook, FxEdit, FxLead, FxNotify, useFx } from "./motion";
@@ -242,7 +244,10 @@ export function SalesPageV2() {
   useReveal();
   usePauseOffscreen();
   useFx();
-  useEffect(() => startPixel(), []);
+  useEffect(() => {
+    captureAttribution();
+    startPixel();
+  }, []);
 
   const C = COPY;
   const sb = C.sticky_bar;
@@ -251,9 +256,6 @@ export function SalesPageV2() {
   const oc = hc.offer_card;
   const cta = C.hero.cta_label;
   const ctaShort = sb.cta_label_short;
-
-  // Hero H1: the locked sentence, set as a mixed scale stack. The DOM text reads exactly as the approved H1.
-  const stack = h.heading_stack;
 
   const stepsTitle = C.three_steps.heading.split(" ");
 
@@ -280,6 +282,7 @@ export function SalesPageV2() {
   ];
 
   const faq = C.faq.components.faq;
+  const lessons = C.everything_you_get.components.lessons;
 
   return (
     <div className="v2" id="main">
@@ -319,23 +322,28 @@ export function SalesPageV2() {
         <div className="v2-wrap">
           <p className="v2-eyebrow">{h.eyebrow}</p>
           <h1 className="v2-h1">
-            <span className="v2-h1__s">{stack[0]!.text}</span>{" "}
-            <span className="v2-h1__giant">{stack[1]!.text.toLowerCase()}</span>{" "}
-            <span className="v2-h1__row">
-              <span className="v2-h1__l v2-h1__l--accent">{stack[2]!.text.toLowerCase()}</span>{" "}
-              <span className="v2-h1__l">{stack[3]!.text.toLowerCase()}</span>
-            </span>{" "}
-            <span className="v2-h1__m">{stack[4]!.text}</span>{" "}
-            <span className="v2-h1__tail">{stack[5]!.text}</span>
+            <span className="v2-h1__result">
+              {HEADLINE.result.map((line) => (
+                <span key={line[0]} className="v2-h1__line">
+                  <span>{line[0]}</span> <span>{line[1]}</span>{" "}
+                </span>
+              ))}
+            </span>
+            <span className="v2-h1__without">
+              {HEADLINE.without.map((x) => (
+                <Fragment key={x}>
+                  <span>{x}</span>{" "}
+                </Fragment>
+              ))}
+            </span>
           </h1>
+          <p className="v2-hero__sub">{SUBHEADLINE}</p>
           <KitVideo slug="iak-sales-vsl" label="Watch: the Instant Authority Website and Funnel Kit" mini />
-          <p className="v2-hero__sub">
-            {h.body_lines[0]} <span className="v2-chip">{hc.price_chip}</span>
-          </p>
-
           <div className="v2-hero__cta">
             <Buy label={cta} price={price} className="v2-btn--block v2-btn--shine" where="hero" />
+            <p className="v2-needs">{h.needs}</p>
           </div>
+          <p className="v2-credline">{h.credibility}</p>
           <div className="v2-offer">
             <p className="v2-offer__title">{oc.title}</p>
             <p className="v2-offer__line">{oc.line}</p>
@@ -759,6 +767,40 @@ export function SalesPageV2() {
                     </p>
                     <h3>{s.headline}</h3>
                     <p>{s.line}</p>
+                    <p className="v2-so">{s.so}</p>
+                  </div>
+                </li>
+              ))}
+              <li className="v2-stack__item v2-stack__item--text v2-rv">
+                <div>
+                  <p className="v2-stack__name">
+                    <span>{C.everything_you_get.components.stack.length + 1}</span>
+                    {lessons.name}
+                  </p>
+                  <h3>{lessons.headline}</h3>
+                  <p>{lessons.line}</p>
+                  <p className="v2-so">{lessons.so}</p>
+                  <ul className="v2-lessons">
+                    {lessons.items.map((x) => (
+                      <li key={x}>
+                        <Check aria-hidden="true" size={16} strokeWidth={2.8} />
+                        {x}
+                      </li>
+                    ))}
+                    <li className="is-addon">
+                      <Plus aria-hidden="true" size={16} strokeWidth={2.8} />
+                      {lessons.addon}
+                    </li>
+                  </ul>
+                </div>
+              </li>
+              {C.everything_you_get.components.included.map((x) => (
+                <li key={x.name} className="v2-stack__item v2-stack__item--text v2-rv">
+                  <div>
+                    <p className="v2-inc">{C.everything_you_get.components.included_tag}</p>
+                    <h3>{x.name}</h3>
+                    <p>{x.line}</p>
+                    <p className="v2-so">{x.so}</p>
                   </div>
                 </li>
               ))}
@@ -787,6 +829,7 @@ export function SalesPageV2() {
                       className="v2-btn--block"
                       where="everything"
                     />
+                    <p className="v2-needs">{h.needs}</p>
                     <ul className="v2-micro">
                       {r.micro_lines.map((m) => (
                         <li key={m}>{m}</li>

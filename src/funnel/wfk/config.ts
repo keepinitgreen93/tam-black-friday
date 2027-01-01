@@ -47,6 +47,8 @@ export const WFK = {
   PORTAL_LOGIN_URL: "https://portal.productchamp.io/courses/products/36a65019-5d68-48e7-b2fe-75ffeb6d843b",
   // Business Growth Academy community home. Only the retired /thank-you redirect uses it (unchanged behavior).
   ACADEMY_COMMUNITY_URL: "https://portal.productchamp.io/communities/groups/business-growth-academy/home",
+  // Growth Coach (free, public): any AI agent can read this page. Linked on the thank-you page.
+  GROWTH_COACH_URL: "https://events.trulyauthenticmarketing.com/coach/",
   // Local Pages bonus zip (Google Drive). Thank-you page shows it only to $17 bump buyers.
   LOCAL_PAGES_DOWNLOAD_URL: "https://drive.google.com/uc?export=download&id=1faOtiL9jZOWD7ZoVrC4DYgErw4H6vPQD",
 

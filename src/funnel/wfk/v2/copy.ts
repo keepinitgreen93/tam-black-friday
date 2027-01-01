@@ -1,6 +1,8 @@
 /* Approved sales page copy for the Instant Authority Website and Funnel Kit (Ryan Collins style rebuild).
    GENERATED from TAM Deliverables/tam/higher-funnel-ryan-collins-swipe/10-copy-refresh/copy-refresh-draft.json
    with Chris's 2026-12-12 edits (hero, CTA, verified proof, Setup Workshop status). 19 sections, page order.
+   2027-01-01 (cold traffic pass, Chris): hero headline moved to ./headline.ts, setup time claims and unsourced claims
+   removed, written build lessons, Growth Coach and workshop seat added, "what you need" line added.
    2027-01-01: the expired Dec 31 deadline lines and countdown labels were removed; the price stays $27 (Chris).
    Internal draft notes are deliberately NOT included. */
 /* eslint-disable */
@@ -16,38 +18,10 @@ export const COPY = {
   },
   "hero": {
     "section_id": "hero",
-    "heading": "Get a website that finds you clients. Google and AI assistants recommend you, and your funnels bring real buyers instead of price shoppers.",
-    "body_lines": [
-      "Answer a few questions while you dry off by the pool, approve what you like, and your own AI agent builds the site that gets you recommended, without developer bills or page builder subscriptions."
-    ],
     "cta_label": "Get My Website and Attract More Buyers for $27",
-    "eyebrow": "FOR LOCAL SERVICE BUSINESSES THAT ARE GREAT AT THE WORK AND HARD TO FIND",
-    "heading_stack": [
-      {
-        "text": "Get a website that finds you",
-        "scale": "small"
-      },
-      {
-        "text": "CLIENTS.",
-        "scale": "giant"
-      },
-      {
-        "text": "Google and AI assistants",
-        "scale": "large"
-      },
-      {
-        "text": "recommend you,",
-        "scale": "large"
-      },
-      {
-        "text": "and your funnels bring real buyers",
-        "scale": "medium"
-      },
-      {
-        "text": "instead of price shoppers.",
-        "scale": "small"
-      }
-    ],
+    "eyebrow": "FOR SERVICE BUSINESSES THAT ARE GREAT AT THE WORK AND HARD TO FIND",
+    "needs": "You need Hermes or Grok (your\u00a0AI\u00a0agent) and a domain name.",
+    "credibility": "Built from Chris and Toni Iglesia's combined 10\u00a0years of real website and funnel design experience, plus the design frameworks professionals use, so you can have a site that looks professional and guides people to buy, without learning design yourself.",
     "components": {
       "price_chip": "$27 once",
       "visual_caption": "Your agent builds it while you answer a few questions.",
@@ -58,7 +32,7 @@ export const COPY = {
         "price_note": "one time",
         "micro_lines": [
           "Instant delivery. One payment. All sales final.",
-          "Runs on your own AI agent plan."
+          "You bring Hermes or Grok, and a domain name."
         ]
       },
       "brand_credit": "Made by Chris Iglesia, Truly Authentic Marketing",
@@ -67,7 +41,7 @@ export const COPY = {
         "BUILT FOR GOOGLE AND AI ASSISTANTS",
         "THREE FUNNELS",
         "CRM CONNECTED",
-        "SET UP WITHIN A DAY",
+        "STEP BY STEP LESSONS",
         "ABOUT $5 A MONTH TO HOST"
       ]
     },
@@ -81,7 +55,7 @@ export const COPY = {
       "New lead saved to your CRM",
       "You: Change the banner to say free inspections this month.",
       "Your agent: Done. Take a look on your phone.",
-      "Set up within a day"
+      "Live when you say so"
     ]
   },
   "problem": {
@@ -108,7 +82,7 @@ export const COPY = {
         {
           "column": "THIS KIT",
           "time_label": "TIME",
-          "time": "Set up within a day",
+          "time": "Say it and see a preview",
           "cost_label": "COST",
           "cost": "$27 once, about $5 a month to host"
         }
@@ -120,10 +94,10 @@ export const COPY = {
     "heading": "Your website and funnels can get built while you talk to your AI agent.",
     "body_lines": [
       "Pages, forms, funnels, even a banner change from your phone... an AI agent can do all of it today.",
-      "Picture yourself on vacation. Between beach days you answer a few questions and approve a preview on your phone, and your agent keeps building the site that gets you recommended and the funnels that bring real buyers instead of price shoppers.",
+      "Picture yourself on vacation. Between beach days you answer a few questions and approve a preview on your phone, and your agent keeps building the site and the funnels behind it.",
       "It only builds as well as its instructions. Ask for \"a website\" and you get the page every free generator hands out: a headline, a stock photo and a contact form that goes nowhere.",
       "So I wrote down how I build sites and funnels for clients. What to ask, what to build first, how it should look, how to keep every lead, and how to make the site clear to Google and AI assistants.",
-      "I tested these skills on my own business and on client sites. You install them in your agent, and it follows my playbook."
+      "You install those skills in your agent, and it follows my playbook."
     ],
     "cta_label": "",
     "label": "the surprise."
@@ -162,7 +136,7 @@ export const COPY = {
     "section_id": "three_steps",
     "heading": "THREE STEPS TO YOUR NEW SITE.",
     "body_lines": [
-      "Set up within a day, often within an hour."
+      "Your agent does the building. You answer and approve."
     ],
     "cta_label": "",
     "label": "how it works.",
@@ -202,27 +176,27 @@ export const COPY = {
       "tiles": [
         {
           "title": "Need to be found?",
-          "line": "Service pages, FAQ answers and structured data that help Google and AI assistants understand what you do and where."
+          "line": "Clear service pages and answers that help Google and AI assistants understand your business, so you can be easier to find."
         },
         {
           "title": "Hosting a workshop?",
-          "line": "Registration, thank you, reminders and a replay page, so people hear your expertise before they ask your price."
+          "line": "Sign up, reminders and a replay page, so you can teach once and keep sharing it."
         },
         {
           "title": "Want to sort your buyers?",
-          "line": "A short quiz sends each person to the right offer."
+          "line": "A short quiz sends each person to the right offer, so you can skip the calls that go nowhere."
         },
         {
           "title": "Selling a product?",
-          "line": "Sales page, checkout, bump, one click upsell and thank you page."
+          "line": "A sales page, a checkout and a thank you page, so you can sell without sending an invoice."
         },
         {
           "title": "Leads coming in?",
-          "line": "Every form saves the lead first, then feeds your CRM."
+          "line": "Every form saves the lead first, then feeds your CRM, so you can call people back while they still need you."
         },
         {
           "title": "Want a change?",
-          "line": "Say it from your phone and the page gets edited."
+          "line": "Say it from your phone and the page gets edited, so you can stop waiting on a web person."
         }
       ],
       "closing_line": "Nothing goes live until you say so."
@@ -232,8 +206,7 @@ export const COPY = {
     "section_id": "your_style",
     "heading": "It looks like you, and you steer every step.",
     "body_lines": [
-      "Your agent asks about your business and your customers, then shows you a preview on your phone before anything goes live.",
-      "The design rules are written to the standards of web designers with 10 years of experience."
+      "Your agent asks about your business and your customers, then shows you a preview on your phone before anything goes live."
     ],
     "cta_label": "",
     "label": "your style.",
@@ -317,9 +290,9 @@ export const COPY = {
       "location": "Bethel, Connecticut",
       "signoff": "Chris",
       "credibility_cards": [
-        "Workshop and quiz funnels built across many industries",
+        "Your kit follows the same playbook we use for clients",
         "Websites built for wellness practices and home service companies",
-        "Based in Bethel, Connecticut, since 2020"
+        "Husband and wife team in Bethel, Connecticut, started in 2020"
       ],
       "results_heading": "Some results from clients I have worked with.",
       "results": [
@@ -365,7 +338,7 @@ export const COPY = {
       ],
       "not_for_you_label": "It is not for you if",
       "not_for_you": [
-        "You do not have an AI agent plan and do not want one",
+        "You do not have Hermes or Grok and do not want to set one up",
         "You want a magic button. Your agent needs a few answers and a few approvals from you",
         "You are not ready to build yet. All sales are final, so buy when you are ready"
       ]
@@ -383,60 +356,99 @@ export const COPY = {
           "n": 1,
           "name": "Setup Workshop",
           "headline": "Afraid you will get stuck? Watch me do it first.",
-          "line": "I set it up start to finish on video so you see it done before you do it. It is included as 6 short on demand video lessons in your portal."
+          "line": "I set it up start to finish in 6 short video lessons, ready in your portal.",
+          "so": "So you can see each step done before you try it."
         },
         {
           "n": 2,
           "name": "EmDash + Cloudflare Setup",
           "headline": "Tired of renting a site? Now it is yours.",
-          "line": "A fast site on accounts you own, with no plugins to update."
+          "line": "A fast site on accounts you own, with no plugins to update.",
+          "so": "So you can own your site and stop paying a page builder every month."
         },
         {
           "n": 3,
           "name": "Website Builder",
           "headline": "Hard to find and easy to scroll past?",
-          "line": "Pages written for your business, with clear service pages, answers to the questions people ask, and the structure Google and AI assistants read."
+          "line": "Pages written for your business, with clear service pages, answers to the questions people ask, and the structure Google and AI assistants read.",
+          "so": "So you can show people what you do and why they should call you."
         },
         {
           "n": 4,
           "name": "Workshop Funnel",
           "headline": "Want buyers who already trust you?",
-          "line": "A registration page, a thank you page, reminders and a replay page, so people hear your expertise before they ask your price."
+          "line": "A registration page, a thank you page, reminders and a replay page, so people hear your expertise before they ask your price.",
+          "so": "So you can let people get to know you before you ever talk price."
         },
         {
           "n": 5,
           "name": "Quiz Funnel",
           "headline": "Getting more price shoppers than buyers?",
-          "line": "A short quiz asks what each person needs, then sends them to the result and next step that fits."
+          "line": "A short quiz asks what each person needs, then sends them to the result and next step that fits.",
+          "so": "So you can spend your time with people who fit what you sell."
         },
         {
           "n": 6,
           "name": "Product Funnel",
           "headline": "Great product, no clean way to sell it?",
-          "line": "Sales page, checkout, bump, one click upsell and thank you page."
+          "line": "A sales page, a checkout, an add on offer and a thank you page.",
+          "so": "So you can take orders online while you are busy with clients."
         },
         {
           "n": 7,
           "name": "CRM Connect",
           "headline": "Leads slipping through the cracks?",
-          "line": "Every form feeds the CRM you already use."
+          "line": "Every form feeds the CRM you already use.",
+          "so": "So you can follow up with every lead from one place."
         }
       ],
-      "recap_card": {
-        "title": "Instant Authority Website and Funnel Kit",
+      "lessons": {
+        "name": "Written Build Lessons",
+        "headline": "Not sure what to say to your agent? Copy the words.",
+        "line": "One short lesson for each piece: what to tell your agent, what you will see, and what to do if you get stuck.",
+        "so": "So you can keep moving without guessing what to type.",
         "items": [
-          "Setup Workshop (6 short on demand video lessons in your portal)",
-          "EmDash + Cloudflare Setup",
-          "Website Builder",
+          "EmDash and Cloudflare Setup",
+          "Upgrade Your Existing Site",
+          "Launch Fresh and Find Design Examples",
           "Workshop Funnel",
           "Quiz Funnel",
           "Product Funnel",
           "CRM Connect"
         ],
+        "addon": "Optional: Local Pages and Service Pages, with the $17 add on"
+      },
+      "included": [
+        {
+          "name": "Growth Coach 2027 Plan",
+          "line": "An AI coach asks you one question at a time and turns your answers into a plan for your year.",
+          "so": "So you can start the year knowing what to work on first."
+        },
+        {
+          "name": "A seat at our next live workshop",
+          "line": "Join Chris and Toni live online. Your invite comes by email.",
+          "so": "So you can ask your questions live."
+        }
+      ],
+      "included_tag": "Included",
+      "recap_card": {
+        "title": "Instant Authority Website and Funnel Kit",
+        "items": [
+          "Setup Workshop (6 short video lessons)",
+          "EmDash + Cloudflare Setup",
+          "Website Builder",
+          "Workshop Funnel",
+          "Quiz Funnel",
+          "Product Funnel",
+          "CRM Connect",
+          "Written Build Lessons for every piece",
+          "Growth Coach 2027 Plan",
+          "A seat at our next live workshop"
+        ],
         "price": "$27",
         "price_note": "one time",
         "micro_lines": [
-          "Delivered the moment you pay, inside your client portal login.",
+          "Your kit is ready the moment you pay, inside your client portal.",
           "Add Local Pages for $17 at checkout: a page for each town and service you want to be found for."
         ]
       }
@@ -495,7 +507,7 @@ export const COPY = {
         },
         {
           "q": "What do I need?",
-          "a": "A Cloudflare account to host your site, a GitHub account to store your code (free works), your own domain and an AI agent plan. Your kit has a version for Hermes and a version for Grok."
+          "a": "Hermes or Grok as your AI agent, and a domain name. Your kit has a version for each agent. Your agent also walks you through opening a Cloudflare account to host your site and a GitHub account to store it (free works)."
         },
         {
           "q": "Will this get me recommended by Google and AI assistants?",
@@ -506,8 +518,8 @@ export const COPY = {
           "a": "Building and designing is free. When you launch, hosting on Cloudflare is about $5 a month. You bring your own domain and AI agent plan."
         },
         {
-          "q": "How fast can I be live?",
-          "a": "Set up within a day, often within an hour. Within 24 to 48 hours you are ready to keep editing and add your integrations."
+          "q": "When does my site go live?",
+          "a": "When you say so. Everything is a private preview until you approve it, and you can take it one lesson at a time."
         },
         {
           "q": "Do I have to replace my current website?",
@@ -519,7 +531,7 @@ export const COPY = {
         },
         {
           "q": "What if I get stuck?",
-          "a": "Ask your agent. It answers in plain words. The Setup Workshop is included as 6 short on demand video lessons in your portal, so you can watch each step."
+          "a": "Ask your agent. It answers in plain words. You also get 6 short video lessons and a written lesson for each piece, with the exact words to give your agent."
         },
         {
           "q": "Does it work with my CRM?",
@@ -549,7 +561,7 @@ export const COPY = {
       "ps_heading": "P.S. If you scrolled straight down here",
       "ps_lines": [
         "A website built to be easy for Google and AI assistants to recommend, plus three funnels built for real buyers.",
-        "Set up by your own AI agent within a day, for $27 once, with no developer bills and no page builder subscription."
+        "Built with you by your own AI agent, for $27 once, with no developer bills and no page builder subscription."
       ]
     }
   },
