@@ -1,103 +1,21 @@
 /* Instant Authority Website and Funnel Kit: sales page v2 (modeled on edit.ryancollinsvideo.com, TAM colours).
    Copy: ./copy.ts, generated verbatim from the approved sales-page-copy.json. Styles: public/static/css/wfk-v2.css.
    Every buy button goes to WFK.PATHS.CHECKOUT with the visitor's query string passed through, fires the Meta Pixel
-   InitiateCheckout event, then continues. Prices and the countdown read from salesPhase() in ../config.ts. */
-import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+   InitiateCheckout event, then continues. The price is KIT_PRICE in ../config.ts. */
+import { useEffect, useRef, type MouseEvent, type ReactNode } from "react";
 import { Check, X } from "lucide-react";
 
 import { IS_PREVIEW } from "../../preview";
-import { WFK, WFK_SALES, kitPriceRisesAtMs, salesPhase, salesPrice, type WfkSalesPhase } from "../config";
+import { KIT_PRICE, WFK } from "../config";
 import { COPY } from "./copy";
 import { HERO_MEDIA } from "./hero-media";
 import { KitVideo } from "./KitVideo";
 import { Builds, FxBook, FxEdit, FxLead, FxNotify, useFx } from "./motion";
-import { correctedNow, syncServerClock } from "./clock";
 import { startPixel, trackInitiateCheckout } from "./pixel";
 import { TmTestimonial } from "./testimonial";
 
 const IMG = "/static/wfk";
 const STACK = "/static/wfk/stack";
-const MAX_TIMEOUT = 2147483647;
-
-/* ---------- phase, price text, countdown ---------- */
-
-function useSalesPhase(serverNow: number): WfkSalesPhase {
-  // First render (server and hydration) uses the loader's server time, so both render the same phase.
-  syncServerClock(serverNow);
-  const [phase, setPhase] = useState<WfkSalesPhase>(() => salesPhase(serverNow));
-  useEffect(() => {
-    const check = () => setPhase(salesPhase(correctedNow()));
-    check();
-    const iv = window.setInterval(check, 30000);
-    const delay = kitPriceRisesAtMs() - correctedNow();
-    const to = delay > 0 && delay < MAX_TIMEOUT ? window.setTimeout(check, delay + 50) : undefined;
-    return () => {
-      window.clearInterval(iv);
-      if (to) window.clearTimeout(to);
-    };
-  }, []);
-  return phase;
-}
-
-/** Keep the deadline date on one line (same words, non breaking spaces). */
-const nb = (s: string) => s.replace(/December 31, 2026/g, "December\u00a031,\u00a02026");
-
-/** Copy line for the current phase. The copy is written for the $27 phase. After the switch to $50,
-    deadline lines (any line naming the next price or midnight) come down and $27 reads $50. */
-function makeT(phase: WfkSalesPhase) {
-  const late = phase === "late";
-  const nowPrice = `$${WFK_SALES.NOW_PRICE}`;
-  const nextPrice = `$${WFK_SALES.NEXT_PRICE}`;
-  const price = `$${salesPrice(phase)}`;
-  return (s: string): string | null => {
-    if (!late) return nb(s);
-    if (s.includes(nextPrice) || /midnight/i.test(s)) return null;
-    return nb(s.split(nowPrice).join(price));
-  };
-}
-type T = ReturnType<typeof makeT>;
-
-function useLeft(): number | null {
-  const [left, setLeft] = useState<number | null>(null);
-  useEffect(() => {
-    const tick = () => setLeft(Math.max(0, kitPriceRisesAtMs() - correctedNow()));
-    tick();
-    const t = window.setInterval(tick, 1000);
-    return () => window.clearInterval(t);
-  }, []);
-  return left;
-}
-
-const two = (n: number) => String(n).padStart(2, "0");
-
-function Timer({ label, tone = "dark" }: { label: string; tone?: "dark" | "coral" }) {
-  const left = useLeft();
-  if (left !== null && left <= 0) return null;
-  const sec = left === null ? null : Math.floor(left / 1000);
-  const units = COPY.sticky_bar.components.timer.units;
-  const vals =
-    sec === null
-      ? ["--", "--", "--", "--"]
-      : [
-          two(Math.floor(sec / 86400)),
-          two(Math.floor((sec % 86400) / 3600)),
-          two(Math.floor((sec % 3600) / 60)),
-          two(sec % 60),
-        ];
-  return (
-    <div className={`v2-timer v2-timer--${tone}`} role="timer" aria-live="off">
-      <span className="v2-timer__lbl">{label}</span>
-      <span className="v2-timer__clock">
-        {units.map((u, i) => (
-          <span key={u} className="v2-timer__u">
-            <b>{vals[i]}</b>
-            <i>{u}</i>
-          </span>
-        ))}
-      </span>
-    </div>
-  );
-}
 
 /* ---------- buy buttons ---------- */
 
@@ -210,17 +128,14 @@ function usePauseOffscreen() {
 
 /* ---------- pieces ---------- */
 
-function Lines({ lines, t, className }: { lines: readonly string[]; t: T; className?: string }) {
+function Lines({ lines, className }: { lines: readonly string[]; className?: string }) {
   return (
     <>
-      {lines.map((l) => {
-        const s = t(l);
-        return s ? (
-          <p key={l} className={className}>
-            {s}
-          </p>
-        ) : null;
-      })}
+      {lines.map((l) => (
+        <p key={l} className={className}>
+          {l}
+        </p>
+      ))}
     </>
   );
 }
@@ -321,13 +236,8 @@ function HeroLoop() {
 
 /* ---------- page ---------- */
 
-/** serverNow: the route loader's { now } (server time of this render). */
-export function SalesPageV2({ serverNow }: { serverNow: number }) {
-  const phase = useSalesPhase(serverNow);
-  const late = phase === "late";
-  const price = salesPrice(phase);
-  const t = makeT(phase);
-  const tt = (s: string) => t(s) ?? "";
+export function SalesPageV2() {
+  const price = KIT_PRICE;
   usePassThroughQuery();
   useReveal();
   usePauseOffscreen();
@@ -339,9 +249,8 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
   const h = C.hero;
   const hc = h.components;
   const oc = hc.offer_card;
-  const cta = tt(C.hero.cta_label);
-  const ctaShort = tt(sb.cta_label_short);
-  const timerLabel = sb.components.timer.label;
+  const cta = C.hero.cta_label;
+  const ctaShort = sb.cta_label_short;
 
   // Hero H1: the locked sentence, set as a mixed scale stack. The DOM text reads exactly as the approved H1.
   const stack = h.heading_stack;
@@ -370,7 +279,7 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
     "stack_07_crm_connect",
   ];
 
-  const faq = C.faq.components.faq.filter((f) => t(f.q) !== null && t(f.a) !== null);
+  const faq = C.faq.components.faq;
 
   return (
     <div className="v2" id="main">
@@ -380,14 +289,6 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
 
       {/* 0. sticky bar */}
       <div className="v2-top">
-        {!late ? (
-          <div className="v2-strip">
-            <div className="v2-wrap v2-strip__in">
-              <p className="v2-strip__msg">{tt(sb.heading)}</p>
-              <Timer label={timerLabel} tone="coral" />
-            </div>
-          </div>
-        ) : null}
         <nav className="v2-nav" aria-label="Instant Authority Website and Funnel Kit">
           <div className="v2-wrap v2-nav__in">
             <a className="v2-nav__logo" href={WFK.PATHS.SALES}>
@@ -403,7 +304,7 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
               <span>{sb.body_lines[1]}</span>
             </p>
             <Buy
-              label={tt(sb.cta_label)}
+              label={sb.cta_label}
               short={ctaShort}
               price={price}
               className="v2-btn--nav"
@@ -424,14 +325,13 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
               <span className="v2-h1__l v2-h1__l--accent">{stack[2]!.text.toLowerCase()}</span>{" "}
               <span className="v2-h1__l">{stack[3]!.text.toLowerCase()}</span>
             </span>{" "}
-            <span className="v2-h1__m">{tt(stack[4]!.text)}</span>{" "}
+            <span className="v2-h1__m">{stack[4]!.text}</span>{" "}
             <span className="v2-h1__tail">{stack[5]!.text}</span>
           </h1>
           <KitVideo slug="iak-sales-vsl" label="Watch: the Instant Authority Website and Funnel Kit" mini />
           <p className="v2-hero__sub">
-            {h.body_lines[0]} <span className="v2-chip">{tt(hc.price_chip)}</span>
+            {h.body_lines[0]} <span className="v2-chip">{hc.price_chip}</span>
           </p>
-          {t(hc.price_chip_note) ? <p className="v2-hero__note">{tt(hc.price_chip_note)}</p> : null}
 
           <div className="v2-hero__cta">
             <Buy label={cta} price={price} className="v2-btn--block v2-btn--shine" where="hero" />
@@ -440,11 +340,9 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
             <p className="v2-offer__title">{oc.title}</p>
             <p className="v2-offer__line">{oc.line}</p>
             <p className="v2-offer__price">
-              <b>{tt(oc.price)}</b>
+              <b>{oc.price}</b>
               <span>{oc.price_note}</span>
             </p>
-            {t(oc.after_price) ? <p className="v2-offer__after">{tt(oc.after_price)}</p> : null}
-            <Timer label={oc.timer_label} />
           </div>
           <ul className="v2-micro">
             {oc.micro_lines.map((m) => (
@@ -485,9 +383,9 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
             {C.problem.heading}
           </h2>
           <div className="v2-copy">
-            <Lines lines={C.problem.body_lines.slice(0, 4)} t={t} />
+            <Lines lines={C.problem.body_lines.slice(0, 4)} />
             <p className="v2-strong">{C.problem.body_lines[4]}</p>
-            <Lines lines={C.problem.body_lines.slice(5)} t={t} />
+            <Lines lines={C.problem.body_lines.slice(5)} />
           </div>
         </div>
         <div className="v2-wrap v2-narrow">
@@ -501,7 +399,7 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
                 </div>
                 <div className="v2-compare__cell">
                   <span>{c.cost_label}</span>
-                  <b>{tt(c.cost)}</b>
+                  <b>{c.cost}</b>
                 </div>
               </div>
             ))}
@@ -518,7 +416,7 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
           </h2>
           <div className="v2-copy">
             <p className="v2-lede">{C.surprise.body_lines[0]}</p>
-            <Lines lines={C.surprise.body_lines.slice(1)} t={t} />
+            <Lines lines={C.surprise.body_lines.slice(1)} />
           </div>
         </div>
       </section>
@@ -531,7 +429,7 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
             {C.enemy.heading}
           </h2>
           <div className="v2-copy">
-            <Lines lines={C.enemy.body_lines} t={t} />
+            <Lines lines={C.enemy.body_lines} />
           </div>
           <div className="v2-ovn">
             <div className="v2-ovn__col">
@@ -593,9 +491,7 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
           <h2 className="v2-h2" id="v2-cta1">
             {C.cta_band_1.heading}
           </h2>
-          <Lines lines={C.cta_band_1.body_lines} t={t} className="v2-sub" />
-          <Timer label={C.cta_band_1.components.timer.label} />
-          <Buy label={tt(C.cta_band_1.cta_label)} price={price} where="cta-band-1" />
+          <Buy label={C.cta_band_1.cta_label} price={price} where="cta-band-1" />
         </div>
       </section>
 
@@ -643,7 +539,7 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
               {C.your_style.heading}
             </h2>
             <div className="v2-copy">
-              <Lines lines={C.your_style.body_lines} t={t} />
+              <Lines lines={C.your_style.body_lines} />
             </div>
           </div>
           <ul className="v2-boards">
@@ -677,7 +573,7 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
               {C.proof.heading}
             </h2>
             <div className="v2-copy">
-              <Lines lines={C.proof.body_lines} t={t} />
+              <Lines lines={C.proof.body_lines} />
             </div>
           </div>
           <div className="v2-frames v2-rv">
@@ -732,10 +628,8 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
           <h2 className="v2-h2" id="v2-cta2">
             {C.cta_band_2.heading}
           </h2>
-          <Lines lines={C.cta_band_2.body_lines} t={t} className="v2-sub" />
           <FxNotify />
-          <Timer label={C.cta_band_2.components.timer.label} />
-          <Buy label={tt(C.cta_band_2.cta_label)} price={price} where="cta-band-2" />
+          <Buy label={C.cta_band_2.cta_label} price={price} where="cta-band-2" />
         </div>
       </section>
 
@@ -763,7 +657,7 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
                 {C.who_made_this.heading}
               </h2>
               <div className="v2-copy">
-                <Lines lines={C.who_made_this.body_lines} t={t} />
+                <Lines lines={C.who_made_this.body_lines} />
                 <p className="v2-sign">{C.who_made_this.components.signoff}</p>
               </div>
             </div>
@@ -792,12 +686,12 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
         <div className="v2-wrap v2-narrow v2-rv">
           <Label>{C.why_this_price.label}</Label>
           <h2 className="v2-h2 v2-h2--price" id="v2-price">
-            {tt(C.why_this_price.heading)}
+            {C.why_this_price.heading}
           </h2>
           <div className="v2-copy">
-            <Lines lines={C.why_this_price.body_lines} t={t} />
+            <Lines lines={C.why_this_price.body_lines} />
           </div>
-          <Buy label={tt(C.why_this_price.cta_label)} price={price} where="why-price" />
+          <Buy label={C.why_this_price.cta_label} price={price} where="why-price" />
         </div>
       </section>
 
@@ -843,7 +737,7 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
           <div className="v2-center v2-rv">
             <Label>{C.everything_you_get.label}</Label>
             <h2 className="v2-h2" id="v2-get">
-              {tt(C.everything_you_get.heading)}
+              {C.everything_you_get.heading}
             </h2>
           </div>
           <div className="v2-get">
@@ -884,15 +778,11 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
                       ))}
                     </ul>
                     <p className="v2-offer__price">
-                      <b>{tt(r.price)}</b>
+                      <b>{r.price}</b>
                       <span>{r.price_note}</span>
                     </p>
-                    {t(r.after_price) ? (
-                      <p className="v2-offer__after">{tt(r.after_price)}</p>
-                    ) : null}
-                    <Timer label={r.timer_label} />
                     <Buy
-                      label={tt(C.everything_you_get.cta_label)}
+                      label={C.everything_you_get.cta_label}
                       price={price}
                       className="v2-btn--block"
                       where="everything"
@@ -927,15 +817,15 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
                   {s.n}
                 </span>
                 <h3>{s.title}</h3>
-                <p>{tt(s.line)}</p>
+                <p>{s.line}</p>
               </li>
             ))}
           </ol>
           <div className="v2-narrow v2-center v2-rv">
             <div className="v2-copy">
-              <Lines lines={C.after_you_pay.body_lines} t={t} />
+              <Lines lines={C.after_you_pay.body_lines} />
             </div>
-            <Buy label={tt(C.after_you_pay.cta_label)} price={price} where="after-pay" />
+            <Buy label={C.after_you_pay.cta_label} price={price} where="after-pay" />
           </div>
         </div>
       </section>
@@ -952,8 +842,8 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
           <div className="v2-faq">
             {faq.map((f) => (
               <details key={f.q}>
-                <summary>{tt(f.q)}</summary>
-                <p>{tt(f.a)}</p>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
               </details>
             ))}
           </div>
@@ -968,14 +858,13 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
             {C.last_word.heading}
           </h2>
           <div className="v2-copy v2-narrow">
-            <Lines lines={C.last_word.body_lines} t={t} />
+            <Lines lines={C.last_word.body_lines} />
           </div>
-          <Timer label={C.last_word.components.timer.label} />
-          <Buy label={tt(C.last_word.cta_label)} price={price} where="last-word" />
+          <Buy label={C.last_word.cta_label} price={price} where="last-word" />
           <p className="v2-microline">{C.last_word.components.micro_line}</p>
           <div className="v2-ps">
             <h3>{C.last_word.components.ps_heading}</h3>
-            <Lines lines={C.last_word.components.ps_lines} t={t} />
+            <Lines lines={C.last_word.components.ps_lines} />
           </div>
         </div>
       </section>
@@ -991,7 +880,7 @@ export function SalesPageV2({ serverNow }: { serverNow: number }) {
             loading="lazy"
           />
           <p className="v2-foot__h">{C.footer.heading}</p>
-          <Lines lines={C.footer.body_lines} t={t} />
+          <Lines lines={C.footer.body_lines} />
           <nav aria-label="Legal" className="v2-foot__links">
             <a
               href="https://trulyauthenticmarketing.com/privacy-policy"

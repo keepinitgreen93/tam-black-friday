@@ -1,29 +1,17 @@
 /* Approved sales page copy for the Instant Authority Website and Funnel Kit (Ryan Collins style rebuild).
    GENERATED from TAM Deliverables/tam/higher-funnel-ryan-collins-swipe/10-copy-refresh/copy-refresh-draft.json
    with Chris's 2026-12-12 edits (hero, CTA, verified proof, Setup Workshop status). 19 sections, page order.
+   2027-01-01: the expired Dec 31 deadline lines and countdown labels were removed; the price stays $27 (Chris).
    Internal draft notes are deliberately NOT included. */
 /* eslint-disable */
 export const COPY = {
   "sticky_bar": {
     "section_id": "sticky_bar",
-    "heading": "Price goes from $27 to $50 at midnight ET, December 31, 2026.",
     "body_lines": [
       "Instant Authority Website and Funnel Kit",
       "by Chris Iglesia, Truly Authentic Marketing"
     ],
     "cta_label": "Get My Website and Attract More Buyers for $27",
-    "components": {
-      "timer": {
-        "label": "Price changes in",
-        "units": [
-          "days",
-          "hrs",
-          "min",
-          "sec"
-        ],
-        "target": "Midnight ET at the end of December 31, 2026"
-      }
-    },
     "cta_label_short": "Get Mine for $27"
   },
   "hero": {
@@ -62,15 +50,12 @@ export const COPY = {
     ],
     "components": {
       "price_chip": "$27 once",
-      "price_chip_note": "Goes to $50 at midnight ET, December 31, 2026.",
       "visual_caption": "Your agent builds it while you answer a few questions.",
       "offer_card": {
         "title": "Instant Authority Website and Funnel Kit",
         "line": "A website built to be easy to find and recommend, plus a workshop funnel, a quiz funnel and a product funnel.",
         "price": "$27",
         "price_note": "one time",
-        "after_price": "Goes to $50 at midnight ET, December 31, 2026.",
-        "timer_label": "Price changes in",
         "micro_lines": [
           "Instant delivery. One payment. All sales final.",
           "Runs on your own AI agent plan."
@@ -204,15 +189,8 @@ export const COPY = {
   "cta_band_1": {
     "section_id": "cta_band_1",
     "heading": "Make your business easy to find, recommend and choose.",
-    "body_lines": [
-      "Price goes to $50 at midnight ET, December 31, 2026."
-    ],
-    "cta_label": "Get My Website and Attract More Buyers for $27",
-    "components": {
-      "timer": {
-        "label": "Price changes in"
-      }
-    }
+    "body_lines": [],
+    "cta_label": "Get My Website and Attract More Buyers for $27"
   },
   "what_it_does": {
     "section_id": "what_it_does",
@@ -319,15 +297,8 @@ export const COPY = {
   "cta_band_2": {
     "section_id": "cta_band_2",
     "heading": "Make it easy for them to choose you.",
-    "body_lines": [
-      "Price goes to $50 at midnight ET, December 31, 2026."
-    ],
-    "cta_label": "Get My Website and Attract More Buyers for $27",
-    "components": {
-      "timer": {
-        "label": "Price changes in"
-      }
-    }
+    "body_lines": [],
+    "cta_label": "Get My Website and Attract More Buyers for $27"
   },
   "who_made_this": {
     "section_id": "who_made_this",
@@ -372,8 +343,7 @@ export const COPY = {
     "heading": "$27. Once.",
     "body_lines": [
       "I want a real website and funnels in as many hands as possible.",
-      "Specialists can charge thousands to build a site and funnels, then bill you every month to keep them running. This is one payment of $27, and hosting is about $5 a month when you launch.",
-      "The price goes from $27 to $50 at midnight ET, December 31, 2026."
+      "Specialists can charge thousands to build a site and funnels, then bill you every month to keep them running. This is one payment of $27, and hosting is about $5 a month when you launch."
     ],
     "cta_label": "Get My Website and Attract More Buyers for $27",
     "label": "why this price."
@@ -465,8 +435,6 @@ export const COPY = {
         ],
         "price": "$27",
         "price_note": "one time",
-        "after_price": "Goes to $50 at midnight ET, December 31, 2026.",
-        "timer_label": "Price changes in",
         "micro_lines": [
           "Delivered the moment you pay, inside your client portal login.",
           "Add Local Pages for $17 at checkout: a page for each town and service you want to be found for."
@@ -562,10 +530,6 @@ export const COPY = {
           "a": "Right after you pay, you get an email with your client portal login. Your kit is inside, ready to download."
         },
         {
-          "q": "What happens at midnight ET on December 31, 2026?",
-          "a": "The price goes from $27 to $50. Buy before then and you pay $27."
-        },
-        {
           "q": "What if I want my money back?",
           "a": "All sales are final. You get everything the moment you pay, so there are no refunds."
         }
@@ -576,21 +540,16 @@ export const COPY = {
     "section_id": "last_word",
     "heading": "Stop being the best kept secret in town.",
     "body_lines": [
-      "You could start tonight and watch your website take shape on your phone... let's go.",
-      "It costs $27 until midnight ET, December 31, 2026, and $50 after that."
+      "You could start tonight and watch your website take shape on your phone... let's go."
     ],
     "cta_label": "Get My Website and Attract More Buyers for $27",
     "label": "last word.",
     "components": {
-      "timer": {
-        "label": "Price changes in"
-      },
       "micro_line": "Instant delivery. One payment. No page builder subscription. All sales final.",
       "ps_heading": "P.S. If you scrolled straight down here",
       "ps_lines": [
         "A website built to be easy for Google and AI assistants to recommend, plus three funnels built for real buyers.",
-        "Set up by your own AI agent within a day, for $27 once, with no developer bills and no page builder subscription.",
-        "The price goes to $50 at midnight ET, December 31, 2026."
+        "Set up by your own AI agent within a day, for $27 once, with no developer bills and no page builder subscription."
       ]
     }
   },
