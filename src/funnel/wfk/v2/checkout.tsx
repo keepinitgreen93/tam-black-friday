@@ -22,6 +22,7 @@ import {
 import { IS_PREVIEW } from "../../preview";
 import { PaymentStyles, paymentTheme } from "../../theme";
 import { KIT_PRICE, WFK } from "../config";
+import { captureAttribution } from "./attribution";
 import { COPY } from "./copy";
 import { startPixel, trackInitiateCheckoutOnce, trackKitPurchaseOnce, trackPurchaseOnce } from "./pixel";
 import { captureBuyer } from "./buyer";
@@ -62,8 +63,7 @@ function Bump({ checked, onChange }: { checked: boolean; onChange: (v: boolean) 
           <strong>Yes, add Local Pages to my order for just $17.</strong>
           <span>
             Maximize your local pages. Your agent builds a real page for every town you serve and
-            every service you offer, so each place and each service you cover has a page written for
-            it.
+            every service you offer, so you can meet people with a page made for their town.
           </span>
           <em>One time. Instant delivery. All sales final.</em>
         </span>
@@ -112,6 +112,7 @@ export function CheckoutPageV2() {
   // the catalog, so its value is the price the block will actually charge.
   const icSent = useRef(false);
   useEffect(() => {
+    captureAttribution(); // an ad can link straight to the checkout
     startPixel();
   }, []);
   useEffect(() => {
@@ -171,7 +172,7 @@ export function CheckoutPageV2() {
             />
             <div className="v2co-prod__txt">
               <p className="v2co-prod__name">{R.title}</p>
-              <p className="v2co-prod__sub">Seven skills in one pack. Instant delivery.</p>
+              <p className="v2co-prod__sub">Your website, three funnels, and the lessons to build them.</p>
             </div>
             <p className="v2co-prod__price">
               <span className="v2co-chip">{money(kit.price)}</span>
@@ -236,6 +237,7 @@ export function CheckoutPageV2() {
             <Lock aria-hidden="true" size={15} strokeWidth={2.4} />
             Secure checkout
           </p>
+          <p className="v2-needs v2-needs--co">{COPY.hero.needs}</p>
           {bumpInCatalog || IS_PREVIEW ? <Bump checked={bump} onChange={setBump} /> : null}
 
           <div className="v2co-form">

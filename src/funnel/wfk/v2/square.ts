@@ -4,6 +4,7 @@
    Enabled: the kit checkout takes the card ONCE (Square Web Payments SDK token -> Worker /v1/checkout), the Worker keeps the
    card on file, and every upsell is one POST with the signed session token (Worker /v1/upsell, idempotent per order and offer). */
 
+import { readAttribution } from "./attribution";
 import { CF_DISABLED, CF_ENV, onLiveHost, type CfMode } from "./cf-config";
 
 export const CF_URL: string = CF_DISABLED ? "" : CF_ENV.workerUrl.replace(/\/$/, "");
@@ -95,7 +96,7 @@ export type CheckoutResult = { ok: true; orderId: string; session: string; cents
 /** expectedCents: the total this page showed. The Worker charges its own price and refuses a mismatch (price_changed). */
 export async function cfCheckout(b: { email: string; name: string; phone: string; sourceId: string; bump: boolean; expectedCents: number }) {
   try {
-    const r = await post<CheckoutResult>("/v1/checkout", { funnel: "wfk", checkoutId: checkoutId(), ...b });
+    const r = await post<CheckoutResult>("/v1/checkout", { funnel: "wfk", checkoutId: checkoutId(), attribution: readAttribution(), ...b });
     clearCheckoutId(); // paid: a new purchase later in this tab gets its own id
     return r;
   } catch (e) {

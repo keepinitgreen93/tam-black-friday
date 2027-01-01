@@ -164,6 +164,16 @@ export function ThankYouPageV2() {
                   <p>Your agent interviews you one question at a time. Answer in plain words, approve each step, and look at the preview on your phone.</p>
                 </li>
               </ol>
+              <p className="ty-note" data-ty-coach>
+                <strong>Growth Coach 2027 Plan.</strong> Included with your kit. Paste{" "}
+                <a href={WFK.GROWTH_COACH_URL} target="_blank" rel="noopener">
+                  the Growth Coach link
+                </a>{" "}
+                into your AI agent and say: read this and follow the steps with me.
+              </p>
+              <p className="ty-note" data-ty-workshop>
+                <strong>Your seat at our next live workshop.</strong> Your invite comes by email.
+              </p>
               {academy ? (
                 <p className="ty-note" data-ty-academy>
                   <strong>Business Growth Academy.</strong> Your membership opens with the same login. It renews each month on the card you used today until you cancel.
