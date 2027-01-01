@@ -910,6 +910,22 @@ body:has(.v2) { background: var(--v2-a); }
   .v2-hero .v2-hero__cta { max-width: 520px; }
 }
 
+/* Sound bar in the lower third of the hero video, clear of Chris's eyes (Chris, 2027-01-01). */
+.v2-hero .bfp__sound { align-items: flex-end; padding-bottom: 3.4%; }
+.v2-hero .bfp__soundtile { width: 64px; }
+.v2-hero .bfp__ic--snd { width: 30px; height: 30px; }
+.v2-hero .bfp__soundtxt { padding: 14px 22px 12px 18px; font-size: 1rem; letter-spacing: 0.1em; white-space: nowrap; }
+@container bfp (max-width: 459px) {
+  .v2-hero .bfp__soundtile { width: 48px; }
+  .v2-hero .bfp__ic--snd { width: 24px; height: 24px; }
+  .v2-hero .bfp__soundtxt { padding: 11px 14px 10px 12px; font-size: 0.74rem; letter-spacing: 0.06em; }
+}
+/* Credibility line on the first desktop screen: three lines instead of four, and the video gives up that height. */
+@media (min-width: 760px) and (min-height: 840px) {
+  .v2-hero .v2-credline { max-width: 720px; margin-top: 12px !important; text-wrap: balance; }
+  .v2-hero .kit-vsl { max-width: min(880px, calc((100 * var(--vh) - 2.5 * var(--h1) - 365px) * 16 / 9)); }
+}
+
 /* ---------- Growth Accelerator: video under the headline, first screen fit (Chris, 2026-12-15) ----------
    Offer view: flag, headline, 16:9 video, then the $997 button card, all in one centred column (the old two column
    grid put the buy card beside the copy). Same approach as the kit sales page (PR #16): every size follows the screen

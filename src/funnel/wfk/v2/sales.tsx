@@ -338,7 +338,7 @@ export function SalesPageV2() {
             </span>
           </h1>
           <p className="v2-hero__sub">{SUBHEADLINE}</p>
-          <KitVideo slug="iak-sales-vsl" label="Watch: the Instant Authority Website and Funnel Kit" mini />
+          <KitVideo slug="iak-sales-vsl-v3" label="Watch: the Instant Authority Website and Funnel Kit" mini captions={false} />
           <div className="v2-hero__cta">
             <Buy label={cta} price={price} className="v2-btn--block v2-btn--shine" where="hero" />
             <p className="v2-needs">{h.needs}</p>

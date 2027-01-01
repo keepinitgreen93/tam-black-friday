@@ -420,6 +420,11 @@ export const COPY = {
       },
       "included": [
         {
+          "name": "Fresh Angles Skill",
+          "line": "Tell your AI agent one offer. It gives you new angles and a short reel script you can film.",
+          "so": "So you can come up with new ways to sell your offer on the fly."
+        },
+        {
           "name": "Growth Coach 2027 Plan",
           "line": "An AI coach asks you one question at a time and turns your answers into a plan for your year.",
           "so": "So you can start the year knowing what to work on first."
@@ -442,6 +447,7 @@ export const COPY = {
           "Product Funnel",
           "CRM Connect",
           "Written Build Lessons for every piece",
+          "Fresh Angles Skill",
           "Growth Coach 2027 Plan",
           "A seat at our next live workshop"
         ],
