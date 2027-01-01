@@ -1,8 +1,9 @@
 /* Approved sales page copy for the Instant Authority Website and Funnel Kit (Ryan Collins style rebuild).
    GENERATED from TAM Deliverables/tam/higher-funnel-ryan-collins-swipe/10-copy-refresh/copy-refresh-draft.json
    with Chris's 2026-12-12 edits (hero, CTA, verified proof, Setup Workshop status). 19 sections, page order.
-   2027-01-01 (cold traffic pass, Chris): hero headline moved to ./headline.ts, setup time claims and unsourced claims
-   removed, written build lessons, Growth Coach and workshop seat added, "what you need" line added.
+   2027-01-01 (cold traffic pass, Chris): hero headline moved to ./headline.ts, written build lessons, Growth Coach and workshop seat added, "what you need" line added.
+   2027-01-01 (later, Chris): setup time, tested on client sites and many industries claims restored in the original
+   wording. Chris confirmed them firsthand; they are verified. Do not remove them.
    2027-01-01: the expired Dec 31 deadline lines and countdown labels were removed; the price stays $27 (Chris).
    Internal draft notes are deliberately NOT included. */
 /* eslint-disable */
@@ -41,7 +42,7 @@ export const COPY = {
         "BUILT FOR GOOGLE AND AI ASSISTANTS",
         "THREE FUNNELS",
         "CRM CONNECTED",
-        "STEP BY STEP LESSONS",
+        "SET UP WITHIN A DAY",
         "ABOUT $5 A MONTH TO HOST"
       ]
     },
@@ -55,7 +56,7 @@ export const COPY = {
       "New lead saved to your CRM",
       "You: Change the banner to say free inspections this month.",
       "Your agent: Done. Take a look on your phone.",
-      "Live when you say so"
+      "Set up within a day"
     ]
   },
   "problem": {
@@ -82,7 +83,7 @@ export const COPY = {
         {
           "column": "THIS KIT",
           "time_label": "TIME",
-          "time": "Say it and see a preview",
+          "time": "Set up within a day",
           "cost_label": "COST",
           "cost": "$27 once, about $5 a month to host"
         }
@@ -97,7 +98,7 @@ export const COPY = {
       "Picture yourself on vacation. Between beach days you answer a few questions and approve a preview on your phone, and your agent keeps building the site and the funnels behind it.",
       "It only builds as well as its instructions. Ask for \"a website\" and you get the page every free generator hands out: a headline, a stock photo and a contact form that goes nowhere.",
       "So I wrote down how I build sites and funnels for clients. What to ask, what to build first, how it should look, how to keep every lead, and how to make the site clear to Google and AI assistants.",
-      "You install those skills in your agent, and it follows my playbook."
+      "I tested these skills on my own business and on client sites. You install them in your agent, and it follows my playbook."
     ],
     "cta_label": "",
     "label": "the surprise."
@@ -136,7 +137,7 @@ export const COPY = {
     "section_id": "three_steps",
     "heading": "THREE STEPS TO YOUR NEW SITE.",
     "body_lines": [
-      "Your agent does the building. You answer and approve."
+      "Set up within a day, often within an hour."
     ],
     "cta_label": "",
     "label": "how it works.",
@@ -290,7 +291,7 @@ export const COPY = {
       "location": "Bethel, Connecticut",
       "signoff": "Chris",
       "credibility_cards": [
-        "Your kit follows the same playbook we use for clients",
+        "Workshop and quiz funnels built across many industries",
         "Websites built for wellness practices and home service companies",
         "Husband and wife team in Bethel, Connecticut, started in 2020"
       ],
@@ -524,8 +525,8 @@ export const COPY = {
           "a": "Building and designing is free. When you launch, hosting on Cloudflare is about $5 a month. You bring your own domain and AI agent plan."
         },
         {
-          "q": "When does my site go live?",
-          "a": "When you say so. Everything is a private preview until you approve it, and you can take it one lesson at a time."
+          "q": "How fast can I be live?",
+          "a": "Set up within a day, often within an hour. Within 24 to 48 hours you are ready to keep editing and add your integrations."
         },
         {
           "q": "Do I have to replace my current website?",
@@ -567,7 +568,7 @@ export const COPY = {
       "ps_heading": "P.S. If you scrolled straight down here",
       "ps_lines": [
         "A website built to be easy for Google and AI assistants to recommend, plus three funnels built for real buyers.",
-        "Built with you by your own AI agent, for $27 once, with no developer bills and no page builder subscription."
+        "Set up by your own AI agent within a day, for $27 once, with no developer bills and no page builder subscription."
       ]
     }
   },
