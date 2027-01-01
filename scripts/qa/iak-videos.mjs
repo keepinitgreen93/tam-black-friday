@@ -14,7 +14,7 @@ const H = mobile ? 844 : 900;
 fs.mkdirSync(OUT, { recursive: true });
 
 const DEFS = {
-  sales: { path: '/', slug: 'iak-sales-vsl', mini: true, session: false },
+  sales: { path: '/', slug: 'iak-sales-vsl-v3', mini: true, session: false },
   upsell: { path: '/digital-cgo', slug: 'iak-upsell-academy', mini: false, session: true },
   downsell: { path: '/digital-cgo', slug: 'iak-downsell-academy', mini: false, session: true, toDownsell: true },
   thankyou: { path: '/website-funnel-kit/thank-you', slug: 'iak-thank-you', mini: false, session: false },

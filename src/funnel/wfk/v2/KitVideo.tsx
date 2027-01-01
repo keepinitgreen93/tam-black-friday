@@ -20,9 +20,11 @@ type Props = {
   label: string;
   /** Sticky mini player on scroll. */
   mini?: boolean;
+  /** Show the caption track. False keeps the file attached but hidden (sales page: Chris, 2026-12-14). */
+  captions?: boolean;
 };
 
-export function KitVideo({ slug, label, mini = false }: Props) {
+export function KitVideo({ slug, label, mini = false, captions = true }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -53,7 +55,7 @@ export function KitVideo({ slug, label, mini = false }: Props) {
         slot.hidden = true;
       },
       probe: probeVideoFile,
-      captions: true,
+      captions,
       mini,
     });
 
@@ -73,7 +75,7 @@ export function KitVideo({ slug, label, mini = false }: Props) {
       slot.style.removeProperty("--vsl-poster");
       document.documentElement.classList.remove("vsl-mini");
     };
-  }, [slug, label, mini]);
+  }, [slug, label, mini, captions]);
 
   return <div className="vsl kit-vsl" data-kit-vsl={slug} ref={ref} />;
 }
