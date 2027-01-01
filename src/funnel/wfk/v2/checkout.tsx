@@ -7,7 +7,7 @@
      no upsell takes over -> onSuccess -> WFK.PATHS.THANK_YOU after 1.5 s
    Only the page around the block changed. The old CheckoutPage stays in ../pages.tsx for rollback.
 
-   Price: checkoutKit() in ../config.ts ($27 now, the $50 price from Dec 31, 2026 11:59:59 PM ET).
+   Price: KIT_PRICE in ../config.ts ($27, no date switch).
    Meta Pixel (off on the preview build): PageView, InitiateCheckout once the catalog resolves (value = the price charged) unless the sales page click already sent it, Purchase on
    success (value + currency, deduped by order id; the upsell and thank-you pages also send it if the block
    navigated before onSuccess ran). */
@@ -21,9 +21,8 @@ import {
 } from "../../../integrations/payments";
 import { IS_PREVIEW } from "../../preview";
 import { PaymentStyles, paymentTheme } from "../../theme";
-import { WFK, checkoutKit, kitPriceId, kitPriceRisesAtMs, salesPhase, salesPrice, type CheckoutKit } from "../config";
+import { KIT_PRICE, WFK } from "../config";
 import { COPY } from "./copy";
-import { correctedNow, syncServerClock } from "./clock";
 import { startPixel, trackInitiateCheckoutOnce, trackKitPurchaseOnce, trackPurchaseOnce } from "./pixel";
 import { captureBuyer } from "./buyer";
 import { CF_ENABLED } from "./square";
@@ -31,15 +30,8 @@ import { SquareCheckout } from "./SquareCheckout";
 
 const SELECTION_KEY = "vibe.checkout.selection.v1";
 const BUMP_PRICE = 17;
-const MAX_TIMEOUT = 2147483647;
 
 type CatalogState = { ok: boolean; prices: Set<string> } | null;
-
-const PREVIEW_CATALOG: ReadonlySet<string> = new Set([
-  WFK.KIT_PRICE_EARLY_ID,
-  WFK.KIT_PRICE_REGULAR_ID,
-  WFK.BUMP_PRICE_ID,
-]);
 
 function useCatalog(): CatalogState {
   const [state, setState] = useState<CatalogState>(null);
@@ -58,62 +50,6 @@ function useCatalog(): CatalogState {
     };
   }, []);
   return state;
-}
-
-/** Current time on the server's clock, refreshed every 30 s and exactly at the $50 switch.
-    The first render (server and hydration) uses the loader's server time, so both render the same price. */
-function useNow(serverNow: number): number {
-  syncServerClock(serverNow);
-  const [now, setNow] = useState(serverNow);
-  useEffect(() => {
-    const tick = () => setNow(correctedNow());
-    tick();
-    const iv = window.setInterval(tick, 30000);
-    const delay = kitPriceRisesAtMs() - correctedNow();
-    const to = delay > 0 && delay < MAX_TIMEOUT ? window.setTimeout(tick, delay + 50) : undefined;
-    return () => {
-      window.clearInterval(iv);
-      if (to) window.clearTimeout(to);
-    };
-  }, []);
-  return now;
-}
-
-const two = (n: number) => String(n).padStart(2, "0");
-
-function Countdown({ label }: { label: string }) {
-  const [left, setLeft] = useState<number | null>(null);
-  useEffect(() => {
-    const tick = () => setLeft(Math.max(0, kitPriceRisesAtMs() - correctedNow()));
-    tick();
-    const t = window.setInterval(tick, 1000);
-    return () => window.clearInterval(t);
-  }, []);
-  if (left !== null && left <= 0) return null;
-  const sec = left === null ? null : Math.floor(left / 1000);
-  const units = COPY.sticky_bar.components.timer.units;
-  const vals =
-    sec === null
-      ? ["--", "--", "--", "--"]
-      : [
-          two(Math.floor(sec / 86400)),
-          two(Math.floor((sec % 86400) / 3600)),
-          two(Math.floor((sec % 3600) / 60)),
-          two(sec % 60),
-        ];
-  return (
-    <div className="v2-timer v2co-timer" role="timer" aria-live="off">
-      <span className="v2-timer__lbl">{label}</span>
-      <span className="v2-timer__clock">
-        {units.map((u, i) => (
-          <span key={u} className="v2-timer__u">
-            <b>{vals[i]}</b>
-            <i>{u}</i>
-          </span>
-        ))}
-      </span>
-    </div>
-  );
 }
 
 function Bump({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
@@ -147,22 +83,10 @@ function Bump({ checked, onChange }: { checked: boolean; onChange: (v: boolean) 
 
 const money = (n: number) => `$${n}`;
 
-/** Kit price for a ConvertFUSE-Square checkout: $27, then $50 from Dec 31, 2026 11:59:59 PM ET (same rule as the Worker). */
-function cfKit(now: number): CheckoutKit {
-  const phase = salesPhase(now);
-  return { phase, priceId: kitPriceId(phase === "late" ? "regular" : "early"), price: salesPrice(phase), fallback: false };
-}
-
-/** serverNow: the route loader's { now } (server time of this render). */
-export function CheckoutPageV2({ serverNow }: { serverNow: number }) {
-  const now = useNow(serverNow);
+export function CheckoutPageV2() {
   const catalog = useCatalog();
-  // Unknown or failed catalog = $50 not confirmed attached: checkoutKit() keeps selling and showing $27.
-  // Preview builds never load the catalog; they price as if the live catalog's kit prices are attached
-  // ($27 and $50 both are, read from the public /items catalog on 2026-12-12), so the preview shows both phases.
-  // ConvertFUSE-Square: the price is the date rule only (the Worker charges the same rule and refuses a mismatch).
-  const kit = CF_ENABLED ? cfKit(now) : checkoutKit(now, IS_PREVIEW ? PREVIEW_CATALOG : catalog?.ok ? catalog.prices : null);
-  const late = kit.phase === "late";
+  // One price, no date switch. The ConvertFUSE-Square Worker charges the same amount and refuses a mismatch.
+  const kit = { priceId: WFK.KIT_PRICE_EARLY_ID, price: KIT_PRICE };
   const [bump, setBump] = useState(false);
   const [isReturn] = useState(() => (typeof window === "undefined" ? false : isCheckoutReturn()));
   const bumpInCatalog = !catalog?.ok || catalog.prices.has(WFK.BUMP_PRICE_ID);
@@ -183,13 +107,6 @@ export function CheckoutPageV2({ serverNow }: { serverNow: number }) {
       /* storage refused: the block reports an empty cart */
     }
   }, [kit.priceId, useBump, isReturn]);
-
-  useEffect(() => {
-    if (kit.fallback)
-      console.warn(
-        "Kit $50 price is not in this project's Payments catalog yet; selling the $27 price.",
-      );
-  }, [kit.fallback]);
 
   // Pixel: PageView on load. InitiateCheckout (unless the sales page buy click already sent it) waits for
   // the catalog, so its value is the price the block will actually charge.
@@ -312,12 +229,6 @@ export function CheckoutPageV2({ serverNow }: { serverNow: number }) {
             <span>Total today</span>
             <b>{money(total)}</b>
           </p>
-          {!late ? (
-            <div className="v2co-deadline">
-              <p>{R.after_price}</p>
-              <Countdown label={R.timer_label} />
-            </div>
-          ) : null}
         </section>
 
         <section className="v2co-card v2co-pay" aria-label="Payment">
