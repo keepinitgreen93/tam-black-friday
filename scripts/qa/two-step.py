@@ -89,7 +89,7 @@ with sync_playwright() as pw:
         b = p.locator("[data-step1] button").bounding_box()
         check(f"{w} step 1: heading, button text, line under it", p.get_by_role("heading", name="Where should we send your kit?").is_visible() and p.inner_text("[data-step1] button") == "Continue To Payment" and p.inner_text(".v2co-under") == "We will email you about your order. Unsubscribe anytime.")
         check(f"{w} step 1: button on the first screen", b["y"] + b["height"] <= (844 if w < 600 else 900), b)
-        check(f"{w} step 1: no phone field, no card yet, no overflow", p.locator("input[type=tel]").count() == 0 and p.locator("#cf-card").count() == 0 and overflow(p) <= 0)
+        check(f"{w} step 1: optional phone, no permission box and no card yet, no overflow", p.locator("#s1-phone").count() == 1 and "(optional)" in p.inner_text("label[for=s1-phone]") and p.locator("#s1-text").count() == 0 and p.locator("#cf-card").count() == 0 and overflow(p) <= 0)
         check(f"{w} marker on 1", p.inner_text(".v2co-steps [aria-current=step]").split() == ["1", "Your", "details"])
         before = events(s); shot(p, f"{w}-step1")
         p.click("[data-step1] button"); check(f"{w} empty name is refused", p.inner_text("#s1-err") == "Please enter your first name." and not s["leads"])
@@ -138,6 +138,30 @@ with sync_playwright() as pw:
         wr = p.evaluate(WRAPS); check(f"name {good.encode('unicode_escape').decode()} is accepted; long email wraps at a natural point", s["leads"][0]["firstName"] == good and all(c in "@.+_" for c in wr), wr)
         if good == "Mary-Ann": p.wait_for_timeout(1500); shot(p, "390-long-email")
         s["cx"].close()
+    # ---- Phone and permission ----
+    WORDS = "Yes, Truly Authentic Marketing may send me reminder and marketing texts and calls about this order at the number above. They may be automated, written by AI, or use an AI or prerecorded voice. Consent is not required to buy. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. See our Terms and Privacy Policy."
+    shown = lambda p: p.evaluate("Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').get.call(document.querySelector('#s1-phone'))")
+    def tel(p, v): p.click("#s1-phone"); p.keyboard.press("Control+A"); p.keyboard.press("Delete"); p.keyboard.type(v); p.wait_for_timeout(120)
+    for w, h in ((390, 844), (360, 740), (1440, 900)):
+        p, s = page(w); p.set_viewport_size({"width": w, "height": h}); p.goto(base + PATH, wait_until="load"); ready(p)
+        fits = p.evaluate("[...document.querySelectorAll('.v2co-steph,#s1-first,#s1-email,#s1-phone,[data-step1] button')].every(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})")
+        check(f"{w}x{h}: heading, three fields and button on the first screen", fits and overflow(p) <= 0); p.screenshot(path=str(out / f"fold-{w}x{h}.png"))
+        tel(p, "2035550147"); box = p.locator("#s1-text")
+        check(f"{w}x{h}: number is formatted, the box appears unchecked with the exact words", shown(p) == "(203) 555-0147" and box.count() == 1 and not box.is_checked() and " ".join(p.inner_text(".v2co-consent label").split()) == WORDS and overflow(p) <= 0)
+        check(f"{w}x{h}: Terms and Privacy links", [a.get_attribute("href") for a in p.locator(".v2co-consent a").all()] == ["https://trulyauthenticmarketing.com/terms-of-service", "https://trulyauthenticmarketing.com/privacy-policy"])
+        shot(p, f"{w}-permission"); s["cx"].close()
+    for name, num, tick, want in (("no number", "", False, (None, None, None)), ("number, box left empty", "2035550147", False, ("+12035550147", None, None)), ("number and box", "12035550147", True, ("+12035550147", True, "iak-text-2027-01-02")), ("half a number", "20355", False, (None, None, None)), ("not a US number", "+44 20 7946 0958", False, (None, None, None))):
+        p, s = page(390); p.goto(base + PATH, wait_until="load"); ready(p); tel(p, num)
+        if tick: p.check("#s1-text")
+        fill(p, NAME, email); card(p); L = s["leads"]
+        check(f"{name}: buyer reaches the card, the save is right", len(L) == 1 and (L[0].get("phone"), L[0].get("textOk"), L[0].get("textVersion")) == want and "555" not in p.url, {k: L[0].get(k) for k in ("phone", "textOk", "textVersion", "page")})
+        if tick:
+            p.click(".v2co-to button"); check("Edit: number and box are kept", shown(p) == "(203) 555-0147" and p.is_checked("#s1-text"))
+            p.uncheck("#s1-text"); p.click("[data-step1] button"); p.wait_for_timeout(700); check("box cleared: new save without permission that replaces the first", len(L) == 2 and not L[1].get("textOk") and L[1]["replaces"] == L[0]["leadId"])
+            p.click(".v2co-to button"); p.check("#s1-text"); tel(p, ""); gone = p.locator("#s1-text").count() == 0; tel(p, "2035550147"); check("number removed: the box goes, and comes back empty", gone and not p.is_checked("#s1-text"))
+        s["cx"].close()
+    p, s = page(390); p.goto(base + PATH, wait_until="load"); ready(p); tel(p, "20355"); p.click("#s1-first"); p.wait_for_timeout(150); check("half a number: a hint, not an error", "keep going without it" in p.inner_text("#s1-phone-hint")); s["cx"].close()
+    p, s = page(390); p.goto(base + PATH, wait_until="load"); ready(p); p.click("#s1-phone"); p.keyboard.type("2035550147"); [p.keyboard.press("Backspace") for _ in range(20)]; check("backspace clears the whole number", shown(p) == "", shown(p)); s["cx"].close()
     p, s = page(390, (400, {"error": "email_invalid"})); p.goto(base + PATH, wait_until="load"); ready(p); fill(p, NAME, email); p.wait_for_selector("#s1-err")
     check("Worker refuses the email: shown on step 1", "email" in p.inner_text("#s1-err")); s["cx"].close()
     p, s = page(390); p.goto(base + PATH, wait_until="load"); ready(p); fill(p, NAME, "typo@" + email.split("@")[1]); card(p); p.click(".v2co-to button"); p.fill("#s1-email", email); p.click("[data-step1] button"); p.wait_for_timeout(800)

@@ -693,6 +693,31 @@ body:has(.v2) { background: var(--v2-a); }
 @media (min-width: 900px) { .v2co-mini { display: none; } }
 .v2co-grid--steps .v2co-pay > .v2-needs--co { margin: 18px 0 0 !important; text-align: center; }
 .v2co-grid--steps .v2-needs[hidden] { display: none; }
+/* Step 1, optional number and permission box. */
+.v2co-opt { font-weight: 400; color: #3F4763; }
+.v2co .tam-checkout--form .v2co-hint { margin: 0 !important; font-size: 0.9375rem; line-height: 1.4; color: #3F4763; }
+.v2co-consent { margin-top: 4px; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; align-items: start; }
+.v2co-consent input { color-scheme: light; width: 24px; height: 24px; margin: 0; accent-color: #4338CA; cursor: pointer; } /* light: on the dark page an empty box looked filled */
+.v2co-consent input:focus-visible { outline: 3px solid #4338CA; outline-offset: 2px; }
+.v2co-consent label { font-size: 0.875rem; line-height: 1.45; color: #17153B; cursor: pointer; }
+.v2co-consent a { color: #4338CA; text-decoration: underline; text-underline-offset: 2px; }
+/* Phones: the heading, the three fields and the button fit the first screen. */
+@media (max-width: 599.98px) {
+  .v2co-top__in { padding-top: 10px; padding-bottom: 8px; }
+  .v2co-logo img { height: 32px; }
+  .v2co-grid--steps { padding: 2px 12px 40px; }
+  .v2co-grid--steps .v2co-pay { padding: 16px 12px 20px; }
+  .v2co-grid--steps .v2co-paylbl { display: none; } /* the trust line under the form says it too */
+  .v2co-steps { margin-bottom: 14px !important; }
+  .v2co-steps li { padding-top: 8px; }
+  .v2co-steps li span { width: 24px; height: 24px; font-size: 0.875rem; }
+  .v2co-steph { font-size: 1.375rem; margin-bottom: 4px !important; }
+  .v2co-stepsub { font-size: 0.9375rem; line-height: 1.4; margin-bottom: 12px !important; }
+  .v2co [data-step1].tam-checkout--form { padding: 14px 12px 16px; }
+  .v2co [data-step1] .ghl-payment-checkout__section { gap: 10px; margin-bottom: 14px; }
+  .v2co [data-step1] .ghl-payment-checkout__field { gap: 4px; }
+  .v2co [data-step1] .ghl-payment-checkout__btn { min-height: 54px; }
+}
 .v2co-trap, .v2co-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* The error box was written for the dark upsell pages; on the light form panel its text was near white. */
 .v2co .tam-checkout--form .club-err { color: #8E1F17; font-weight: 700; margin: 0 0 14px !important; }

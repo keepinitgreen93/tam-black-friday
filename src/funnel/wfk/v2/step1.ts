@@ -9,6 +9,7 @@
 import { readAttribution } from "./attribution";
 import { CF_ENV } from "./cf-config";
 import { CF_URL, checkoutId } from "./square";
+import { TEXT_VERSION } from "./text-consent";
 
 /* ---------- First name: the same rules as the Worker (saveLead in src/lead.ts of convertfuse-square) ---------- */
 // eslint-disable-next-line no-control-regex
@@ -88,7 +89,9 @@ export function startBotCheck(box: HTMLElement): BotCheck {
 
 /* ---------- The save ---------- */
 const STEP1_KEY = "tam.wfk.step1.v1";
-export type Step1 = { leadId: string; firstName: string; email: string; saved: boolean };
+/* phone: E.164 or "". textOk: the permission box. They go to our Worker only, never to Square, Meta or a URL. */
+export type Contact = { firstName: string; email: string; phone: string; textOk: boolean };
+export type Step1 = Contact & { leadId: string; saved: boolean };
 export type Step1Result = "saved" | "not_saved" | "name_invalid" | "email_invalid";
 let step1Memory: Step1 | null = null;
 const newId = () =>
@@ -97,7 +100,7 @@ const newId = () =>
 export function readStep1(): Step1 | null {
   try {
     const v = JSON.parse(window.sessionStorage.getItem(STEP1_KEY) ?? "null") as Partial<Step1> | null;
-    return v?.leadId && v.firstName && v.email ? { leadId: v.leadId, firstName: v.firstName, email: v.email, saved: v.saved === true } : step1Memory;
+    return v?.leadId && v.firstName && v.email ? { leadId: v.leadId, firstName: v.firstName, email: v.email, phone: v.phone ?? "", textOk: v.textOk === true, saved: v.saved === true } : step1Memory;
   } catch {
     return step1Memory;
   }
@@ -111,15 +114,15 @@ function writeStep1(s: Step1) {
   }
 }
 
-export async function saveStep1(firstName: string, email: string, botToken: () => Promise<string>): Promise<Step1Result> {
+export async function saveStep1({ firstName, email, phone, textOk }: Contact, botToken: () => Promise<string>): Promise<Step1Result> {
   const old = readStep1();
-  const same = old?.firstName === firstName && old.email === email;
+  const same = old?.firstName === firstName && old.email === email && old.phone === phone && old.textOk === textOk;
   if (same && old.saved) return "saved";
   // The same answers keep their id (a repeat saves nothing twice). New answers get a new id and replace the old ones.
-  const s: Step1 = same ? old : { leadId: newId(), firstName, email, saved: false };
+  const s: Step1 = same ? old : { leadId: newId(), firstName, email, phone, textOk, saved: false };
   writeStep1(s);
   const turnstile = await botToken();
-  const body = JSON.stringify({ funnel: "wfk", leadId: s.leadId, checkoutId: checkoutId(), firstName, email, attribution: readAttribution(), replaces: same ? undefined : old?.leadId, turnstile });
+  const body = JSON.stringify({ funnel: "wfk", leadId: s.leadId, checkoutId: checkoutId(), firstName, email, phone: phone || undefined, textOk: textOk || undefined, textVersion: textOk ? TEXT_VERSION : undefined, page: window.location.origin + window.location.pathname, attribution: readAttribution(), replaces: same ? undefined : old?.leadId, turnstile });
   for (const wait of [0, 3000, 10000]) {
     if (wait) await new Promise((r) => window.setTimeout(r, wait));
     if (readStep1()?.leadId !== s.leadId) return "not_saved"; // the buyer changed the answers meanwhile

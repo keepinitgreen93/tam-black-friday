@@ -1,7 +1,7 @@
 /* Instant Authority Website and Funnel Kit: checkout v2 (modeled on the edit.ryancollinsvideo.com checkout step,
    TAM coral on TAM navy, styles in public/static/css/wfk-v2.css under "v2co").
 
-   ORDER FORM, two steps (Chris, 2027-01-02): step 1 is first name and email (StepOne.tsx), saved by the Worker so an
+   ORDER FORM, two steps (Chris, 2027-01-02): step 1 is first name, email and an optional phone (StepOne.tsx), saved by the Worker so an
    unfinished order can be followed up; step 2 is the $17 add on, the order lines and the Square card (SquareCheckout.tsx).
    Going back to edit keeps step 2 mounted, so a typed card is not lost. The pixel events on this page did not move.
 
@@ -336,7 +336,7 @@ export function CheckoutPageV2() {
                 </span>
                 <EmailText email={buyer.email} />
                 <button type="button" onClick={() => goTo(1)}>
-                  Edit<span className="v2co-sr"> your name or email</span>
+                  Edit<span className="v2co-sr"> your details</span>
                 </button>
               </p>
               <p className="v2-needs v2-needs--co">{COPY.hero.needs}</p>
