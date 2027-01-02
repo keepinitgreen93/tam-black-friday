@@ -667,6 +667,31 @@ body:has(.v2) { background: var(--v2-a); }
 .v2co-note, .v2co-loading { margin: 0 !important; padding: 16px; border-radius: 14px; border: 1px solid var(--v2-line-2); background: rgba(6, 9, 20, 0.45); color: var(--v2-dim); font-size: 0.9375rem; }
 .v2co-note strong { color: var(--v2-text); }
 .v2co-fine { text-align: center; color: var(--v2-dim); font-size: 0.875rem; margin: 16px 0 0 !important; }
+/* Two step order form (2027-01-02). Phone first: the form card comes before the order card, and step 2 repeats the order
+   lines above the card field. From 900px the order card sits beside the form, so those lines hide. */
+@media (max-width: 899.98px) { .v2co-grid--steps .v2co-pay { order: -1; } }
+.v2co-pay { scroll-margin-top: 12px; }
+.v2co-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 22px !important; }
+.v2co-steps li { display: flex; align-items: center; gap: 10px; padding-top: 12px; border-top: 3px solid var(--v2-line-2); color: var(--v2-faint); font-weight: 700; font-size: 1rem; line-height: 1.2; }
+.v2co-steps li span { flex: none; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1.5px solid currentColor; font-weight: 800; font-size: 0.9375rem; font-variant-numeric: tabular-nums; }
+.v2co-steps .is-on, .v2co-steps .is-done { border-top-color: var(--v2-coral); color: var(--v2-text); }
+.v2co-steps .is-on span { background: var(--v2-coral); border-color: var(--v2-coral); color: var(--v2-ink); }
+.v2co-steps .is-done span { color: var(--v2-coral); }
+.v2co-steph { font-weight: 800; font-size: 1.625rem; letter-spacing: -0.02em; line-height: 1.15; margin: 0 0 8px !important; }
+.v2co-steph:focus-visible { outline: none; }
+.v2co-stepsub { font-size: 1rem; line-height: 1.45; margin: 0 0 16px !important; }
+.v2co-stepsub b, .v2co-to b { color: var(--v2-text); font-weight: 700; }
+.v2co-under { margin: 12px 0 0 !important; text-align: center; font-size: 0.9375rem; line-height: 1.45; color: #3F4763; }
+.v2co-to { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 1rem; line-height: 1.45; margin: 0 0 16px !important; }
+.v2co-to > span { min-width: 0; overflow-wrap: anywhere; }
+.v2co-to button { flex: none; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--v2-line-2); border-radius: 10px; background: transparent; color: var(--v2-text); font: inherit; font-weight: 700; cursor: pointer; }
+.v2co-to button:hover { border-color: var(--v2-coral); }
+.v2co-mini { margin-top: 18px; }
+@media (min-width: 900px) { .v2co-mini { display: none; } }
+.v2co-grid--steps .v2-needs--co { margin: 18px 0 0 !important; text-align: center; }
+.v2co-trap, .v2co-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* The error box was written for the dark upsell pages; on the light form panel its text was near white. */
+.v2co .tam-checkout--form .club-err { color: var(--v2-ink); margin: 0 0 14px !important; }
 .v2co-trust { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; margin: 10px 0 0 !important; font-family: var(--v2-mono); font-size: 0.71875rem; color: var(--v2-faint); }
 .v2co-trust a { color: var(--v2-faint); text-underline-offset: 3px; }
 .v2co-trust a:hover { color: var(--v2-text); }
