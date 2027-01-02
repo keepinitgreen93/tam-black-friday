@@ -95,7 +95,7 @@ function Steps({ step }: { step: 1 | 2 }) {
         const n = i + 1;
         return (
           <li key={label} className={n < step ? "is-done" : n === step ? "is-on" : ""} aria-current={n === step ? "step" : undefined}>
-            <span>{n}</span>
+            <span>{n < step ? <Check aria-label="Done" size={16} strokeWidth={3} /> : n}</span>
             {label}
           </li>
         );
@@ -315,12 +315,14 @@ export function CheckoutPageV2() {
               </h2>
               <p className="v2co-to">
                 <span>
-                  Sending to <b>{buyer.firstName}</b> at <b>{buyer.email}</b>
+                  Sending to <b>{buyer.firstName}</b>
+                  <b className="v2co-to__mail">{buyer.email}</b>
                 </span>
                 <button type="button" onClick={() => goTo(1)}>
                   Edit<span className="v2co-sr"> your name or email</span>
                 </button>
               </p>
+              <p className="v2-needs v2-needs--co">{COPY.hero.needs}</p>
               <Bump checked={bump} onChange={setBump} />
               <div className="v2co-mini">
                 <OrderLines kit={kit.price} bump={useBump} total={total} />
@@ -339,7 +341,7 @@ export function CheckoutPageV2() {
               </div>
             </div>
           ) : null}
-          <p className="v2-needs v2-needs--co">{COPY.hero.needs}</p>
+          <p className="v2-needs v2-needs--co" hidden={CF_ENABLED && step === 2}>{COPY.hero.needs}</p>
           {!CF_ENABLED && (bumpInCatalog || IS_PREVIEW) ? <Bump checked={bump} onChange={setBump} /> : null}
 
           <div className="v2co-form" hidden={CF_ENABLED}>

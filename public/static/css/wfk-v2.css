@@ -684,14 +684,17 @@ body:has(.v2) { background: var(--v2-a); }
 .v2co-under { margin: 12px 0 0 !important; text-align: center; font-size: 0.9375rem; line-height: 1.45; color: #3F4763; }
 .v2co-to { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 1rem; line-height: 1.45; margin: 0 0 16px !important; }
 .v2co-to > span { min-width: 0; overflow-wrap: anywhere; }
+.v2co-to__mail { display: block; font-size: 0.9375rem; }
 .v2co-to button { flex: none; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--v2-line-2); border-radius: 10px; background: transparent; color: var(--v2-text); font: inherit; font-weight: 700; cursor: pointer; }
 .v2co-to button:hover { border-color: var(--v2-coral); }
 .v2co-mini { margin-top: 18px; }
 @media (min-width: 900px) { .v2co-mini { display: none; } }
-.v2co-grid--steps .v2-needs--co { margin: 18px 0 0 !important; text-align: center; }
+.v2co-grid--steps .v2co-pay > .v2-needs--co { margin: 18px 0 0 !important; text-align: center; }
+.v2co-grid--steps .v2-needs[hidden] { display: none; }
 .v2co-trap, .v2co-sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* The error box was written for the dark upsell pages; on the light form panel its text was near white. */
-.v2co .tam-checkout--form .club-err { color: var(--v2-ink); margin: 0 0 14px !important; }
+.v2co .tam-checkout--form .club-err { color: #8E1F17; font-weight: 700; margin: 0 0 14px !important; }
+.v2co .tam-checkout--form [aria-invalid="true"] { border-color: #C0362C; }
 .v2co-trust { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 8px; margin: 10px 0 0 !important; font-family: var(--v2-mono); font-size: 0.71875rem; color: var(--v2-faint); }
 .v2co-trust a { color: var(--v2-faint); text-underline-offset: 3px; }
 .v2co-trust a:hover { color: var(--v2-text); }
