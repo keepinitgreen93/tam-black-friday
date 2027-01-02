@@ -2,6 +2,8 @@
 #   uv run --with playwright python scripts/qa/two-step.py <baseUrl> <outDir> <email> [--real-lead] [--pay-stub]
 # --real-lead : step 1 of the 390 run really posts to the Worker (one lead). Every other save is answered here.
 # --pay-stub  : SANDBOX preview only. Types Square's public test card and checks the body that WOULD go to /v1/checkout.
+# The bot check (Turnstile) refuses automated browsers, so its script is replaced here; --real-lead uses the real one and is
+# expected to give an UNVERIFIED lead (saved, no tag).
 # Meta requests are recorded and blocked, so QA adds no events to the ad account.
 import json, sys, time, pathlib, urllib.parse
 from playwright.sync_api import sync_playwright
@@ -26,10 +28,14 @@ def shot(p, n):
     p.screenshot(path=str(out / f"{n}.png"), full_page=True)
 
 
+TS = """window.turnstile={render:(el,o)=>{const m='%s';setTimeout(()=>{if(m==='good')o.callback('qa-token');if(m==='error')o['error-callback']('300030')},50);return 'w'},remove:()=>{}}"""
+# Where the shown email wraps: the character that starts each new line.
+WRAPS = """()=>{const b=document.querySelector('.v2co-to__mail');const out=[];let top=null;const w=document.createTreeWalker(b,4);let n;while(n=w.nextNode())for(let i=0;i<n.length;i++){const r=document.createRange();r.setStart(n,i);r.setEnd(n,i+1);const t=r.getBoundingClientRect().top;if(top!==null&&t>top+4)out.push(n.data[i]);top=t}return out}"""
+
 with sync_playwright() as pw:
     br = pw.chromium.launch(channel="chrome", headless=True, args=["--disable-blink-features=AutomationControlled"])  # the pixel stays quiet for a browser that says it is automated
 
-    def page(w, lead="stub", pixel=True):
+    def page(w, lead="stub", bot="good"):
         h = 844 if w < 600 else 900
         cx = br.new_context(user_agent=UA, viewport={"width": w, "height": h}, device_scale_factor=1, has_touch=w < 600, is_mobile=w < 600)
         p = cx.new_page()
@@ -57,6 +63,8 @@ with sync_playwright() as pw:
             s["fb"].append({"url": r.request.url, "body": r.request.post_data or ""}); r.fulfill(status=200, body="")
         if "localhost" in base:  # the production Worker does not trust localhost: answer its public config here
             cx.route("**/v1/config", lambda r: r.fulfill(status=200, headers={"access-control-allow-origin": base, "content-type": "application/json"}, body=json.dumps({"applicationId": "sq0idp-h8cKmHX6oHge0CsQ2AX8GA", "locationId": "LXRK3QZ3QRHGD", "mode": "production"})))
+        if lead != "real":
+            cx.route("**://challenges.cloudflare.com/turnstile/**", lambda r: r.abort() if bot == "blocked" else r.fulfill(status=200, content_type="application/javascript", body=TS % bot))
         cx.route("**/v1/lead", on_lead); cx.route("**/v1/checkout", on_pay)
         cx.route("**://www.facebook.com/**", on_fb)
         return p, s
@@ -79,7 +87,7 @@ with sync_playwright() as pw:
         p, s = page(w, "real" if REAL and w == 390 else "stub")
         p.goto(base + PATH + Q, wait_until="load"); ready(p)
         b = p.locator("[data-step1] button").bounding_box()
-        check(f"{w} step 1: heading, button text, line under it", p.get_by_role("heading", name="Where should we send your kit?").is_visible() and p.inner_text("[data-step1] button") == "Go To Step 2" and p.inner_text(".v2co-under") == "We will email you about your order. Unsubscribe anytime.")
+        check(f"{w} step 1: heading, button text, line under it", p.get_by_role("heading", name="Where should we send your kit?").is_visible() and p.inner_text("[data-step1] button") == "Continue To Payment" and p.inner_text(".v2co-under") == "We will email you about your order. Unsubscribe anytime.")
         check(f"{w} step 1: button on the first screen", b["y"] + b["height"] <= (844 if w < 600 else 900), b)
         check(f"{w} step 1: no phone field, no card yet, no overflow", p.locator("input[type=tel]").count() == 0 and p.locator("#cf-card").count() == 0 and overflow(p) <= 0)
         check(f"{w} marker on 1", p.inner_text(".v2co-steps [aria-current=step]").split() == ["1", "Your", "details"])
@@ -91,6 +99,8 @@ with sync_playwright() as pw:
         check(f"{w} step 2: card ready, $27, no overflow", p.is_enabled("[data-cf-pay]") and p.inner_text("[data-cf-pay]") == "Pay $27" and overflow(p) <= 0, p.inner_text("[data-cf-pay]"))
         L = s["leads"]
         check(f"{w} one save with UTM values", len(L) == 1 and L[0]["attribution"]["utm_campaign"] == "two-step-qa" and L[0]["firstName"] == NAME and L[0]["email"] == email, L)
+        if s["lead"] != "real": check(f"{w} the save carries the bot check answer", L[0]["turnstile"] == "qa-token", L[0]["turnstile"])
+        wr = p.evaluate(WRAPS); check(f"{w} email wraps only at a natural point", all(c in "@.+_" for c in wr), wr)
         shot(p, f"{w}-step2")
         p.click(".v2co-bump input"); check(f"{w} add on makes it $44", p.inner_text("[data-cf-pay]") == "Pay $44" and "$44" in p.locator(".v2co-total b:visible").first.inner_text()); shot(p, f"{w}-step2-addon")
         p.click(".v2co-to button"); check(f"{w} Edit goes back with values kept", p.input_value("#s1-first") == NAME and p.input_value("#s1-email") == email)
@@ -116,6 +126,18 @@ with sync_playwright() as pw:
     for name, mode in (("server error", (503, {"error": "not_saved"})), ("rate limited", (429, {"error": "rate_limited"})), ("no connection", "drop"), ("no answer", "hang")):
         p, s = page(390, mode); p.goto(base + PATH, wait_until="load"); ready(p); t = time.time(); fill(p, NAME, email); card(p); p.wait_for_selector(".v2co-to", state="visible")
         check(f"save fails ({name}): buyer still reaches the card, no Lead", p.is_visible("#cf-card iframe") and "Lead" not in events(s), f"{time.time() - t:.1f}s"); s["cx"].close()
+    for bot in ("blocked", "silent", "error"):
+        p, s = page(390, bot=bot); p.goto(base + PATH, wait_until="load"); ready(p); t = time.time(); fill(p, NAME, email); card(p); p.wait_for_selector(".v2co-to", state="visible")
+        check(f"bot check {bot}: buyer still reaches the card, save goes out without an answer", p.is_visible("#cf-card iframe") and len(s["leads"]) == 1 and s["leads"][0]["turnstile"] == "", f"{time.time() - t:.1f}s"); s["cx"].close()
+    p, s = page(390); p.goto(base + PATH, wait_until="load"); ready(p)
+    for bad, msg in (("   ", "Please enter your first name."), ("123", "using letters"), ("Win http://x.co", "without a link"), ("www.spam.com", "without a link"), ("a@b", "symbols"), ("<b>", "symbols")):
+        fill(p, bad, email); p.wait_for_timeout(100); check(f"name {bad!r} is refused with a clear message", msg in p.inner_text("#s1-err") and not s["leads"] and p.get_attribute("#s1-first", "aria-invalid") == "true", p.inner_text("#s1-err"))
+    shot(p, "390-name-error"); s["cx"].close()
+    for good in ("D'Arcy", "Jos\u00e9", "\u674e", "Mary-Ann"):
+        p, s = page(390); p.goto(base + PATH, wait_until="load"); ready(p); fill(p, good, "christopher.montgomery-smith+kit@longcompanyname.com"); p.wait_for_selector(".v2co-to", state="visible")
+        wr = p.evaluate(WRAPS); check(f"name {good.encode('unicode_escape').decode()} is accepted; long email wraps at a natural point", s["leads"][0]["firstName"] == good and all(c in "@.+_" for c in wr), wr)
+        if good == "Mary-Ann": p.wait_for_timeout(1500); shot(p, "390-long-email")
+        s["cx"].close()
     p, s = page(390, (400, {"error": "email_invalid"})); p.goto(base + PATH, wait_until="load"); ready(p); fill(p, NAME, email); p.wait_for_selector("#s1-err")
     check("Worker refuses the email: shown on step 1", "email" in p.inner_text("#s1-err")); s["cx"].close()
     p, s = page(390); p.goto(base + PATH, wait_until="load"); ready(p); fill(p, NAME, "typo@" + email.split("@")[1]); card(p); p.click(".v2co-to button"); p.fill("#s1-email", email); p.click("[data-step1] button"); p.wait_for_timeout(800)

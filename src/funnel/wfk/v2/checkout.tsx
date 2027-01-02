@@ -15,7 +15,7 @@
    Meta Pixel (off on the preview build): PageView, InitiateCheckout once the catalog resolves (value = the price charged) unless the sales page click already sent it, Purchase on
    success (value + currency, deduped by order id; the upsell and thank-you pages also send it if the block
    navigated before onSuccess ran). */
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Check, Lock } from "lucide-react";
 
 import {
@@ -30,8 +30,9 @@ import { captureAttribution } from "./attribution";
 import { COPY } from "./copy";
 import { startPixel, trackInitiateCheckoutOnce, trackKitPurchaseOnce, trackPurchaseOnce } from "./pixel";
 import { captureBuyer } from "./buyer";
-import { CF_ENABLED, cfConfig, loadSquareSdk, readStep1 } from "./square";
+import { CF_ENABLED, cfConfig, loadSquareSdk } from "./square";
 import { SquareCheckout } from "./SquareCheckout";
+import { readStep1 } from "./step1";
 import { StepOne, type BuyerDetails } from "./StepOne";
 
 const SELECTION_KEY = "vibe.checkout.selection.v1";
@@ -87,6 +88,22 @@ function Bump({ checked, onChange }: { checked: boolean; onChange: (v: boolean) 
 }
 
 const money = (n: number) => `$${n}`;
+
+/* An email may wrap only before the @ (or a . + _ in the name part), never in the middle of a word. */
+function EmailText({ email }: { email: string }) {
+  const at = email.lastIndexOf("@");
+  const parts = [...email.slice(0, at).split(/(?=[.+_])/), email.slice(at)];
+  return (
+    <b className="v2co-to__mail">
+      {parts.map((t, i) => (
+        <Fragment key={i}>
+          {i ? <wbr /> : null}
+          {t}
+        </Fragment>
+      ))}
+    </b>
+  );
+}
 
 function Steps({ step }: { step: 1 | 2 }) {
   return (
@@ -316,8 +333,8 @@ export function CheckoutPageV2() {
               <p className="v2co-to">
                 <span>
                   Sending to <b>{buyer.firstName}</b>
-                  <b className="v2co-to__mail">{buyer.email}</b>
                 </span>
+                <EmailText email={buyer.email} />
                 <button type="button" onClick={() => goTo(1)}>
                   Edit<span className="v2co-sr"> your name or email</span>
                 </button>

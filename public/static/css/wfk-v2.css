@@ -682,11 +682,13 @@ body:has(.v2) { background: var(--v2-a); }
 .v2co-stepsub { font-size: 1rem; line-height: 1.45; margin: 0 0 16px !important; }
 .v2co-stepsub b, .v2co-to b { color: var(--v2-text); font-weight: 700; }
 .v2co-under { margin: 12px 0 0 !important; text-align: center; font-size: 0.9375rem; line-height: 1.45; color: #3F4763; }
-.v2co-to { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 1rem; line-height: 1.45; margin: 0 0 16px !important; }
+.v2co-to { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 12px; font-size: 1rem; line-height: 1.45; margin: 0 0 16px !important; }
 .v2co-to > span { min-width: 0; overflow-wrap: anywhere; }
-.v2co-to__mail { display: block; font-size: 0.9375rem; }
+/* The email has its own full width row, so an address fits or wraps before the @. */
+.v2co-to__mail { grid-row: 2; grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere; font-size: 0.9375rem; }
 .v2co-to button { flex: none; min-width: 44px; min-height: 44px; padding: 0 12px; border: 1px solid var(--v2-line-2); border-radius: 10px; background: transparent; color: var(--v2-text); font: inherit; font-weight: 700; cursor: pointer; }
 .v2co-to button:hover { border-color: var(--v2-coral); }
+.v2co-human.is-on { margin: 0 0 16px; }
 .v2co-mini { margin-top: 18px; }
 @media (min-width: 900px) { .v2co-mini { display: none; } }
 .v2co-grid--steps .v2co-pay > .v2-needs--co { margin: 18px 0 0 !important; text-align: center; }
