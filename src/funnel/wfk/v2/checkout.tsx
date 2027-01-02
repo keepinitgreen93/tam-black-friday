@@ -1,7 +1,11 @@
 /* Instant Authority Website and Funnel Kit: checkout v2 (modeled on the edit.ryancollinsvideo.com checkout step,
    TAM coral on TAM navy, styles in public/static/css/wfk-v2.css under "v2co").
 
-   Payment is the SAME sealed Product Champ block the previous checkout used (PaymentCheckoutBlock, two step,
+   ORDER FORM, two steps (Chris, 2027-01-02): step 1 is first name and email (StepOne.tsx), saved by the Worker so an
+   unfinished order can be followed up; step 2 is the $17 add on, the order lines and the Square card (SquareCheckout.tsx).
+   Going back to edit keeps step 2 mounted, so a typed card is not lost. The pixel events on this page did not move.
+
+   Rollback state (CF_ENABLED off), one step: payment is the SAME sealed Product Champ block the previous checkout used (PaymentCheckoutBlock, two step,
    phone required, address hidden), with the SAME selection key, bump, upsell path and thank-you fallback:
      paid  -> WFK.PATHS.UPSELL (/digital-cgo, the one click Business Growth Academy offer, handled by the block's upsellPath)
      no upsell takes over -> onSuccess -> WFK.PATHS.THANK_YOU after 1.5 s
@@ -26,8 +30,9 @@ import { captureAttribution } from "./attribution";
 import { COPY } from "./copy";
 import { startPixel, trackInitiateCheckoutOnce, trackKitPurchaseOnce, trackPurchaseOnce } from "./pixel";
 import { captureBuyer } from "./buyer";
-import { CF_ENABLED } from "./square";
+import { CF_ENABLED, cfConfig, loadSquareSdk, readStep1 } from "./square";
 import { SquareCheckout } from "./SquareCheckout";
+import { StepOne, type BuyerDetails } from "./StepOne";
 
 const SELECTION_KEY = "vibe.checkout.selection.v1";
 const BUMP_PRICE = 17;
@@ -83,6 +88,45 @@ function Bump({ checked, onChange }: { checked: boolean; onChange: (v: boolean) 
 
 const money = (n: number) => `$${n}`;
 
+function Steps({ step }: { step: 1 | 2 }) {
+  return (
+    <ol className="v2co-steps" aria-label="Order form steps">
+      {["Your details", "Payment"].map((label, i) => {
+        const n = i + 1;
+        return (
+          <li key={label} className={n < step ? "is-done" : n === step ? "is-on" : ""} aria-current={n === step ? "step" : undefined}>
+            <span>{n < step ? <Check aria-label="Done" size={16} strokeWidth={3} /> : n}</span>
+            {label}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function OrderLines({ kit, bump, total }: { kit: number; bump: boolean; total: number }) {
+  return (
+    <>
+      <div className="v2co-lines">
+        <p>
+          <span>{COPY.everything_you_get.components.recap_card.title}</span>
+          <b>{money(kit)}</b>
+        </p>
+        {bump ? (
+          <p>
+            <span>Local Pages add on</span>
+            <b>{money(BUMP_PRICE)}</b>
+          </p>
+        ) : null}
+      </div>
+      <p className="v2co-total">
+        <span>Total today</span>
+        <b>{money(total)}</b>
+      </p>
+    </>
+  );
+}
+
 export function CheckoutPageV2() {
   const catalog = useCatalog();
   // One price, no date switch. The ConvertFUSE-Square Worker charges the same amount and refuses a mismatch.
@@ -129,6 +173,30 @@ export function CheckoutPageV2() {
     return captureBuyer(el);
   }, [catalog]);
 
+  // The two step form. The server always renders step 1; a reload in the same tab goes back to where the buyer was.
+  const [step, setStep] = useState<1 | 2>(CF_ENABLED ? 1 : 2);
+  const [buyer, setBuyer] = useState<BuyerDetails | null>(null);
+  const stepHead = useRef<HTMLHeadingElement | null>(null);
+  useEffect(() => {
+    if (!CF_ENABLED) return;
+    const s = readStep1();
+    if (s) {
+      setBuyer({ firstName: s.firstName, email: s.email });
+      setStep(2);
+    }
+    // Same early load as before, so the card field is ready when step 2 opens. SquareCheckout reports any failure.
+    cfConfig()
+      .then((c) => loadSquareSdk(c.mode))
+      .catch(() => {});
+  }, []);
+  const goTo = (s: 1 | 2) => {
+    setStep(s);
+    window.setTimeout(() => {
+      stepHead.current?.focus({ preventScroll: true });
+      stepHead.current?.closest("section")?.scrollIntoView({ block: "start" });
+    }, 0);
+  };
+
   const R = COPY.everything_you_get.components.recap_card;
   const micro = COPY.hero.components.offer_card.micro_lines;
 
@@ -154,7 +222,7 @@ export function CheckoutPageV2() {
         </div>
       </header>
 
-      <main className="v2co-wrap v2co-grid">
+      <main className={`v2co-wrap v2co-grid${CF_ENABLED ? " v2co-grid--steps" : ""}`}>
         <section className="v2co-card v2co-order" aria-labelledby="v2co-order-h">
           <p className="v2co-eyebrow">Instant Authority Kit</p>
           <h1 className="v2co-h1" id="v2co-order-h">
@@ -214,22 +282,7 @@ export function CheckoutPageV2() {
 
           <hr className="v2co-rule" />
 
-          <div className="v2co-lines">
-            <p>
-              <span>{R.title}</span>
-              <b>{money(kit.price)}</b>
-            </p>
-            {useBump ? (
-              <p>
-                <span>Local Pages add on</span>
-                <b>{money(BUMP_PRICE)}</b>
-              </p>
-            ) : null}
-          </div>
-          <p className="v2co-total">
-            <span>Total today</span>
-            <b>{money(total)}</b>
-          </p>
+          <OrderLines kit={kit.price} bump={useBump} total={total} />
         </section>
 
         <section className="v2co-card v2co-pay" aria-label="Payment">
@@ -237,21 +290,62 @@ export function CheckoutPageV2() {
             <Lock aria-hidden="true" size={15} strokeWidth={2.4} />
             Secure checkout
           </p>
-          <p className="v2-needs v2-needs--co">{COPY.hero.needs}</p>
-          {bumpInCatalog || IS_PREVIEW ? <Bump checked={bump} onChange={setBump} /> : null}
-
-          <div className="v2co-form">
-            {CF_ENABLED ? (
-              <SquareCheckout
-                total={total}
-                bump={useBump}
-                onPaid={(r) => {
-                  // Parked and re-sent on the next page with the same event id (the page navigates right away).
-                  trackKitPurchaseOnce({ orderId: r.orderId, value: r.cents / 100, bump: r.bump });
-                  window.location.assign(WFK.PATHS.UPSELL);
+          {CF_ENABLED ? <Steps step={step} /> : null}
+          {CF_ENABLED && step === 1 ? (
+            <>
+              <h2 className="v2co-steph" ref={stepHead} tabIndex={-1}>
+                Where should we send your kit?
+              </h2>
+              <p className="v2co-stepsub">
+                {R.title}, <b>{money(kit.price)}</b> one time.
+              </p>
+              <StepOne
+                start={buyer}
+                onDone={(b) => {
+                  setBuyer(b);
+                  goTo(2);
                 }}
               />
-            ) : IS_PREVIEW ? (
+            </>
+          ) : null}
+          {CF_ENABLED && buyer ? (
+            <div hidden={step !== 2}>
+              <h2 className="v2co-steph" ref={step === 2 ? stepHead : undefined} tabIndex={-1}>
+                Finish your order
+              </h2>
+              <p className="v2co-to">
+                <span>
+                  Sending to <b>{buyer.firstName}</b>
+                  <b className="v2co-to__mail">{buyer.email}</b>
+                </span>
+                <button type="button" onClick={() => goTo(1)}>
+                  Edit<span className="v2co-sr"> your name or email</span>
+                </button>
+              </p>
+              <p className="v2-needs v2-needs--co">{COPY.hero.needs}</p>
+              <Bump checked={bump} onChange={setBump} />
+              <div className="v2co-mini">
+                <OrderLines kit={kit.price} bump={useBump} total={total} />
+              </div>
+              <div className="v2co-form">
+                <SquareCheckout
+                  buyer={buyer}
+                  total={total}
+                  bump={useBump}
+                  onPaid={(r) => {
+                    // Parked and re-sent on the next page with the same event id (the page navigates right away).
+                    trackKitPurchaseOnce({ orderId: r.orderId, value: r.cents / 100, bump: r.bump });
+                    window.location.assign(WFK.PATHS.UPSELL);
+                  }}
+                />
+              </div>
+            </div>
+          ) : null}
+          <p className="v2-needs v2-needs--co" hidden={CF_ENABLED && step === 2}>{COPY.hero.needs}</p>
+          {!CF_ENABLED && (bumpInCatalog || IS_PREVIEW) ? <Bump checked={bump} onChange={setBump} /> : null}
+
+          <div className="v2co-form" hidden={CF_ENABLED}>
+            {CF_ENABLED ? null : IS_PREVIEW ? (
               <p className="v2co-note">
                 <strong>Preview build.</strong> The order form is not connected on this preview
                 page, so no payment can be taken here.
@@ -280,7 +374,7 @@ export function CheckoutPageV2() {
             )}
           </div>
 
-          <p className="v2co-fine">
+          <p className="v2co-fine" hidden={step !== 2}>
             All sales final. You get every skill and the Start Here guide the moment you pay.
           </p>
           <p className="v2co-trust">

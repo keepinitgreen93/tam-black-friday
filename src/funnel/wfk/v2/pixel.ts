@@ -5,7 +5,7 @@
    No new pixel was created. Set META_PIXEL_ID to "" to switch the pixel off.
 
    Events: PageView once on load, InitiateCheckout on every buy button click (then the click
-   continues to the checkout), Purchase for the kit order (purchase-<orderId>) and, separately, Purchase for a
+   continues to the checkout), Lead once per visitor when step 1 of the order form is saved, Purchase for the kit order (purchase-<orderId>) and, separately, Purchase for a
    Business Growth Academy one click charge (purchase-<orderId>-club, value 97 or 48.50), and, separately, Purchase for a
    2027 Growth Accelerator charge (purchase-<orderId>-ga, value 997 or 347). <orderId> is always the KIT order id. */
 import { IS_PREVIEW } from "../../preview";
@@ -93,6 +93,16 @@ export function trackInitiateCheckoutOnce(value: number) {
   } catch {
     /* ignore */
   }
+}
+
+/* Step 1 of the order form was saved (name and email): one Lead per visitor. It carries no name, no email and no value. */
+const LEAD_MARK = "tam.wfk.lead.v1";
+let leadSent = false;
+export function trackLeadOnce(leadId: string) {
+  if (IS_PREVIEW || leadSent || !META_PIXEL_ID || typeof window === "undefined" || !window.fbq || storageGet(LEAD_MARK)) return;
+  leadSent = true;
+  storageSet(LEAD_MARK, String(Date.now()));
+  window.fbq("track", "Lead", { content_name: "Instant Authority Website and Funnel Kit" }, { eventID: `lead-${leadId}` });
 }
 
 type PaidOrder = {

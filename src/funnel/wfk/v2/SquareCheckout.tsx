@@ -1,6 +1,6 @@
 /* Kit checkout payment form for ConvertFUSE-Square (replaces the sealed PaymentCheckoutBlock when CF_ENABLED).
-   Same fields as before (name, email, phone required, no address), same styles (the .tam-checkout--form theme the sealed
-   block used), plus the Square Web Payments SDK card field. The card is entered here ONCE. */
+   Step 2 of the order form: the name and email come from step 1 (StepOne.tsx), so this holds only the Square Web Payments
+   SDK card field, in the .tam-checkout--form theme the sealed block used. The card is entered here ONCE. */
 import { useEffect, useRef, useState } from "react";
 
 import { PaymentStyles, paymentTheme } from "../../theme";
@@ -10,12 +10,12 @@ import { CfError, cfCheckout, cfConfig, checkoutId, clearCheckoutId, loadSquareS
 
 type SqCard = { attach: (sel: string) => Promise<void>; tokenize: (v?: unknown) => Promise<{ status: string; token?: string; errors?: { message: string }[] }>; destroy: () => Promise<void> };
 
-export function SquareCheckout({ total, bump, onPaid }: { total: number; bump: boolean; onPaid: (r: { orderId: string; cents: number; bump: boolean }) => void }) {
+export function SquareCheckout({ buyer, total, bump, onPaid }: { buyer: { firstName: string; email: string }; total: number; bump: boolean; onPaid: (r: { orderId: string; cents: number; bump: boolean }) => void }) {
   const card = useRef<SqCard | null>(null);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
-  const [f, setF] = useState({ name: "", email: "", phone: "" });
+  const f = { name: buyer.firstName, email: buyer.email, phone: "" }; // no phone field on this form
 
   useEffect(() => {
     checkoutId(); // one checkout id for this page, kept in sessionStorage: a retry reuses it, so it cannot charge twice
@@ -49,8 +49,6 @@ export function SquareCheckout({ total, bump, onPaid }: { total: number; bump: b
       card.current = null;
     };
   }, []);
-
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF((p) => ({ ...p, [k]: e.target.value }));
 
   const pay = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -89,18 +87,6 @@ export function SquareCheckout({ total, bump, onPaid }: { total: number; bump: b
     <form className="tam-checkout tam-checkout--form" style={paymentTheme} onSubmit={pay} data-cf-checkout>
       <PaymentStyles />
       <div className="ghl-payment-checkout__section">
-        <div className="ghl-payment-checkout__field">
-          <label htmlFor="cf-fullName">Full name</label>
-          <input id="cf-fullName" className="ghl-payment-checkout__input" required autoComplete="name" value={f.name} onChange={set("name")} />
-        </div>
-        <div className="ghl-payment-checkout__field">
-          <label htmlFor="cf-email">Email</label>
-          <input id="cf-email" type="email" className="ghl-payment-checkout__input" required autoComplete="email" value={f.email} onChange={set("email")} />
-        </div>
-        <div className="ghl-payment-checkout__field">
-          <label htmlFor="cf-phone">Phone</label>
-          <input id="cf-phone" type="tel" className="ghl-payment-checkout__input" required autoComplete="tel" value={f.phone} onChange={set("phone")} />
-        </div>
         <div className="ghl-payment-checkout__field">
           <label htmlFor="cf-card">Card</label>
           <div id="cf-card" style={{ minHeight: 90 }} />

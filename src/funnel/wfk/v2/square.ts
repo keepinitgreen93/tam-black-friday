@@ -105,6 +105,59 @@ export async function cfCheckout(b: { email: string; name: string; phone: string
   }
 }
 
+/* ---------- Step 1 of the order form: first name and email ----------
+   The Worker saves them (KV first, then the Product Champ contact with the tag "iak checkout started") so an unfinished
+   order can be followed up. It never holds up the sale: the page waits a short moment, then goes on to step 2 whatever
+   happened, and the request keeps trying in the background. Only a name or email the Worker refuses stops the buyer. */
+const STEP1_KEY = "tam.wfk.step1.v1";
+export type Step1 = { leadId: string; firstName: string; email: string; saved: boolean };
+export type Step1Result = "saved" | "not_saved" | "name_invalid" | "email_invalid";
+let step1Memory: Step1 | null = null;
+
+export function readStep1(): Step1 | null {
+  try {
+    const v = JSON.parse(window.sessionStorage.getItem(STEP1_KEY) ?? "null") as Partial<Step1> | null;
+    return v?.leadId && v.firstName && v.email ? { leadId: v.leadId, firstName: v.firstName, email: v.email, saved: v.saved === true } : step1Memory;
+  } catch {
+    return step1Memory;
+  }
+}
+function writeStep1(s: Step1) {
+  step1Memory = s;
+  try {
+    window.sessionStorage.setItem(STEP1_KEY, JSON.stringify(s));
+  } catch {
+    /* storage refused: a reload starts at step 1 again */
+  }
+}
+
+export async function saveStep1(firstName: string, email: string): Promise<Step1Result> {
+  const old = readStep1();
+  const same = old?.firstName === firstName && old.email === email;
+  if (same && old.saved) return "saved";
+  // The same answers keep their id (a repeat saves nothing twice). New answers get a new id and replace the old ones.
+  const s: Step1 = same ? old : { leadId: newId(), firstName, email, saved: false };
+  writeStep1(s);
+  const body = JSON.stringify({ funnel: "wfk", leadId: s.leadId, checkoutId: checkoutId(), firstName, email, attribution: readAttribution(), replaces: same ? undefined : old?.leadId });
+  for (const wait of [0, 3000, 10000]) {
+    if (wait) await new Promise((r) => window.setTimeout(r, wait));
+    if (readStep1()?.leadId !== s.leadId) return "not_saved"; // the buyer changed the answers meanwhile
+    try {
+      const res = await fetch(`${CF_URL}/v1/lead`, { method: "POST", headers: { "content-type": "application/json" }, body, keepalive: true });
+      const j = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (res.ok && j.ok) {
+        if (readStep1()?.leadId === s.leadId) writeStep1({ ...s, saved: true });
+        return "saved";
+      }
+      if (j.error === "name_invalid" || j.error === "email_invalid") return j.error;
+      if (res.status < 500 && res.status !== 429) return "not_saved";
+    } catch {
+      /* no connection: try again */
+    }
+  }
+  return "not_saved";
+}
+
 export type UpsellResult = { ok: true; alreadyPaid?: boolean; offerId: string; paymentId: string; eventId: string };
 export type OfferId = "academy" | "academy-downsell" | "accelerator" | "accelerator-split";
 /** One click: no card. Safe to call twice (refresh, double click): the Worker never charges the same offer twice. */
