@@ -120,7 +120,7 @@ with sync_playwright() as pw:
             p.click("[data-cf-pay]"); p.wait_for_url("**/digital-cgo*", timeout=30000)
             b = s["pays"]; ok = len(b) == 1 and b[0]["funnel"] == "wfk" and b[0]["email"] == email and b[0]["name"] == NAME and b[0]["phone"] == "" and b[0]["bump"] is False and b[0]["expectedCents"] == 2700 and b[0]["sourceId"].startswith("cnon:") and len(b[0]["checkoutId"]) >= 16
             check(f"{w} Pay sends the right body (answered here, not by the Worker) and goes to the upsell", ok, {k: (v if k != "sourceId" else v[:9]) for k, v in b[0].items()})
-        bad = [e for e in s["errs"] if "facebook" not in e]
+        bad = [e for e in s["errs"] if "facebook" not in e and not e.startswith("%c")]  # %c lines come from inside the real Turnstile frame
         check(f"{w} no console errors", not bad, bad); s["cx"].close()
 
     for name, mode in (("server error", (503, {"error": "not_saved"})), ("rate limited", (429, {"error": "rate_limited"})), ("no connection", "drop"), ("no answer", "hang")):
